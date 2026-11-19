@@ -99,7 +99,7 @@
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
-        <version>0.8.13</version>
+        <version>0.8.16</version>
         <reportSets>
           <reportSet>
             <reports>
@@ -178,7 +178,6 @@
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
-        <version>0.8.2</version>
         <executions>
           <execution>
             <id>default-prepare-agent</id>
@@ -306,6 +305,7 @@
         <configuration>
           <source>10</source>
           <target>10</target>
+          <release>10</release>
           <compilerArgs>
             <arg>-Xlint</arg>
           </compilerArgs>
@@ -315,7 +315,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.5.3</version>
+        <version>3.6.1</version>
         <configuration>
           <argLine>-Dfile.encoding=UTF8 @{argLine}</argLine>
           <includes>
@@ -554,7 +554,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testSQLite>true</testSQLite>
@@ -576,7 +575,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testBundledCluster>true</testBundledCluster>
@@ -593,7 +591,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testOpenSourceCluster>true</testOpenSourceCluster>
@@ -610,7 +607,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testFullCluster>true</testFullCluster>
@@ -627,7 +623,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testSQLite>true</testSQLite>
@@ -651,7 +646,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testSQLite>true</testSQLite>
@@ -681,7 +675,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testMySQLContainer>true</testMySQLContainer>
@@ -702,7 +695,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testOracleXE>true</testOracleXE>
@@ -728,7 +720,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testSQLite>true</testSQLite>
@@ -762,7 +753,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testSQLite>true</testSQLite>
@@ -791,7 +781,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testOracleXE>true</testOracleXE>
@@ -820,7 +809,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testOracleXEContainer>true</testOracleXEContainer>
@@ -842,7 +830,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testMSSQLServerLocal>true</testMSSQLServerLocal>
@@ -864,7 +851,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testMSSQLServerContainer>true</testMSSQLServerContainer>
@@ -886,7 +872,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testH2DB>true</testH2DB>
@@ -908,7 +893,7 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.0.0-M5</version>
+            <!--<version>3.0.0-M5</version>-->
             <configuration>
               <systemPropertyVariables>
                 <testH2SharedDB>true</testH2SharedDB>
@@ -930,7 +915,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testH2FileDB>true</testH2FileDB>
@@ -952,7 +936,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testH2BlankDB>true</testH2BlankDB>
@@ -974,7 +957,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testH2MemoryDB>true</testH2MemoryDB>
@@ -996,7 +978,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testH2DataSourceDB>true</testH2DataSourceDB>
@@ -1018,7 +999,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <JavaDBMemoryDBTest>true</JavaDBMemoryDBTest>
@@ -1040,7 +1020,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testMySQL>true</testMySQL>
@@ -1062,7 +1041,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testMySQLContainer>true</testMySQLContainer>
@@ -1084,7 +1062,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testMySQL56>true</testMySQL56>
@@ -1106,7 +1083,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testPostgresSQL>true</testPostgresSQL>
@@ -1128,7 +1104,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testPostgresContainer>true</testPostgresContainer>
@@ -1150,7 +1125,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>3.5.3</version>
             <configuration>
               <systemPropertyVariables>
                 <testNuo>true</testNuo>
