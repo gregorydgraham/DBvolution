@@ -28,6 +28,7 @@ import nz.co.gregs.dbvolution.DBRow;
 import nz.co.gregs.dbvolution.exceptions.DBRuntimeException;
 import nz.co.gregs.dbvolution.internal.properties.RowDefinitionWrapperFactory;
 import org.reflections.Reflections;
+import org.reflections.util.ConfigurationBuilder;
 
 /**
  * Provides convenient access to classes, instances, and methods that may be of
@@ -369,7 +370,7 @@ public class DataModel {
 	 */
 	public static Set<Class<? extends DBRow>> getDBRowDirectSubclasses() {
 		Set<Class<? extends DBRow>> result = new HashSet<Class<? extends DBRow>>();
-		Reflections reflections = new Reflections("GetDBRowDirectSubclasses");
+		Reflections reflections = new Reflections(".*");
 		Set<Class<? extends DBRow>> subTypesOf = reflections.getSubTypesOf(DBRow.class);
 		for (Class<? extends DBRow> clzz : subTypesOf) {
 			try {
