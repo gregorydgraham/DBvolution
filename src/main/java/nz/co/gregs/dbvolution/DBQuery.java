@@ -97,7 +97,6 @@ public class DBQuery implements Serializable {
 	protected DBQuery(DBDatabase database) {
 		this.database = database;
 		details.setReturnEmptyStringForNullString(!database.supportsDifferenceBetweenNullAndEmptyString());
-		setDefaultQueryLabel(Thread.currentThread().getStackTrace());
 		blankResults();
 	}
 
@@ -113,7 +112,7 @@ public class DBQuery implements Serializable {
 									if (!className.equals(DBTable.class.getCanonicalName())) {
 										final String entryLineString = entryLine.toString();
 										if (!entryLineString.isEmpty()) {
-											setQueryLabel(entryLineString);
+											details.setLabel(entryLineString);
 											break;
 										}
 									}
@@ -308,7 +307,7 @@ public class DBQuery implements Serializable {
 	 */
 	public void printSQLForQuery() {
 		details.setQueryType(QueryType.SELECT);
-		System.out.println(details.getLabel() + ": " + getSQLForQuery());
+		System.out.println(getQueryLabel() + ": " + getSQLForQuery());
 	}
 
 	/**
@@ -593,7 +592,6 @@ public class DBQuery implements Serializable {
 			StringBuilder string = new StringBuilder();
 			String separator = "";
 			for (Map.Entry<Object, QueryableDatatype<?>> entry : row.getExpressionColumns().entrySet()) {
-				Object key = entry.getKey();
 				QueryableDatatype<?> qdt = entry.getValue();
 				string.append(separator);
 				string.append(" ");
@@ -870,7 +868,7 @@ public class DBQuery implements Serializable {
 	 * @return this DBQuery instance
 	 */
 	public DBQuery setSortOrder(ColumnProvider... columns) {
-		List<SortProvider> results = new ArrayList<SortProvider>();
+		List<SortProvider> results = new ArrayList<>();
 		for (ColumnProvider column : columns) {
 			results.add(column.getSortProvider());
 		}
@@ -1919,7 +1917,7 @@ public class DBQuery implements Serializable {
 
 		RenderContext<QueryGraphNode, DBExpression> renderContext = vv.getRenderContext();
 		renderContext.setEdgeLabelTransformer(new QueryGraphEdgeLabelTransformer(this));
-		renderContext.setVertexLabelTransformer(new ToStringLabeller<QueryGraphNode>());
+		renderContext.setVertexLabelTransformer(new ToStringLabeller<>());
 		renderContext.setEdgeLabelRenderer(new DefaultEdgeLabelRenderer(Color.BLUE, false));
 		renderContext.setVertexFillPaintTransformer(new QueryGraphVertexFillPaintTransformer());
 		renderContext.setEdgeStrokeTransformer(new QueryGraphEdgeStrokeTransformer(this));
@@ -2384,8 +2382,7 @@ public class DBQuery implements Serializable {
 			try {
 				return table.column(qdt);
 			} catch (IncorrectRowProviderInstanceSuppliedException exp) {
-				// we have other tables to check first
-				;
+                // we have other tables to check first
 			}
 		}
 		// we haven't found it, therefore we have problem
@@ -2447,7 +2444,7 @@ public class DBQuery implements Serializable {
 	 * @return a recursive query using this query as it's starting point
 	 */
 	public <T extends DBRow> DBRecursiveQuery<T> getDBRecursiveQuery(ColumnProvider column, T exampleOfT) {
-		return new DBRecursiveQuery<T>(this, column);
+		return new DBRecursiveQuery<>(this, column);
 	}
 
 	/**
@@ -2475,7 +2472,7 @@ public class DBQuery implements Serializable {
 	 * @return a recursive query
 	 */
 	public <T extends DBRow> DBRecursiveQuery<T> getDBRecursiveQuery(ColumnProvider column) {
-		return new DBRecursiveQuery<T>(this, column);
+		return new DBRecursiveQuery<>(this, column);
 	}
 
 	public void setSortOrder(HasRankingExpression rankableExpression) {
@@ -2483,12 +2480,16 @@ public class DBQuery implements Serializable {
 	}
 
 	public DBQuery setQueryLabel(String newLabel) {
-		this.details.setLabel(newLabel);
+		details.setLabel(newLabel);
 		return this;
 	}
 
 	public String getQueryLabel() {
-		return this.details.getLabel();
+            final String label = details.getLabel();
+            if (label==null||label.equals(QueryDetails.DEFAULT_LABEL)){
+                setDefaultQueryLabel(Thread.currentThread().getStackTrace());
+            }
+            return label;
 	}
 
 	public DBQuery setReturnEmptyStringForNullString(boolean b) {
@@ -2541,14 +2542,14 @@ public class DBQuery implements Serializable {
 		return this.details.getOptions().getPrintSQLBeforeExecution();
 	}
 
-	void setQuietExceptions(boolean b) {
+	public void setQuietExceptions(boolean b) {
 		this.details.setQuietExceptions(b);
 	}
 
 	/**
 	 * @return the ignoreExceptions
 	 */
-	boolean isQuietExceptions() {
+	public boolean isQuietExceptions() {
 		return details.isQuietExceptions();
 	}
 }
