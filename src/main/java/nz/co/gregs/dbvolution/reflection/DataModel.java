@@ -369,7 +369,7 @@ public class DataModel {
 	 */
 	public static Set<Class<? extends DBRow>> getDBRowDirectSubclasses() {
 		Set<Class<? extends DBRow>> result = new HashSet<Class<? extends DBRow>>();
-		Reflections reflections = new Reflections("");
+		Reflections reflections = new Reflections("GetDBRowDirectSubclasses");
 		Set<Class<? extends DBRow>> subTypesOf = reflections.getSubTypesOf(DBRow.class);
 		for (Class<? extends DBRow> clzz : subTypesOf) {
 			try {
