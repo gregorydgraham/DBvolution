@@ -120,7 +120,7 @@ abstract public class DBRow extends RowDefinition implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	private boolean isDefined = false;
-	private final List<PropertyWrapperDefinition<?, ?>> ignoredForeignKeys = Collections.synchronizedList(new ArrayList<PropertyWrapperDefinition<?, ?>>());
+	private transient final List<PropertyWrapperDefinition<?, ?>> ignoredForeignKeys = Collections.synchronizedList(new ArrayList<PropertyWrapperDefinition<?, ?>>());
 	private transient Boolean hasBlobs;
 	private transient final List<PropertyWrapper<?, ?, ?>> blobColumns = new ArrayList<>();
 	private transient final SortedSet<Class<? extends DBRow>> referencedTables = new TreeSet<>(new DBRow.ClassNameComparator());
