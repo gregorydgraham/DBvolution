@@ -2,9 +2,9 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <groupId>nz.co.gregs</groupId>
-  <artifactId>dbvolution10</artifactId>
-  <name>DBvolution 10</name>
-  <version>1.0.3-SNAPSHOT</version>
+  <artifactId>dbvolution</artifactId>
+  <name>DBvolution</name>
+  <version>2.0.0-SNAPSHOT</version>
   <description>Advanced Library to Remove Object Relational Impedance. 
     DBvolution translates all database concepts into Object Oriented concepts, allowing you to spend all your time writing Java rather than fixing broken and awkward SQL.
     DBvolution transforms your schema into classes, reduces the database configuration to sparse annotations on the classes, and allows querying directly from the classes.
@@ -64,9 +64,9 @@
     </license>
   </licenses>
   <scm>
-    <connection>scm:git:https://github.com/gregorydgraham/DBvolution10.git</connection>
-    <developerConnection>scm:git:https://github.com/gregorydgraham/DBvolution10.git</developerConnection>
-    <url>https://github.com/gregorydgraham/DBvolution10.git</url>
+    <connection>scm:git:https://github.com/gregorydgraham/DBvolution.git</connection>
+    <developerConnection>scm:git:https://github.com/gregorydgraham/DBvolution.git</developerConnection>
+    <url>https://github.com/gregorydgraham/DBvolution.git</url>
   </scm>
   <organization>
     <name>Gregory Graham</name>
@@ -296,6 +296,16 @@
             <h2shared.password>${h2shared.password}</h2shared.password>
             <h2shared.schema>${h2shared.schema}</h2shared.schema>
             <h2shared.extras>${h2shared.extras}</h2shared.extras>
+            <javadbmemorydb.url>${javadbmemorydb.url}</javadbmemorydb.url>
+            <javadbmemorydb.host>${javadbmemorydb.host}</javadbmemorydb.host>
+            <javadbmemorydb.port>${javadbmemorydb.port}</javadbmemorydb.port>
+            <javadbmemorydb.instance>${javadbmemorydb.instance}</javadbmemorydb.instance>
+            <javadbmemorydb.database>${javadbmemorydb.database}</javadbmemorydb.database>
+            <javadbmemorydb.username>${javadbmemorydb.username}</javadbmemorydb.username>
+            <javadbmemorydb.password>${javadbmemorydb.password}</javadbmemorydb.password>
+            <javadbmemorydb.schema>${javadbmemorydb.schema}</javadbmemorydb.schema>
+            <javadbmemorydb.extras>${javadbmemorydb.extras}</javadbmemorydb.extras>
+            <javadbmemorydb.dbdatabase>${javadbmemorydb.dbdatabase}</javadbmemorydb.dbdatabase>
             <mysql.url>${mysql.url}</mysql.url>
             <mysql.host>${mysql.host}</mysql.host>
             <mysql.port>${mysql.port}</mysql.port>
@@ -849,6 +859,27 @@
       </build>
     </profile>
     <profile>
+      <id>JavaDBMemoryDBTest</id>
+      <build>
+        <plugins>
+          <plugin>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <version>3.5.3</version>
+            <configuration>
+              <systemPropertyVariables>
+                <JavaDBMemoryDBTest>true</JavaDBMemoryDBTest>
+              </systemPropertyVariables>
+              <includes>
+                <include>**/*.java</include>
+              </includes>
+              <threadCount>1</threadCount>
+              <forkCount>1</forkCount>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
       <id>MySQLTest</id>
       <build>
         <plugins>
@@ -1196,7 +1227,7 @@
     </site>
   </distributionManagement>
   <properties>
-    <libDirectory>${basedir}/lib</libDirectory>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <libDirectory>${basedir}/lib</libDirectory>
   </properties>
 </project>

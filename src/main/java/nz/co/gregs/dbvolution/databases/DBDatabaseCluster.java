@@ -146,7 +146,7 @@ public class DBDatabaseCluster extends DBDatabaseImplementation {
 	 */
 	public final ClusterDetails getDetails() {
 		if (details == null) {
-			details = new ClusterDetails(getSettings().getLabel());
+			details = new ClusterDetails(getSettings().getLabel(), getSettings().getDataModelPackageName());
 			details.setClusterSettings(getSettings());
 		}
 		return details;
@@ -263,10 +263,12 @@ public class DBDatabaseCluster extends DBDatabaseImplementation {
 		}
 	}
 
+  @Deprecated
 	public DBDatabaseCluster() throws SQLException {
 		this("", Configuration.autoRebuildReconnectAndStart());
 	}
 
+  @Deprecated
 	public DBDatabaseCluster(String clusterLabel, Configuration config) throws SQLException {
 		this(new DBDatabaseClusterSettingsBuilder().setLabel(clusterLabel).setConfiguration(config));
 	}
@@ -305,15 +307,18 @@ public class DBDatabaseCluster extends DBDatabaseImplementation {
 		return startupIsNeeded == false;
 	}
 
+  @Deprecated
 	public DBDatabaseCluster(String clusterLabel) throws SQLException {
 		this(clusterLabel, Configuration.autoRebuildReconnectAndStart());
 	}
 
+  @Deprecated
 	public DBDatabaseCluster(String clusterLabel, Configuration config, DBDatabase... databases) throws SQLException {
 		this(clusterLabel, config);
 		initDatabase(databases);
 	}
 
+  @Deprecated
 	public DBDatabaseCluster(String clusterLabel, Configuration config, DatabaseConnectionSettings... settings) throws SQLException, ClassNotFoundException, NoSuchMethodException, SecurityException, InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
 		this(clusterLabel, config);
 		setDefinition(new ClusterDatabaseDefinition());
@@ -322,15 +327,18 @@ public class DBDatabaseCluster extends DBDatabaseImplementation {
 		}
 	}
 
+  @Deprecated
 	public DBDatabaseCluster(String clusterLabel, DBDatabase... databases) throws SQLException {
 		this(clusterLabel);
 		initDatabase(databases);
 	}
 
+  @Deprecated
 	public DBDatabaseCluster(DatabaseConnectionSettings settings) throws ClassNotFoundException, NoSuchMethodException, SecurityException, InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, SQLException {
 		this(new DBDatabaseClusterSettingsBuilder().fromSettings(settings));
 	}
 
+  @Deprecated
 	public DBDatabaseCluster(String clusterLabel, DatabaseConnectionSettings... settings) throws SQLException, ClassNotFoundException, NoSuchMethodException, SecurityException, InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
 		this(clusterLabel);
 		setDefinition(new ClusterDatabaseDefinition());

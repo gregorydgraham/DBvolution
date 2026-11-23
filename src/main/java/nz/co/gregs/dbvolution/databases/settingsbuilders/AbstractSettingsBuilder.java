@@ -36,6 +36,7 @@ import java.util.Map;
 import javax.sql.DataSource;
 import nz.co.gregs.dbvolution.databases.DBDatabase;
 import nz.co.gregs.dbvolution.databases.DatabaseConnectionSettings;
+import nz.co.gregs.dbvolution.utility.StringCheck;
 import nz.co.gregs.separatedstring.Builder;
 import nz.co.gregs.separatedstring.Encoder;
 
@@ -236,6 +237,18 @@ public abstract class AbstractSettingsBuilder<SELF extends AbstractSettingsBuild
 	@SuppressWarnings("unchecked")
 	public SELF setDataSource(DataSource dataSource) {
 		getStoredSettings().setDataSource(dataSource);
+		return (SELF) this;
+	}
+
+	@Override
+	public String getDataModelPackageName() {
+		return StringCheck.check(getStoredSettings().getDataModelPackageName(), "nz.co.gregs");
+	}
+
+	@Override
+	@SuppressWarnings("unchecked")
+	public SELF setDataModelPackageName(String packageName) {
+		getStoredSettings().setDataModelPackageName(packageName);
 		return (SELF) this;
 	}
 }

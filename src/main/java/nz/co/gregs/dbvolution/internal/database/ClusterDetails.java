@@ -70,7 +70,7 @@ public class ClusterDetails implements Serializable {
 
 	private final DatabaseList members = new DatabaseList();
 
-	private transient final Set<DBRow> requiredTables = Collections.synchronizedSet(DataModel.getRequiredTables());
+	private transient final Set<DBRow> requiredTables;
 	private transient final Set<DBRow> trackedTables = Collections.synchronizedSet(new HashSet<DBRow>());
 	private transient final Map<DBDatabase, Queue<DBAction>> queuedActions = Collections.synchronizedMap(new HashMap<DBDatabase, Queue<DBAction>>(0));
 
@@ -94,9 +94,11 @@ public class ClusterDetails implements Serializable {
 	private boolean stillRunning = true;
 	private final PropertyChangeSupport propertyChangeSupport;
 
-	public ClusterDetails(String label) {
+	public ClusterDetails(String label, String dataModelPackageName) {
+    super();
 		this.clusterLabel = label;
 		propertyChangeSupport = new PropertyChangeSupport(this);
+    this.requiredTables = DataModel.of(dataModelPackageName).getRequiredTables();
 	}
 
 	public void addPropertyChangeListener(PropertyChangeListener pcl) {

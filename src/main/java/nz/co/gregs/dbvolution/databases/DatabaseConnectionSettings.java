@@ -137,6 +137,7 @@ public class DatabaseConnectionSettings implements Serializable {
 		return new DatabaseConnectionSettings();
 	}
 	private String encoded;
+  private String dataModelPackageName;
 
 	public DatabaseConnectionSettings() {
 		super();
@@ -163,12 +164,13 @@ public class DatabaseConnectionSettings implements Serializable {
 				StringCheck.check(getLabel()),
 				StringCheck.check(getFilename()),
 				StringCheck.check(encodeClusterHosts(getClusterHosts())),
-				StringCheck.check(encodeExtras(getExtras())));
+				StringCheck.check(encodeExtras(getExtras())),
+				StringCheck.check(getDataModelPackageName()));
 		return toStringer.encode();
 	}
 
 	/**
-	 * Change the settings into and encoded string for use with {@link #decode(java.lang.String)
+	 * Change the settings into an encoded string for use with {@link #decode(java.lang.String)
 	 * }.
 	 *
 	 * <p>
@@ -199,6 +201,7 @@ public class DatabaseConnectionSettings implements Serializable {
 			encoder.add(StringCheck.check(getFilename()));
 			encoder.add(StringCheck.check(encodedHosts));
 			encoder.add(StringCheck.check(encodedExtras));
+			encoder.add(StringCheck.check(getDataModelPackageName()));
 
 			encoded = encoder.encode();
 		}
@@ -245,12 +248,12 @@ public class DatabaseConnectionSettings implements Serializable {
 												if (data.length > 10) {
 													settings.setFilename(data[10]);
 													if (data.length > 11) {
-														settings.setClusterHosts(decodeClusterHosts(data[11]));
-														if (data.length > 12) {
-															settings.setExtras(decodeExtras(data[12]));
-														}
-													}
-												}
+                            settings.setClusterHosts(decodeClusterHosts(data[11]));
+                            if (data.length > 12) {
+                              settings.setDataModelPackageName(data[12]);
+                            }
+                          }
+                        }
 											}
 										}
 									}
@@ -1092,4 +1095,13 @@ public class DatabaseConnectionSettings implements Serializable {
 	private void clearCachedValues() {
 		encoded = null;
 	}
+
+  public String getDataModelPackageName() {
+    return StringCheck.checkNotNull(dataModelPackageName,"nz.co.gregs.dbvolution");
+  }
+
+  public void setDataModelPackageName(String packageName) {
+    clearCachedValues();
+    dataModelPackageName = packageName;
+  }
 }

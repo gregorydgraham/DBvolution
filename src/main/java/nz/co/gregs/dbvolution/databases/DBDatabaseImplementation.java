@@ -114,6 +114,7 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	private boolean hasCreatedRequiredTables = false;
 	private boolean quietExceptionsPreference = false;
 	private boolean preventAccidentalDeletingAllRowFromTable = true;
+  private DataModel dataModel = null;
 
 	{
 		Runtime.getRuntime().addShutdownHook(new StopDatabase(this));
@@ -2367,7 +2368,7 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 
 	private void createRequiredTables() throws SQLException {
 		if (!hasCreatedRequiredTables()) {
-			Set<DBRow> tables = DataModel.getRequiredTables();
+			Set<DBRow> tables = getDataModel().getRequiredTables();
 			for (DBRow table : tables) {
 				updateTableToMatchDBRow(table);
 			}
@@ -2645,4 +2646,14 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	public DBDatabaseMetaData getDBDatabaseMetaData(Options options) throws SQLException {
 		return new DBDatabaseMetaData(options);
 	}
+
+  /**
+   * @return the dataModel
+   */
+  public DataModel getDataModel() {
+    if (dataModel == null) {
+      dataModel = DataModel.of(getSettings().getDataModelPackageName());
+    }
+    return dataModel;
+  }
 }

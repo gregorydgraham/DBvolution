@@ -117,4 +117,8 @@ public interface SettingsBuilder<SELF extends SettingsBuilder<SELF, DATABASE>, D
 
 	SELF setDataSource(DataSource dataSource);
 
+	SELF setDataModelPackageName(String packageName);
+
+	String getDataModelPackageName();
+
 }

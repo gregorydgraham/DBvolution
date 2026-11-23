@@ -56,13 +56,15 @@ import org.junit.Test;
  */
 public class DataModelTest extends AbstractTest {
 
-	public DataModelTest(Object testIterationName, Object db) {
+    private DataModel dataModel = null;
+
+    public DataModelTest(Object testIterationName, Object db) {
 		super(testIterationName, db);
 	}
 
 	@Test
 	public void testGetDatabases() {
-		Set<Class<? extends DBDatabase>> result = DataModel.getUseableDBDatabaseClasses();
+		Set<Class<? extends DBDatabase>> result = getDataModel().getUseableDBDatabaseClasses();
 		Map<String, Class<? extends DBDatabase>> conMap = new HashMap<>();
 		for (Class<? extends DBDatabase> val : result) {
 			conMap.put(val.toString(), val);
@@ -90,7 +92,7 @@ public class DataModelTest extends AbstractTest {
 
 	@Test
 	public void testGetUsableDBDatabaseConstructors() {
-		Set<Constructor<DBDatabase>> result = DataModel.getDBDatabaseConstructors();
+		Set<Constructor<DBDatabase>> result = getDataModel().getDBDatabaseConstructors();
 		Map<String, Constructor<DBDatabase>> conMap = new HashMap<>();
 		for (Constructor<DBDatabase> constructor : result) {
 			conMap.put(constructor.toString(), constructor);
@@ -135,7 +137,7 @@ public class DataModelTest extends AbstractTest {
 
 	@Test
 	public void testGetDBDatabaseConstructorsPublicWithoutParameters() throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
-		Set<Constructor<DBDatabase>> result = DataModel.getDBDatabaseConstructorsPublicWithoutParameters();
+		Set<Constructor<DBDatabase>> result = getDataModel().getDBDatabaseConstructorsPublicWithoutParameters();
 		for (Constructor<DBDatabase> constr : result) {
 			try {
 				constr.setAccessible(true);
@@ -151,7 +153,7 @@ public class DataModelTest extends AbstractTest {
 
 	@Test
 	public void testGetDBRowClasses() {
-		Set<Class<? extends DBRow>> result = DataModel.getDBRowSubclasses();
+		Set<Class<? extends DBRow>> result = getDataModel().getDBRowSubclasses();
 
 		Map<String, Class<? extends DBRow>> foundMap = new HashMap<String, Class<? extends DBRow>>();
 		for (Class<? extends DBRow> clazz : result) {
@@ -510,7 +512,7 @@ public class DataModelTest extends AbstractTest {
 
 	@Test
 	public void testGetDBRowDirectSubclasses() {
-		Set<Class<? extends DBRow>> result = DataModel.getDBRowDirectSubclasses();
+		Set<Class<? extends DBRow>> result = getDataModel().getDBRowDirectSubclasses();
 
 		List<String> foundClasses = new ArrayList<String>();
 		for (Class<? extends DBRow> clazz : result) {
@@ -683,7 +685,7 @@ public class DataModelTest extends AbstractTest {
 
 	@Test
 	public void testGetDBDatabaseCreationMethodsStaticWithoutParameters() {
-		List<Method> dbDatabaseCreationMethods = DataModel.getDBDatabaseCreationMethodsStaticWithoutParameters();
+		List<Method> dbDatabaseCreationMethods = getDataModel().getDBDatabaseCreationMethodsStaticWithoutParameters();
 		for (Method creator : dbDatabaseCreationMethods) {
 			creator.setAccessible(true);
 			if (database instanceof SQLiteDB) {
@@ -702,7 +704,7 @@ public class DataModelTest extends AbstractTest {
 
 	@Test
 	public void testCreateDBQueryFromEncodedTablePropertiesAndValues() throws ClassNotFoundException, InstantiationException, IllegalAccessException, SQLException {
-		DBQuery query = DataModel.createDBQueryFromEncodedTablesPropertiesAndValues(
+		DBQuery query = getDataModel().createDBQueryFromEncodedTablesPropertiesAndValues(
 				database,
 				"nz.co.gregs.dbvolution.example.CarCompany-name=TOYOTA&nz.co.gregs.dbvolution.example.Marque",
 				new ExampleEncodingInterpreter()
@@ -717,7 +719,7 @@ public class DataModelTest extends AbstractTest {
 
 	@Test
 	public void testCreateDBQueryFromEncodedThrowsBlankException() throws ClassNotFoundException, InstantiationException, IllegalAccessException, SQLException {
-		DBQuery query = DataModel.createDBQueryFromEncodedTablesPropertiesAndValues(
+		DBQuery query = getDataModel().createDBQueryFromEncodedTablesPropertiesAndValues(
 				database,
 				"nz.co.gregs.dbvolution.example.CarCompany&nz.co.gregs.dbvolution.example.Marque",
 				new ExampleEncodingInterpreter()
@@ -736,7 +738,7 @@ public class DataModelTest extends AbstractTest {
 
 	@Test
 	public void testCreateDBQueryFromEncodedAcceptsSimpleIntegerValue() throws ClassNotFoundException, InstantiationException, IllegalAccessException, SQLException {
-		DBQuery query = DataModel.createDBQueryFromEncodedTablesPropertiesAndValues(
+		DBQuery query = getDataModel().createDBQueryFromEncodedTablesPropertiesAndValues(
 				database,
 				"nz.co.gregs.dbvolution.example.CarCompany-uidCarCompany=1&nz.co.gregs.dbvolution.example.Marque",
 				new ExampleEncodingInterpreter()
@@ -749,7 +751,7 @@ public class DataModelTest extends AbstractTest {
 
 	@Test
 	public void testCreateDBQueryFromEncodedAcceptsDoubleEndedIntegerRange() throws ClassNotFoundException, InstantiationException, IllegalAccessException, SQLException {
-		DBQuery query = DataModel.createDBQueryFromEncodedTablesPropertiesAndValues(
+		DBQuery query = getDataModel().createDBQueryFromEncodedTablesPropertiesAndValues(
 				database,
 				"nz.co.gregs.dbvolution.example.CarCompany-uidCarCompany=3...4&nz.co.gregs.dbvolution.example.Marque",
 				new ExampleEncodingInterpreter()
@@ -762,7 +764,7 @@ public class DataModelTest extends AbstractTest {
 
 	@Test
 	public void testCreateDBQueryFromEncodedAcceptsDownwardOpenEndedIntegerRange() throws ClassNotFoundException, InstantiationException, IllegalAccessException, SQLException {
-		DBQuery query = DataModel.createDBQueryFromEncodedTablesPropertiesAndValues(
+		DBQuery query = getDataModel().createDBQueryFromEncodedTablesPropertiesAndValues(
 				database,
 				"nz.co.gregs.dbvolution.example.CarCompany-uidCarCompany=...4&nz.co.gregs.dbvolution.example.Marque",
 				new ExampleEncodingInterpreter()
@@ -775,7 +777,7 @@ public class DataModelTest extends AbstractTest {
 
 	@Test
 	public void testCreateDBQueryFromEncodedAcceptsUpwardOpeEnded() throws ClassNotFoundException, InstantiationException, IllegalAccessException, SQLException {
-		DBQuery query = DataModel.createDBQueryFromEncodedTablesPropertiesAndValues(
+		DBQuery query = getDataModel().createDBQueryFromEncodedTablesPropertiesAndValues(
 				database,
 				"nz.co.gregs.dbvolution.example.CarCompany-uidCarCompany=3...&nz.co.gregs.dbvolution.example.Marque",
 				new ExampleEncodingInterpreter()
@@ -789,7 +791,7 @@ public class DataModelTest extends AbstractTest {
 	@Test
 	@SuppressWarnings("deprecation")
 	public void testCreateDBQueryFromEncodedAcceptsSimpleDateValue() throws ClassNotFoundException, InstantiationException, IllegalAccessException, SQLException {
-		DBQuery query = DataModel.createDBQueryFromEncodedTablesPropertiesAndValues(
+		DBQuery query = getDataModel().createDBQueryFromEncodedTablesPropertiesAndValues(
 				database,
 				"nz.co.gregs.dbvolution.example.CarCompany&nz.co.gregs.dbvolution.example.Marque-creationDate=23 Mar 2013 12:34:56",
 				new ExampleEncodingInterpreter()
@@ -803,7 +805,7 @@ public class DataModelTest extends AbstractTest {
 	@Test
 	@SuppressWarnings("deprecation")
 	public void testCreateDBQueryFromEncodedAcceptsDateRangeValue() throws ClassNotFoundException, InstantiationException, IllegalAccessException, SQLException {
-		DBQuery query = DataModel.createDBQueryFromEncodedTablesPropertiesAndValues(
+		DBQuery query = getDataModel().createDBQueryFromEncodedTablesPropertiesAndValues(
 				database,
 				"nz.co.gregs.dbvolution.example.CarCompany&nz.co.gregs.dbvolution.example.Marque-creationDate=22 Mar 2013 12:34:56...24 Mar 2013 12:34:56",
 				new ExampleEncodingInterpreter()
@@ -816,7 +818,7 @@ public class DataModelTest extends AbstractTest {
 
 	@Test
 	public void testCreateDBQueryFromEncodedAcceptsSimpleNumberValue() throws ClassNotFoundException, InstantiationException, IllegalAccessException, SQLException {
-		DBQuery query = DataModel.createDBQueryFromEncodedTablesPropertiesAndValues(
+		DBQuery query = getDataModel().createDBQueryFromEncodedTablesPropertiesAndValues(
 				database,
 				"nz.co.gregs.dbvolution.example.CarCompany&nz.co.gregs.dbvolution.example.Marque-statusClassID=1246974",
 				new ExampleEncodingInterpreter()
@@ -829,7 +831,7 @@ public class DataModelTest extends AbstractTest {
 
 	@Test
 	public void testCreateDBQueryFromEncodedAcceptsSimpleNumberRange() throws ClassNotFoundException, InstantiationException, IllegalAccessException, SQLException {
-		DBQuery query = DataModel.createDBQueryFromEncodedTablesPropertiesAndValues(
+		DBQuery query = getDataModel().createDBQueryFromEncodedTablesPropertiesAndValues(
 				database,
 				"nz.co.gregs.dbvolution.example.CarCompany&nz.co.gregs.dbvolution.example.Marque-statusClassID=1246972...1246974",
 				new ExampleEncodingInterpreter()
@@ -882,10 +884,11 @@ public class DataModelTest extends AbstractTest {
 				+ "nz.co.gregs.dbvolution.example.CarCompany-uidCarCompany=1&"
 				+ "nz.co.gregs.dbvolution.example.Marque"));
 
-		query = DataModel
+		query = getDataModel()
 				.createDBQueryFromEncodedTablesPropertiesAndValues(database, encodedQuery,
 						new ExampleEncodingInterpreter()
 				);
+    
 		allRows = query.getAllRows();
 
 		assertThat(allRows.size(), is(2));
@@ -894,4 +897,14 @@ public class DataModelTest extends AbstractTest {
 		assertThat(allRows.get(1).get(marque).name.stringValue(), isOneOf("TOYOTA", "HYUNDAI"));
 
 	}
+
+  /**
+   * @return the dataModel
+   */
+  public synchronized DataModel getDataModel() {
+    if (dataModel == null) {
+      dataModel = DataModel.of("nz.co.gregs.dbvolution");
+    }
+    return dataModel;
+  }
 }

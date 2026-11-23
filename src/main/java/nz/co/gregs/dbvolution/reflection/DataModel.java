@@ -28,7 +28,6 @@ import nz.co.gregs.dbvolution.DBRow;
 import nz.co.gregs.dbvolution.exceptions.DBRuntimeException;
 import nz.co.gregs.dbvolution.internal.properties.RowDefinitionWrapperFactory;
 import org.reflections.Reflections;
-import org.reflections.util.ConfigurationBuilder;
 
 /**
  * Provides convenient access to classes, instances, and methods that may be of
@@ -46,11 +45,44 @@ import org.reflections.util.ConfigurationBuilder;
  */
 public class DataModel {
 
-	private static Set<DBRow> storedRequiredTables;
+	private Set<DBRow> storedRequiredTables;
+  private static final String DEFAULT_PACKAGENAME = ".*";
+
+  private String packageName = DEFAULT_PACKAGENAME;
+
+  private Set<Class<? extends DBRow>> dbRows = null;
+  private Set<Class<? extends DBDatabase>> dbDatabases = null;
+  private Reflections reflections = null;
 
 	private DataModel() {
 	}
 
+  public DataModel(String packageName) {
+    this();
+    this.packageName = packageName;
+    init();
+  }
+  
+  public final void init(){
+    dbDatabases = null;
+    dbRows = null;
+    reflections =  null;
+  }
+  
+  public DataModel clear(){
+    init();
+    return this;
+  }
+
+  public static DataModel of(String packageName) {
+    return new DataModel(packageName);
+  }
+  
+  
+  @Deprecated(forRemoval = true, since = "2.0")
+  public static DataModel ofAll() {
+    return new DataModel();
+  }
 	/**
 	 * Scans all known classes and returns a set of all non-builtin DBDatabase
 	 * instances that could be found.
@@ -64,9 +96,8 @@ public class DataModel {
 	 *
 	 * @return a set of {@link DBDatabase} classes.
 	 */
-	protected static Set<Class<? extends DBDatabase>> getUseableDBDatabaseClasses() {
-		Reflections reflections = new Reflections("");
-		final Set<Class<? extends DBDatabase>> allKnownDBDatabases = reflections.getSubTypesOf(DBDatabase.class);
+	protected Set<Class<? extends DBDatabase>> getUseableDBDatabaseClasses() {
+		final Set<Class<? extends DBDatabase>> allKnownDBDatabases = getDBDatabaseSubclasses();
 
 		final Set<Class<? extends DBDatabase>> usefulDBDatabases = new HashSet<Class<? extends DBDatabase>>();
 		for (Class<? extends DBDatabase> known : allKnownDBDatabases) {
@@ -90,9 +121,8 @@ public class DataModel {
 	 *
 	 * @return a set of {@link DBDatabase} classes.
 	 */
-	protected static Set<Class<? extends DBDatabase>> getBuiltinDBDatabaseClasses() {
-		Reflections reflections = new Reflections("");
-		final Set<Class<? extends DBDatabase>> allKnownDBDatabases = reflections.getSubTypesOf(DBDatabase.class);
+	protected Set<Class<? extends DBDatabase>> getBuiltinDBDatabaseClasses() {
+		final Set<Class<? extends DBDatabase>> allKnownDBDatabases = getDBDatabaseSubclasses();
 
 		final Set<Class<? extends DBDatabase>> usefulDBDatabases = new HashSet<Class<? extends DBDatabase>>();
 		for (Class<? extends DBDatabase> known : allKnownDBDatabases) {
@@ -116,9 +146,8 @@ public class DataModel {
 	 *
 	 * @return a set of {@link DBDatabase} classes.
 	 */
-	protected static Set<Class<? extends DBDatabase>> getAllDBDatabaseClasses() {
-		Reflections reflections = new Reflections("");
-		final Set<Class<? extends DBDatabase>> allKnownDBDatabases = reflections.getSubTypesOf(DBDatabase.class);
+	protected Set<Class<? extends DBDatabase>> getAllDBDatabaseClasses() {
+		final Set<Class<? extends DBDatabase>> allKnownDBDatabases = getDBDatabaseSubclasses();
 
 		final Set<Class<? extends DBDatabase>> usefulDBDatabases = new HashSet<Class<? extends DBDatabase>>();
 		allKnownDBDatabases.forEach(known -> {
@@ -126,14 +155,14 @@ public class DataModel {
 		});
 		return usefulDBDatabases;
 	}
-
-	/**
+    
+    /**
 	 * Finds the constructors for
 	 * {@link #getUseableDBDatabaseClasses() all known databases}.
 	 *
 	 * @return a set of all constructors for all the known databases.
 	 */
-	public static Set<Constructor<DBDatabase>> getDBDatabaseConstructors() {
+	public Set<Constructor<DBDatabase>> getDBDatabaseConstructors() {
 		Set<Constructor<DBDatabase>> constructors = new HashSet<Constructor<DBDatabase>>();
 		final Set<Class<? extends DBDatabase>> allKnownDBDatabases = getUseableDBDatabaseClasses();
 		for (Class<? extends DBDatabase> aDatabase : allKnownDBDatabases) {
@@ -185,7 +214,7 @@ public class DataModel {
 	 * @return a list of methods defined in DBDatabase classes that return a
 	 * DBDatabase and require no parameters.
 	 */
-	public static List<Method> getDBDatabaseSimpleCreationMethods() {
+	public List<Method> getDBDatabaseSimpleCreationMethods() {
 		List<Method> allMethods = new ArrayList<Method>();
 		List<Method> meths = getDBDatabaseCreationMethods();
 		for (Method meth : meths) {
@@ -237,7 +266,7 @@ public class DataModel {
 	 * @return a list of methods defined in DBDatabase classes that return a
 	 * DBDatabase.
 	 */
-	public static List<Method> getDBDatabaseCreationMethods() {
+	public List<Method> getDBDatabaseCreationMethods() {
 		List<Method> allMethods = new ArrayList<Method>();
 		final Set<Class<? extends DBDatabase>> allKnownDBDatabases = getUseableDBDatabaseClasses();
 		for (Class<? extends DBDatabase> aDatabase : allKnownDBDatabases) {
@@ -298,7 +327,7 @@ public class DataModel {
 	 * @return a list of static methods with no parameters defined in DBDatabase
 	 * classes that return a DBDatabase.
 	 */
-	public static List<Method> getDBDatabaseCreationMethodsStaticWithoutParameters() {
+	public List<Method> getDBDatabaseCreationMethodsStaticWithoutParameters() {
 		List<Method> creationMethods = new ArrayList<Method>();
 		for (Method meth : getDBDatabaseSimpleCreationMethods()) {
 			if (DBDatabase.class.isAssignableFrom(meth.getReturnType())) {
@@ -320,7 +349,7 @@ public class DataModel {
 	 *
 	 * @return a list of easy to invoke DBDatabase constructors
 	 */
-	public static Set<Constructor<DBDatabase>> getDBDatabaseConstructorsPublicWithoutParameters() {
+	public Set<Constructor<DBDatabase>> getDBDatabaseConstructorsPublicWithoutParameters() {
 		Set<Constructor<DBDatabase>> constructors = getDBDatabaseConstructors();
 		Set<Constructor<DBDatabase>> parameterlessConstructors = new HashSet<Constructor<DBDatabase>>();
 		for (Constructor<DBDatabase> constructor : constructors) {
@@ -338,7 +367,7 @@ public class DataModel {
 	 * @return all the instances that can be created from the constructors found
 	 * by {@link #getDBDatabaseConstructorsPublicWithoutParameters() }.
 	 */
-	public static List<DBDatabase> getDBDatabaseInstancesWithoutParameters() {
+	public List<DBDatabase> getDBDatabaseInstancesWithoutParameters() {
 		ArrayList<DBDatabase> databaseInstances = new ArrayList<DBDatabase>();
 		Set<Constructor<DBDatabase>> constructors = getDBDatabaseConstructorsPublicWithoutParameters();
 		for (Constructor<DBDatabase> constr : constructors) {
@@ -358,20 +387,33 @@ public class DataModel {
 	 *
 	 * @return all the subclasses of DBRow in the current classpath.
 	 */
-	public static Set<Class<? extends DBRow>> getDBRowSubclasses() {
-		Reflections reflections = new Reflections("");
-		return reflections.getSubTypesOf(DBRow.class);
-	}
+  public Set<Class<? extends DBRow>> getDBRowSubclasses() {
+    if (dbRows==null){
+      dbRows = getReflections().getSubTypesOf(DBRow.class);
+    }
+    return dbRows;
+  }
+
+  /**
+   * Find all DBDatabase subclasses on the current classpath.
+   *
+   * @return all the subclasses of DBDatabase in the current classpath.
+   */
+  public Set<Class<? extends DBDatabase>> getDBDatabaseSubclasses() {
+    if (dbDatabases==null){
+      dbDatabases = getReflections().getSubTypesOf(DBDatabase.class);
+    }
+    return dbDatabases;
+  }
 
 	/**
 	 * Find all DBRow subclasses on the current classpath.
 	 *
 	 * @return all the subclasses of DBRow in the current classpath.
 	 */
-	public static Set<Class<? extends DBRow>> getDBRowDirectSubclasses() {
-		Set<Class<? extends DBRow>> result = new HashSet<Class<? extends DBRow>>();
-		Reflections reflections = new Reflections(".*");
-		Set<Class<? extends DBRow>> subTypesOf = reflections.getSubTypesOf(DBRow.class);
+	public Set<Class<? extends DBRow>> getDBRowDirectSubclasses() {
+		Set<Class<? extends DBRow>> result = new HashSet<>();
+    Set<Class<? extends DBRow>> subTypesOf = getDBRowSubclasses();
 		for (Class<? extends DBRow> clzz : subTypesOf) {
 			try {
 				clzz.getConstructor();// checking that there an appropriate constructor
@@ -390,7 +432,7 @@ public class DataModel {
 	 *
 	 * @return all the subclasses of DBRow in the current classpath.
 	 */
-	public synchronized static Set< DBRow> getRequiredTables() {
+	public Set< DBRow> getRequiredTables() {
 		if (storedRequiredTables == null || storedRequiredTables.isEmpty()) {
 			Set< DBRow> result = new HashSet<>(0);
 			Set<Class<? extends DBRow>> dbRowDirectSubclasses = getDBRowDirectSubclasses();
@@ -412,7 +454,7 @@ public class DataModel {
 	 * @return all the subclasses of DBRow in the current classpath, except DBV's
 	 * examples.
 	 */
-	public static Set<Class<? extends DBRow>> getDBRowClassesExcludingDBvolutionExamples() {
+	public Set<Class<? extends DBRow>> getDBRowClassesExcludingDBvolutionExamples() {
 		Set<Class<? extends DBRow>> dbRowClasses = getDBRowSubclasses();
 		HashSet<Class<? extends DBRow>> returnSet = new HashSet<Class<? extends DBRow>>();
 		for (Class<? extends DBRow> dbrowClass : dbRowClasses) {
@@ -430,7 +472,7 @@ public class DataModel {
 	 * @return an instance of every DBRow class that can be found and created
 	 * easily.
 	 */
-	public static List<DBRow> getDBRowInstances() {
+	public List<DBRow> getDBRowInstances() {
 		return getDBRowInstances(getDBRowSubclasses());
 	}
 
@@ -474,7 +516,7 @@ public class DataModel {
 	 * @throws InstantiationException if the class cannot be instantiated
 	 * @throws IllegalAccessException if the class cannot be accessed
 	 */
-	public static DBQuery createDBQueryFromEncodedTablesPropertiesAndValues(DBDatabase db, String encodedTablesPropertiesAndValues, EncodingInterpreter interpreter) throws ClassNotFoundException, InstantiationException, IllegalAccessException {
+	public DBQuery createDBQueryFromEncodedTablesPropertiesAndValues(DBDatabase db, String encodedTablesPropertiesAndValues, EncodingInterpreter interpreter) throws ClassNotFoundException, InstantiationException, IllegalAccessException {
 		final RowDefinitionWrapperFactory rowDefinitionWrapperFactory = new RowDefinitionWrapperFactory();
 		final Map<String, DBRow> foundAlready = new HashMap<String, DBRow>();
 
@@ -509,5 +551,15 @@ public class DataModel {
 		dbQuery.add(allTables);
 		return dbQuery;
 	}
+
+  /**
+   * @return the reflections
+   */
+  public Reflections getReflections() {
+    if (reflections == null) {
+      reflections = new Reflections(packageName);
+    }
+    return reflections;
+  }
 
 }
