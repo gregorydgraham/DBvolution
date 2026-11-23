@@ -5,11 +5,15 @@
  */
 package nz.co.gregs.dbvolution.generation;
 
+import java.io.File;
+import java.io.IOException;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.lang.reflect.Modifier;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.burningwave.core.assembler.ComponentContainer;
 import org.burningwave.core.assembler.ComponentSupplier;
 import org.burningwave.core.classes.*;
@@ -23,69 +27,91 @@ import org.junit.Test;
  */
 public class LinkingTest {
 
-	public LinkingTest() {
-	}
+  private static final System.Logger LOGGER = System.getLogger(LinkingTest.class.getName());
 
-	@Test
-	public void testLinkingClassesWithinACompilation() {
-		UnitSourceGenerator generator = UnitSourceGenerator.create("yadayada");
-		generator.addClass(getLinkedClass());
-		generator.addClass(getOriginalClass());
-		String made = generator.make();
-//		System.out.println("\nGenerated code:\n" + made);
-		//With this we store the generated source to a path
-		generator.storeToClassPath(System.getProperty("user.home") + "/burningwave/temp");
-		ComponentSupplier componentSupplier = ComponentContainer.getInstance();
-		ClassFactory classFactory = componentSupplier.getClassFactory();
-		//this method compile all compilation units and upload the generated classes to default
-		//class loader declared with property "class-factory.default-class-loader" in 
-		//burningwave.properties file (see "Overview and configuration").
-		//If you need to upload the class to another class loader use
-		//loadOrBuildAndDefine(LoadOrBuildAndDefineConfig) method
-		ClassFactory.ClassRetriever classRetriever = classFactory.loadOrBuildAndDefine(generator);
-		assertThat(classRetriever.getAllCompiledClasses().size(), is(2));
-	}
+  public LinkingTest() {
+  }
 
-	private ClassSourceGenerator[] getLinkedClass() {
-		ClassSourceGenerator linkedClass = ClassSourceGenerator
-				.create(TypeDeclarationSourceGenerator.create("LinkedClass"));
+  @Test
+  public void testLinkingClassesWithinACompilation() {
+    UnitSourceGenerator generator = UnitSourceGenerator.create("yadayada");
+    generator.addClass(getLinkedClass());
+    generator.addClass(getOriginalClass());
+    String made = generator.make();
+    Path tempDirectory = null;
+    try {
+      tempDirectory = Files.createTempDirectory("dbvolution");
+      String tempDir = tempDirectory.toFile().getAbsolutePath();
+      //With this we store the generated source to a path
+      generator.storeToClassPath(tempDir);
+      ComponentSupplier componentSupplier = ComponentContainer.getInstance();
+      ClassFactory classFactory = componentSupplier.getClassFactory();
+      //this method compile all compilation units and upload the generated classes to default
+      //class loader declared with property "class-factory.default-class-loader" in 
+      //burningwave.properties file (see "Overview and configuration").
+      //If you need to upload the class to another class loader use
+      //loadOrBuildAndDefine(LoadOrBuildAndDefineConfig) method
+      ClassFactory.ClassRetriever classRetriever = classFactory.loadOrBuildAndDefine(generator);
+      assertThat(classRetriever.getAllCompiledClasses().size(), is(2));
+    } catch (IOException ex) {
+      LOGGER.log(System.Logger.Level.ERROR, (String) null, ex);
+    } finally {
+      if (tempDirectory != null) {
+        try {
+          File tempDirFile = tempDirectory.toFile();
+          String[] entries = tempDirFile.list();
+          for (String fileInDirectory : entries) {
+            File currentFile = new File(tempDirFile.getPath(), fileInDirectory);
+            currentFile.delete();
+          }
+          Files.deleteIfExists(tempDirectory);
+        } catch (IOException ex) {
+          LOGGER.log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+      }
+    }
+  }
 
-		VariableSourceGenerator newField = VariableSourceGenerator
-				.create(Integer.class, "linkedField")
-				.addModifier(Modifier.PUBLIC)
-				.setValue("0");
-		
-		newField.addAnnotation(
-				AnnotationSourceGenerator.create(ClassReferencingAnnotation.class)
-						.addParameter(
-								VariableSourceGenerator.create("value").setValue("AOriginalClass.class"))
-		);
-		
-		linkedClass.addField(newField);
-		
-		return new ClassSourceGenerator[]{linkedClass};
-	}
+  private ClassSourceGenerator[] getLinkedClass() {
+    ClassSourceGenerator linkedClass = ClassSourceGenerator
+            .create(TypeDeclarationSourceGenerator.create("LinkedClass"));
 
-	private ClassSourceGenerator[] getOriginalClass() {
-		ClassSourceGenerator originalClass = ClassSourceGenerator
-				.create(TypeDeclarationSourceGenerator.create("AOriginalClass"));
-		
-		VariableSourceGenerator newField = VariableSourceGenerator
-				.create(Integer.class, "unlinkedField")
-				.addModifier(Modifier.PUBLIC)
-				.setValue("0");
-		
-		originalClass.addField(newField);
-		
-		return new ClassSourceGenerator[]{originalClass};
-	}
+    VariableSourceGenerator newField = VariableSourceGenerator
+            .create(Integer.class, "linkedField")
+            .addModifier(Modifier.PUBLIC)
+            .setValue("0");
 
-	@Target({ElementType.FIELD, ElementType.METHOD})
-	@Retention(RetentionPolicy.RUNTIME)
-	public static @interface ClassReferencingAnnotation {
+    newField.addAnnotation(
+            AnnotationSourceGenerator.create(ClassReferencingAnnotation.class)
+                    .addParameter(
+                            VariableSourceGenerator.create("value").setValue("AOriginalClass.class"))
+    );
 
-		Class<?> value();
+    linkedClass.addField(newField);
 
-	}
+    return new ClassSourceGenerator[]{linkedClass};
+  }
+
+  private ClassSourceGenerator[] getOriginalClass() {
+    ClassSourceGenerator originalClass = ClassSourceGenerator
+            .create(TypeDeclarationSourceGenerator.create("AOriginalClass"));
+
+    VariableSourceGenerator newField = VariableSourceGenerator
+            .create(Integer.class, "unlinkedField")
+            .addModifier(Modifier.PUBLIC)
+            .setValue("0");
+
+    originalClass.addField(newField);
+
+    return new ClassSourceGenerator[]{originalClass};
+  }
+
+  @Target({ElementType.FIELD, ElementType.METHOD})
+  @Retention(RetentionPolicy.RUNTIME)
+  public static @interface ClassReferencingAnnotation {
+
+    Class<?> value();
+
+  }
 
 }
