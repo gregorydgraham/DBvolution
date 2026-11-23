@@ -35,7 +35,7 @@ import nz.co.gregs.dbvolution.expressions.SortProvider;
 import nz.co.gregs.dbvolution.internal.properties.*;
 import nz.co.gregs.dbvolution.operators.DBOperator;
 import nz.co.gregs.dbvolution.query.RowDefinition;
-import org.reflections.Reflections;
+import nz.co.gregs.dbvolution.reflection.DataModel;
 
 /**
  * DBRow is the representation of a table and its structure.
@@ -1297,9 +1297,8 @@ abstract public class DBRow extends RowDefinition implements Serializable {
 	 */
 	public SortedSet<Class<? extends DBRow>> getRelatedTables() throws UnableToInstantiateDBRowSubclassException {
 		SortedSet<Class<? extends DBRow>> relatedTables = new TreeSet<>(new DBRow.ClassNameComparator());
-		Reflections reflections = new Reflections(this.getClass().getPackage().getName());
-
-		Set<Class<? extends DBRow>> subTypes = reflections.getSubTypesOf(DBRow.class);
+    final DataModel dataModel = DataModel.of(this.getClass().getPackage());
+    Set<Class<? extends DBRow>> subTypes = dataModel.getDBRowSubclasses();
 		for (Class<? extends DBRow> tableClass : subTypes) {
 			if (!Modifier.isAbstract(tableClass.getModifiers())) {
 				DBRow newInstance = DBRow.getDBRow(tableClass);
@@ -1328,9 +1327,7 @@ abstract public class DBRow extends RowDefinition implements Serializable {
 	 */
 	public SortedSet<Class<? extends DBRow>> getRelatedBaseTables() throws UnableToInstantiateDBRowSubclassException {
 		SortedSet<Class<? extends DBRow>> relatedTables = new TreeSet<>(new DBRow.ClassNameComparator());
-		Reflections reflections = new Reflections(this.getClass().getPackage().getName());
-
-		Set<Class<? extends DBRow>> subTypes = reflections.getSubTypesOf(DBRow.class);
+    Set<Class<? extends DBRow>> subTypes = DataModel.of(this.getClass().getPackage().getName()).getDBRowSubclasses();
 		for (Class<? extends DBRow> tableClass : subTypes) {
 			if (tableClass.getSuperclass().equals(DBRow.class)) {
 				if (!Modifier.isAbstract(tableClass.getModifiers())) {
@@ -1791,8 +1788,10 @@ abstract public class DBRow extends RowDefinition implements Serializable {
 	 */
 	public static List<DBRow> getDBRowSubclassesFromPackage(Package referencePackage) throws UnableToInstantiateDBRowSubclassException {
 		List<DBRow> resultList = new ArrayList<>();
-		Reflections reflections = new Reflections(referencePackage);
-		Set<Class<? extends DBRow>> tables = reflections.getSubTypesOf(DBRow.class);
+    Set<Class<? extends DBRow>> tables = DataModel.of(referencePackage).getDBRowSubclasses();
+
+//		Reflections reflections = new Reflections(referencePackage);
+//		Set<Class<? extends DBRow>> tables = reflections.getSubTypesOf(DBRow.class);
 		for (Class<? extends DBRow> tab : tables) {
 			if (!Modifier.isAbstract(tab.getModifiers())
 					&& tab.getSuperclass().equals(DBRow.class)

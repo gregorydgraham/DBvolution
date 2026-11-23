@@ -19,6 +19,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javassist.Modifier;
@@ -48,6 +49,7 @@ public class DataModel {
 
 	private Set<DBRow> storedRequiredTables;
   private static final String DEFAULT_PACKAGENAME = ".*";
+  private static final Map<String, Reflections> pastReflections = new ConcurrentHashMap<>(0);
 
   private String packageName = DEFAULT_PACKAGENAME;
 
@@ -72,11 +74,16 @@ public class DataModel {
   
   public DataModel clear(){
     init();
+    pastReflections.remove(packageName);
     return this;
   }
 
   public static DataModel of(String packageName) {
     return new DataModel(packageName);
+  }
+
+  public static DataModel of(Package packag) {
+    return new DataModel(packag.getName());
   }
   
   
@@ -558,12 +565,18 @@ public class DataModel {
    */
   public Reflections getReflections() {
     if (reflections == null) {
-      ConfigurationBuilder configBuilder = new ConfigurationBuilder()
-              .forPackages(packageName)
-              .setParallel(false)
-              .setExpandSuperTypes(false)
-              .setScanners(org.reflections.scanners.Scanners.SubTypes);
-      reflections = new Reflections(configBuilder);
+      final Reflections previously = pastReflections.get(packageName);
+      if (previously != null) {
+        reflections = previously;
+      }else{
+        ConfigurationBuilder configBuilder = new ConfigurationBuilder()
+                .forPackages(packageName)
+                .setExpandSuperTypes(false)
+                .filterInputsBy((t) -> t.contains(packageName))
+                .setScanners(org.reflections.scanners.Scanners.SubTypes);
+        reflections = new Reflections(configBuilder);
+        pastReflections.put(packageName, reflections);
+      }
     }
     return reflections;
   }
