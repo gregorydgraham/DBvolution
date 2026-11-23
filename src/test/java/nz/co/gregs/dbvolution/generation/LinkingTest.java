@@ -14,6 +14,7 @@ import java.lang.annotation.Target;
 import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import nz.co.gregs.dbvolution.utility.TemporaryDirectory;
 import org.burningwave.core.assembler.ComponentContainer;
 import org.burningwave.core.assembler.ComponentSupplier;
 import org.burningwave.core.classes.*;
@@ -40,7 +41,7 @@ public class LinkingTest {
     String made = generator.make();
     Path tempDirectory = null;
     try {
-      tempDirectory = Files.createTempDirectory("dbvolution");
+      tempDirectory = TemporaryDirectory.get();
       String tempDir = tempDirectory.toFile().getAbsolutePath();
       //With this we store the generated source to a path
       generator.storeToClassPath(tempDir);
@@ -56,19 +57,7 @@ public class LinkingTest {
     } catch (IOException ex) {
       LOGGER.log(System.Logger.Level.ERROR, (String) null, ex);
     } finally {
-      if (tempDirectory != null) {
-        try {
-          File tempDirFile = tempDirectory.toFile();
-          String[] entries = tempDirFile.list();
-          for (String fileInDirectory : entries) {
-            File currentFile = new File(tempDirFile.getPath(), fileInDirectory);
-            currentFile.delete();
-          }
-          Files.deleteIfExists(tempDirectory);
-        } catch (IOException ex) {
-          LOGGER.log(System.Logger.Level.ERROR, (String) null, ex);
-        }
-      }
+      TemporaryDirectory.delete(tempDirectory);
     }
   }
 
