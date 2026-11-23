@@ -11,6 +11,12 @@ import java.nio.file.Path;
 import nz.co.gregs.looper.LoopVariable;
 
 /**
+ * A utility to create and delete a temporary directory.
+ *
+ * <p>
+ * Use {@link #get()} or {@link #get(java.lang.String)} to create the temporary directory</p>
+ * <p>
+ * In a finally block, use {@link #delete(java.nio.file.Path) } to remove it.</p>
  *
  * @author greg
  */
@@ -21,13 +27,27 @@ public class TemporaryDirectory {
   private TemporaryDirectory() {
   }
 
+  /**
+   * Creates a new temporary directory with the prefix and the standard numerical suffix.
+   *
+   * <p>
+   * the directory name will be where the OS puts temp dirs and will be named "prefix-number".</p>
+   *
+   * <p>
+   * You will need to call {@link TemporaryDirectory#delete(java.nio.file.Path) } to remove the directory and it's
+   * contents after you've finished.</p>
+   *
+   * @param prefix the prefix you wish to prepend the directory name with.
+   * @return the path to the temporary directory
+   * @throws IOException
+   */
   public static Path get(String prefix) throws IOException {
     Path tempDirectory = null;
     IOException lastException = null;
     LoopVariable loopVar = LoopVariable.withMaxAttempts(10);
     while (loopVar.isNeeded()) {
       try {
-        tempDirectory = Files.createTempDirectory(prefix+"-");
+        tempDirectory = Files.createTempDirectory(prefix + "-");// cTD() adds a numerical suffix
         loopVar.done();
       } catch (IOException ex) {
         LOGGER.log(System.Logger.Level.WARNING, (String) null, ex);
@@ -36,17 +56,34 @@ public class TemporaryDirectory {
     }
     if (tempDirectory == null && lastException != null) {
       throw lastException;
-    }else if(tempDirectory==null){
+    } else if (tempDirectory == null) {
       throw new IOException("Failed to create TemporaryDirectory but did not provide a reason");
     }
-//    LOGGER.log(System.Logger.Level.INFO, "TEMPDIR: "+tempDirectory.toString());
     return tempDirectory;
   }
 
+  /**
+   * Creates a new temporary directory with the prefix "nz.co.gregs.dbvolution" and the standard numerical suffix.
+   *
+   * <p>
+   * the directory name will be where the OS puts temp dirs and will be named "nz.co.gregs.dbvolution-number".</p>
+   *
+   * <p>
+   * You will need to call {@link TemporaryDirectory#delete(java.nio.file.Path) } to remove the directory and it's
+   * contents after you've finished.</p>
+   *
+   * @return the path to the temporary directory
+   * @throws IOException
+   */
   public static Path get() throws IOException {
     return TemporaryDirectory.get("nz.co.gregs.dbvolution");
   }
 
+  /**
+   * The method to remove the temporary directory and it's contents after you've finished with it.
+   *
+   * @param tempDirectory the path provided by {@link #get(java.lang.String) or {@link #get()}
+   */
   public static void delete(Path tempDirectory) {
     if (tempDirectory != null) {
       try {
