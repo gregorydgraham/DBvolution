@@ -28,6 +28,7 @@ import nz.co.gregs.dbvolution.DBRow;
 import nz.co.gregs.dbvolution.exceptions.DBRuntimeException;
 import nz.co.gregs.dbvolution.internal.properties.RowDefinitionWrapperFactory;
 import org.reflections.Reflections;
+import org.reflections.util.ConfigurationBuilder;
 
 /**
  * Provides convenient access to classes, instances, and methods that may be of
@@ -557,7 +558,12 @@ public class DataModel {
    */
   public Reflections getReflections() {
     if (reflections == null) {
-      reflections = new Reflections(packageName);
+      ConfigurationBuilder configBuilder = new ConfigurationBuilder()
+              .forPackages(packageName)
+              .setParallel(false)
+              .setExpandSuperTypes(false)
+              .setScanners(org.reflections.scanners.Scanners.SubTypes);
+      reflections = new Reflections(configBuilder);
     }
     return reflections;
   }
