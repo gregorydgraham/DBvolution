@@ -48,7 +48,7 @@ import org.reflections.util.ConfigurationBuilder;
 public class DataModel {
 
 	private Set<DBRow> storedRequiredTables;
-  private static final String DEFAULT_PACKAGENAME = ".*";
+  private static final String DEFAULT_PACKAGENAME = "nz.co.gregs.dbvolution";
   private static final Map<String, Reflections> pastReflections = new ConcurrentHashMap<>(0);
 
   private String packageName = DEFAULT_PACKAGENAME;
@@ -61,6 +61,12 @@ public class DataModel {
 	}
 
   public DataModel(String packageName) {
+    this();
+    this.packageName = packageName;
+    init();
+  }
+  
+  public DataModel(String packageName, String... otherPackages) {
     this();
     this.packageName = packageName;
     init();
@@ -429,7 +435,7 @@ public class DataModel {
 					result.add(clzz);
 				}
 			} catch (NoSuchMethodException | SecurityException ex) {
-				;// no constructor
+				// no constructor
 			}
 		}
 		return result;
@@ -565,17 +571,19 @@ public class DataModel {
    */
   public Reflections getReflections() {
     if (reflections == null) {
-      final Reflections previously = pastReflections.get(packageName);
+      String key = packageName;
+      final Reflections previously = pastReflections.get(key);
       if (previously != null) {
         reflections = previously;
       }else{
         ConfigurationBuilder configBuilder = new ConfigurationBuilder()
                 .forPackages(packageName)
+                .setParallel(false)
                 .setExpandSuperTypes(false)
                 .filterInputsBy((t) -> t.contains(packageName))
                 .setScanners(org.reflections.scanners.Scanners.SubTypes);
         reflections = new Reflections(configBuilder);
-        pastReflections.put(packageName, reflections);
+        pastReflections.put(key, reflections);
       }
     }
     return reflections;
