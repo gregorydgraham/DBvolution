@@ -1382,7 +1382,7 @@
     <dependency>
       <groupId>nz.co.gregs</groupId>
       <artifactId>regexi</artifactId>
-      <version>4.2</version>
+      <version>6.2</version>
       <type>jar</type>
     </dependency>
     <dependency>
