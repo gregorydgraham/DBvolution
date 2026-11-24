@@ -18,6 +18,10 @@ import nz.co.gregs.looper.LoopVariable;
  * <p>
  * In a finally block, use {@link #delete(java.nio.file.Path) } to remove it.</p>
  *
+ * <p>
+ * Use {@link #getTempDir(java.lang.String) } to get a auto-close temporary directory that works with
+ * try-with-resources</p>
+ *
  * @author greg
  */
 public class TemporaryDirectory {
@@ -25,6 +29,18 @@ public class TemporaryDirectory {
   private static final System.Logger LOGGER = System.getLogger(TemporaryDirectory.class.getName());
 
   private TemporaryDirectory() {
+  }
+
+  /**
+   * Creates and auto-close temporary directory for use with try-with-resources.
+   *
+   * @param prefix
+   * @return a temporary directory that will be deleted after the try block closes.
+   * @throws IOException
+   */
+  public static TemporaryDirectory.TempDir getTempDir(String prefix) throws IOException {
+    Path path = TemporaryDirectory.get(prefix);
+    return new TempDir(path);
   }
 
   /**
@@ -106,6 +122,32 @@ public class TemporaryDirectory {
       currentFile.delete();
     }
     subDirectory.delete();
+  }
+
+  public static final class TempDir implements AutoCloseable {
+
+    private final Path path;
+
+    private TempDir(Path path) {
+      this.path = path;
+    }
+
+    @Override
+    public void close() throws Exception {
+      TemporaryDirectory.delete(path);
+    }
+
+    public File toFile() {
+      return path.toFile();
+    }
+
+    public Path toPath() {
+      return path;
+    }
+
+    public Path toAbsolutePath() {
+      return path.toAbsolutePath();
+    }
   }
 
 }
