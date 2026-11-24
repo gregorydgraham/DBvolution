@@ -4010,7 +4010,7 @@ public abstract class DBDefinition implements Serializable {
 	 * @return default is ".*" so all tables are included.
 	 */
 	public Regex getSystemTableExclusionPattern() {
-		return Regex.startingAnywhere().anyCharacter().zeroOrMore().toRegex();
+		return Regex.startingAnywhere().anyCharacter().zeroOrMoreGreedy().toRegex();
 	}
 
 	/**
