@@ -45,7 +45,6 @@ import nz.co.gregs.dbvolution.expressions.InstantExpression;
 import nz.co.gregs.dbvolution.expressions.LocalDateExpression;
 import nz.co.gregs.dbvolution.expressions.LocalDateTimeExpression;
 import nz.co.gregs.dbvolution.expressions.StringExpression;
-import nz.co.gregs.dbvolution.generation.DataRepo;
 import nz.co.gregs.dbvolution.internal.oracle.StringFunctions;
 import nz.co.gregs.dbvolution.internal.properties.PropertyWrapper;
 import nz.co.gregs.dbvolution.internal.query.LargeObjectHandlerType;
@@ -53,7 +52,7 @@ import nz.co.gregs.dbvolution.internal.query.QueryOptions;
 import nz.co.gregs.dbvolution.internal.query.QueryState;
 import nz.co.gregs.dbvolution.results.AnyResult;
 import nz.co.gregs.regexi.Regex;
-import nz.co.gregs.regexi.RegexReplacement;
+import nz.co.gregs.regexi.RegexReplacer;
 
 /**
  * Defines the features of the Oracle database that differ from the standard
@@ -103,9 +102,9 @@ public class OracleDBDefinition extends DBDefinition {
 		return true;
 	}
 
-	private final RegexReplacement REMOVE_ILLEGAL_STARTING_CHARS = Regex.startingFromTheBeginning().anyOf("_", "-").once().replaceWith().literal("O");
-	private final RegexReplacement REMOVE_HYPHENS = Regex.empty().literal("-").once().replaceWith().literal("_");
-	private final RegexReplacement REMOVE_DOTS = Regex.empty().literal(".").once().replaceWith().literal("__");
+	private final RegexReplacer REMOVE_ILLEGAL_STARTING_CHARS = Regex.startingFromTheBeginning().anyOf("_", "-").once().replaceWith().literal("O").getReplacer();
+	private final RegexReplacer REMOVE_HYPHENS = Regex.empty().literal("-").once().replaceWith().literal("_").getReplacer();
+	private final RegexReplacer REMOVE_DOTS = Regex.empty().literal(".").once().replaceWith().literal("__").getReplacer();
 
 	@Override
 	protected String formatNameForDatabase(final String sqlObjectName) {
@@ -434,7 +433,7 @@ public class OracleDBDefinition extends DBDefinition {
 	 */
 	@Override
 	public Regex getSystemTableExclusionPattern() {
-		return Regex.startingFromTheBeginning().excludeSet("$").zeroOrMore().endOfTheString().toRegex();
+		return Regex.startingFromTheBeginning().excludeSet("$").zeroOrMoreGreedy().endOfTheString().toRegex();
 	}
 
 	@Override
