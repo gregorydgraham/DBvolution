@@ -36,7 +36,7 @@ import nz.co.gregs.dbvolution.example.CarCompany;
 import nz.co.gregs.dbvolution.generic.AbstractTest;
 import nz.co.gregs.dbvolution.results.NumberResult;
 import static org.hamcrest.Matchers.*;
-import static org.hamcrest.MatcherAssert.assertThat;;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
@@ -115,7 +115,6 @@ public class StringExpressionTest extends AbstractTest {
 	@Test
 	public void testIsNotLikeStringExpressionUsingNullDBString() throws SQLException {
 		Marque likeQuery = new Marque();
-		final DBString str = new DBString("%e%");
 		likeQuery.name.excludedPattern(new StringExpression((DBString) null).uppercase());
 		List<Marque> rowsByExample = marquesTable.getRowsByExample(likeQuery);
 
@@ -287,11 +286,14 @@ public class StringExpressionTest extends AbstractTest {
 		dbQuery.addCondition(marq.column(marq.name).rightTrim().is("HUMMER"));
 		got = dbQuery.getAllInstancesOf(marq);
 		assertThat(got.size(), is(1));
+    assertThat(got.get(0).leftTrim.getValue(), startsWith("HUMMER"));
 
 		dbQuery = database.getDBQuery(marq);
 		dbQuery.addCondition(marq.column(marq.name).rightTrim().leftTrim().is("HUMMER"));
 		got = dbQuery.getAllInstancesOf(marq);
 		assertThat(got.size(), is(2));
+    assertThat(got.get(0).rightTrim.getValue(), endsWith("HUMMER"));
+    assertThat(got.get(1).rightTrim.getValue(), endsWith("HUMMER"));
 	}
 
 	@Test
@@ -960,7 +962,7 @@ public class StringExpressionTest extends AbstractTest {
 		@DBColumn
 		public DBString actualIntegerString = new DBString(this.column(sample).getFirstIntegerAsSubstring());
 
-		@DBColumn
+    @DBColumn
 		public DBInteger actualInteger = new DBInteger(this.column(sample).getFirstInteger());
 
 		public FindFirstNumberTable() {
@@ -1074,27 +1076,27 @@ public class StringExpressionTest extends AbstractTest {
 
 		private static final long serialVersionUID = 1L;
 
-		StringExpression stringTest = this.column(this.name).substring(0, 2);
-		@DBColumn
+    StringExpression stringTest = this.column(this.name).substring(0, 2);
+    @DBColumn
 		DBInteger countOfAllRows = new DBInteger(
 				stringTest
 						.count()
 						.over()
 						.allRows());
-		@DBColumn
+    @DBColumn
 		DBNumber rowNumber = new DBNumber(
 				stringTest
 						.count()
 						.over()
 						.AllRowsAndOrderBy(this.column(this.carCompany).ascending(), this.column(this.uidMarque).ascending())
 		);
-		@DBColumn
+    @DBColumn
 		DBNumber countOfEnabled = new DBNumber(
 				stringTest
 						.count()
 						.over()
 						.partition(this.column(this.carCompany)).unordered());
-		@DBColumn
+    @DBColumn
 		DBNumber rowWithinCarCo = new DBNumber(
 				stringTest
 						.count()
@@ -1102,7 +1104,7 @@ public class StringExpressionTest extends AbstractTest {
 						.partition(this.column(this.carCompany))
 						.orderBy(this.column(this.carCompany).ascending())
 						.defaultFrame());
-		@DBColumn
+    @DBColumn
 		DBString lag
 				= stringTest
 						.lag()
