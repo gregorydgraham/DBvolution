@@ -20,7 +20,7 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.Optional;
 import nz.co.gregs.regexi.Regex;
-import nz.co.gregs.regexi.RegexReplacement;
+import nz.co.gregs.regexi.RegexReplacer;
 import nz.co.gregs.regexi.RegexSplitter;
 import nz.co.gregs.regexi.RegexValueFinder;
 import org.joda.time.Period;
@@ -196,7 +196,7 @@ public class DateRepeatImpl {
 		return cal.getTime();
 	}
 
-	private static final RegexReplacement NORMALISE_DATEREPEAT = Regex.empty().beginSetExcluding().excludeLiterals(".PYMDhns").excludeRange('0', '9').excludeMinus().endSet().oneOrMore().remove();
+	private static final RegexReplacer NORMALISE_DATEREPEAT = Regex.empty().beginSetExcluding().excludeLiterals(".PYMDhns").excludeRange('0', '9').excludeMinus().endSet().oneOrMoreGreedy().remove();
 
 	/**
 	 *
