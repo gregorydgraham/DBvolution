@@ -45,6 +45,7 @@ import nz.co.gregs.dbvolution.internal.querygraph.*;
 import nz.co.gregs.dbvolution.internal.properties.*;
 import nz.co.gregs.dbvolution.results.ExpressionHasStandardStringResult;
 import nz.co.gregs.dbvolution.expressions.search.SearchAcross;
+import nz.co.gregs.dbvolution.utility.StringCheck;
 
 /**
  * The Definition of a Query on a Database
@@ -595,9 +596,9 @@ public class DBQuery implements Serializable {
 				QueryableDatatype<?> qdt = entry.getValue();
 				string.append(separator);
 				string.append(" ");
-				string.append(qdt.getColumnExpression()[0].toSQLString(getDatabaseDefinition()));
+				string.append(entry.getKey().toString());
 				string.append(":");
-				string.append(qdt.getValue().toString());
+				string.append((qdt.getValue()==null?"NULL":qdt.getValue().toString()));
 				separator = ",";
 				ps.print(string.toString());
 			}
