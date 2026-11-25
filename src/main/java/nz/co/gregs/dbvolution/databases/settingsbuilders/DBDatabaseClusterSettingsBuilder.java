@@ -54,6 +54,10 @@ public class DBDatabaseClusterSettingsBuilder extends AbstractSettingsBuilder<DB
 	private boolean useAutoConnect = false;
 	private DBDefinition defn;
 
+  public static DBDatabaseClusterSettingsBuilder blank(){
+    return new DBDatabaseClusterSettingsBuilder();
+  }
+  
 	@Override
 	public Map<String, String> getDefaultConfigurationExtras() {
 		return DEFAULT_EXTRAS_MAP;
