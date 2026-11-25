@@ -119,10 +119,13 @@ public abstract class AbstractTest {
     if (System.getProperty("testSmallCluster") != null) {
       final DBDatabaseCluster cluster
               = new DBDatabaseCluster(
-                      "testSmallCluster",
-                      DBDatabaseCluster.Configuration.autoStart(),
-                      getSQLiteDBFromSystem(),
-                      H2MemoryDB.createANewRandomDatabase("CLUSTER-SMALL-H2Mem-", "")
+                      DBDatabaseClusterSettingsBuilder.blank()
+                              .setLabel("testSmallCluster")
+                              .setConfiguration(DBDatabaseCluster.Configuration.autoStart())
+                              .setClusterHosts(
+                                      getSQLiteDBFromSystem(),
+                                      H2MemoryDB.createANewRandomDatabase("CLUSTER-SMALL-H2Mem-", "")
+                              )
               );
       cluster.setLabel("ClusteredDB-H2+SQLite");
       cluster.waitUntilSynchronised();
@@ -130,9 +133,14 @@ public abstract class AbstractTest {
       databases.add(new Object[]{cluster.getLabel(), cluster});
     }
     if (System.getProperty("testBundledCluster") != null) {
-      final DBDatabaseCluster cluster = new DBDatabaseCluster("testBundledCluster", DBDatabaseCluster.Configuration.autoStart(),
-              getSQLiteDBFromSystem("bundle"),
-              H2MemoryDB.createANewRandomDatabase("CLUSTER-BUNDLED-H2Mem-", "")
+      final DBDatabaseCluster cluster = new DBDatabaseCluster(
+              DBDatabaseClusterSettingsBuilder.blank()
+                      .setLabel("testBundledCluster")
+                      .setConfiguration(DBDatabaseCluster.Configuration.autoStart())
+                      .setClusterHosts(
+                              getSQLiteDBFromSystem("bundle"),
+                              H2MemoryDB.createANewRandomDatabase("CLUSTER-BUNDLED-H2Mem-", "")
+                      )
       );
       cluster.setLabel("ClusteredDB-H2+SQLite");
       cluster.waitUntilSynchronised();
@@ -142,13 +150,15 @@ public abstract class AbstractTest {
       PostgresDB postgresDB = new PostgresSettingsBuilder().fromSystemUsingPrefix("postgresfullcluster").getDBDatabase();
       final DBDatabaseCluster cluster
               = new DBDatabaseCluster(
-                      "testOpenSourceCluster",
-                      DBDatabaseCluster.Configuration.autoStart(),
-                      H2MemoryDB.createANewRandomDatabase("CLUSTER-OPENSOURCE-H2Mem-", ""),
-                      //							H2MemoryTestDB.getFromSettings("h2memory"),
-                      getSQLiteDBFromSystem("open"),
-                      postgresDB,
-                      new MySQLSettingsBuilder().fromSystemUsingPrefix("mysql").setDatabaseName("dbvcluster").getDBDatabase()
+                      DBDatabaseClusterSettingsBuilder.blank()
+                              .setLabel("testOpenSourceCluster")
+                              .setConfiguration(DBDatabaseCluster.Configuration.autoStart())
+                              .setClusterHosts(
+                                      H2MemoryDB.createANewRandomDatabase("CLUSTER-OPENSOURCE-H2Mem-", ""),
+                                      getSQLiteDBFromSystem("open"),
+                                      postgresDB,
+                                      new MySQLSettingsBuilder().fromSystemUsingPrefix("mysql").setDatabaseName("dbvcluster").getDBDatabase()
+                              )
               );
       cluster.setLabel("ClusteredDB-H2+SQLite+Postgres+MySQL");
       cluster.waitUntilSynchronised();
@@ -162,9 +172,12 @@ public abstract class AbstractTest {
       final MySQLDB mysql = new MySQLSettingsBuilder().fromSystemUsingPrefix("mysql").getDBDatabase();
       final MSSQLServerDB sqlserver = MSSQLServerLocalTestDB.getFromSettings("sqlserver");
       final Oracle11XEDB oracle = new Oracle11XESettingsBuilder().fromSystemUsingPrefix("oraclexe").getDBDatabase();
-      final DBDatabaseCluster cluster = new DBDatabaseCluster("testFullCluster", DBDatabaseCluster.Configuration.autoStart(), h2Mem, sqlite,
-              postgres, mysql, sqlserver,
-              oracle);
+      final DBDatabaseCluster cluster = new DBDatabaseCluster(
+              DBDatabaseClusterSettingsBuilder.blank()
+                      .setLabel("testFullCluster")
+                      .setConfiguration(DBDatabaseCluster.Configuration.autoStart())
+                      .setClusterHosts(h2Mem, sqlite, postgres, mysql, sqlserver, oracle)
+      );
       cluster.setLabel("ClusteredDB-H2+SQLite+Postgres+MySQL+SQLServer+Oracle");
       cluster.waitUntilSynchronised();
       databases.add(new Object[]{cluster.getLabel(), cluster});
@@ -172,13 +185,19 @@ public abstract class AbstractTest {
     if (System.getProperty("MySQL+Cluster") != null) {
       databases.add(
               new Object[]{"ClusteredDB-H2+SQLite+Postgres+MySQL",
-                new DBDatabaseCluster("MySQL+Cluster",
-                        DBDatabaseCluster.Configuration.autoStart(),
-                        H2MemoryTestDB.getFromSettings("h2memory"),
-                        getSQLiteDBFromSystem(),
-                        new PostgresSettingsBuilder().fromSystemUsingPrefix("postgresfullcluster").getDBDatabase(),
-                        new MySQLSettingsBuilder().fromSystemUsingPrefix("mysqlcluster").getDBDatabase()
-                )});
+                new DBDatabaseCluster(
+                        DBDatabaseClusterSettingsBuilder.blank()
+                                .setLabel("MySQL+Cluster")
+                                .setConfiguration(DBDatabaseCluster.Configuration.autoStart())
+                                .setClusterHosts(
+                                        H2MemoryTestDB.getFromSettings("h2memory"),
+                                        getSQLiteDBFromSystem(),
+                                        new PostgresSettingsBuilder().fromSystemUsingPrefix("postgresfullcluster").getDBDatabase(),
+                                        new MySQLSettingsBuilder().fromSystemUsingPrefix("mysqlcluster").getDBDatabase()
+                                )
+                )
+              }
+      );
       final MySQLDB dbDatabase = new MySQLSettingsBuilder().fromSystemUsingPrefix("mysql").getDBDatabase();
       databases.add(new Object[]{"MySQL", dbDatabase});
     }
