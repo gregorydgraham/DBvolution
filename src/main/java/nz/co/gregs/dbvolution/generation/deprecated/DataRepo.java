@@ -53,6 +53,7 @@ import nz.co.gregs.dbvolution.databases.DBDatabase;
  *
  * @author gregorygraham
  */
+@Deprecated
 public class DataRepo {
 
 	protected static final Logger LOGGER = Logger.getLogger(DataRepo.class.getName());

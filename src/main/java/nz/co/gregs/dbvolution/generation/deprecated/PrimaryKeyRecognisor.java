@@ -33,6 +33,7 @@ package nz.co.gregs.dbvolution.generation.deprecated;
  *
  * @author Gregory Graham
  */
+@Deprecated
 public class PrimaryKeyRecognisor {
 
 	/**
