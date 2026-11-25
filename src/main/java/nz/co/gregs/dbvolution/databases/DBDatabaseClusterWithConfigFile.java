@@ -156,8 +156,11 @@ public class DBDatabaseClusterWithConfigFile extends DBDatabaseCluster {
    * @throws java.sql.SQLException if the database connection has an issue
    */
 	public DBDatabaseClusterWithConfigFile(String clusterName, Configuration config, String yamlConfigFilename) throws NoDatabaseConfigurationFound, UnableToCreateDatabaseCluster, SQLException {
-		super(clusterName, config);
-		this.yamlConfigFilename = yamlConfigFilename;
+		super(DBDatabaseClusterSettingsBuilder.blank()
+            .setLabel(clusterName)
+            .setConfiguration(config)
+    );
+    this.yamlConfigFilename = yamlConfigFilename;
 		findDatabaseConfigurationAndApply(yamlConfigFilename);
 	}
 
