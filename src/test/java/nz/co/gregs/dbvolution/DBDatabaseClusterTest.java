@@ -282,6 +282,8 @@ public class DBDatabaseClusterTest extends AbstractTest {
           cluster.setQuietExceptionsPreference(true);
 
           List<DBQueryRow> allRows = query.getAllRows();
+          System.err.println("OOPS: FOUND " + allRows.size() + " ROWS");
+          System.err.println(query.getSQLForQuery());
           Assert.fail("Failed to throw exception after unsuccessful query");
         } catch (SQLException | AccidentalBlankQueryException | AccidentalCartesianJoinException e) {
         } finally {
@@ -291,6 +293,8 @@ public class DBDatabaseClusterTest extends AbstractTest {
         query = cluster.getDBQuery(new Marque());
         try {
           List<DBQueryRow> allRows = query.getAllRows();
+          System.err.println("OOPS: FOUND " + allRows.size() + " ROWS");
+          System.err.println(query.getSQLForQuery());
           Assert.fail("Failed to throw exception after unsuccessful query");
         } catch (SQLException | AccidentalBlankQueryException | AccidentalCartesianJoinException e) {
         }
@@ -306,9 +310,10 @@ public class DBDatabaseClusterTest extends AbstractTest {
       {
         DBDatabaseCluster cluster
                 = new DBDatabaseCluster(
-                        nameOfCluster,
-                        DBDatabaseCluster.Configuration.autoRebuild(),
-                        database);
+                        DBDatabaseClusterSettingsBuilder.blank()
+                                .setLabel(nameOfCluster)
+                                .setConfiguration(DBDatabaseCluster.Configuration.autoStart())
+                                .setClusterHosts(database));
         boolean dismantleCluster = true;
         H2MemoryDB soloDB2 = H2MemoryDB.createANewRandomDatabase();
         try {
@@ -329,7 +334,12 @@ public class DBDatabaseClusterTest extends AbstractTest {
       }
       {
         DBDatabaseCluster cluster
-                = new DBDatabaseCluster(nameOfCluster, DBDatabaseCluster.Configuration.autoRebuild());
+                = new DBDatabaseCluster(
+                        DBDatabaseClusterSettingsBuilder.blank()
+                                .setLabel(nameOfCluster)
+                                .setConfiguration(DBDatabaseCluster.Configuration.autoRebuild()
+                                )
+                );
 
         try {
           H2MemoryDB soloDB2 = H2MemoryDB.createANewRandomDatabase();
@@ -358,9 +368,11 @@ public class DBDatabaseClusterTest extends AbstractTest {
       {
         DBDatabaseCluster cluster
                 = new DBDatabaseCluster(
-                        nameOfCluster,
-                        DBDatabaseCluster.Configuration.autoStart(),
-                        database);
+                        DBDatabaseClusterSettingsBuilder.blank()
+                                .setLabel(nameOfCluster)
+                                .setConfiguration(DBDatabaseCluster.Configuration.autoStart())
+                                .setClusterHosts(database)
+                );
         boolean dismantleCluster = true;
         H2MemoryDB soloDB2 = H2MemoryDB.createANewRandomDatabase();
         try {
@@ -381,7 +393,12 @@ public class DBDatabaseClusterTest extends AbstractTest {
       }
       {
         DBDatabaseCluster cluster
-                = new DBDatabaseCluster(nameOfCluster, DBDatabaseCluster.Configuration.autoStart());
+                = new DBDatabaseCluster(
+                        DBDatabaseClusterSettingsBuilder.blank()
+                                .setLabel(nameOfCluster)
+                                .setConfiguration(DBDatabaseCluster.Configuration.autoStart()
+                                )
+                );
 
         try {
           H2MemoryDB soloDB2 = H2MemoryDB.createANewRandomDatabase();
@@ -411,9 +428,11 @@ public class DBDatabaseClusterTest extends AbstractTest {
       {
         DBDatabaseCluster cluster
                 = new DBDatabaseCluster(
-                        nameOfCluster,
-                        DBDatabaseCluster.Configuration.autoRebuild(),
-                        database);
+                        DBDatabaseClusterSettingsBuilder.blank()
+                                .setLabel(nameOfCluster)
+                                .setAutoRebuild(true)
+                                .setClusterHosts(database)
+                );
         boolean dismantleCluster = true;
         H2MemoryDB soloDB2 = H2MemoryDB.createANewRandomDatabase();
         try {
@@ -438,7 +457,9 @@ public class DBDatabaseClusterTest extends AbstractTest {
       }
       {
         DBDatabaseCluster cluster = new DBDatabaseCluster(
-                nameOfCluster, DBDatabaseCluster.Configuration.autoRebuild()
+                DBDatabaseClusterSettingsBuilder.blank()
+                        .setLabel(nameOfCluster)
+                        .setAutoRebuild(true)
         );
 
         try {
@@ -462,9 +483,11 @@ public class DBDatabaseClusterTest extends AbstractTest {
       {
         DBDatabaseCluster cluster
                 = new DBDatabaseCluster(
-                        nameOfCluster,
-                        DBDatabaseCluster.Configuration.autoRebuild(),
-                        database);
+                        DBDatabaseClusterSettingsBuilder.blank()
+                                .setLabel(nameOfCluster)
+                                .setConfiguration(DBDatabaseCluster.Configuration.autoRebuild())
+                                .setClusterHosts(database)
+                );
         boolean dismantleCluster = true;
         H2MemoryDB soloDB2 = H2MemoryDB.createANewRandomDatabase();
         try {
@@ -489,7 +512,9 @@ public class DBDatabaseClusterTest extends AbstractTest {
       }
       {
         DBDatabaseCluster cluster = new DBDatabaseCluster(
-                nameOfCluster, DBDatabaseCluster.Configuration.autoRebuild()
+                DBDatabaseClusterSettingsBuilder.blank()
+                        .setLabel(nameOfCluster)
+                        .setConfiguration(DBDatabaseCluster.Configuration.autoRebuild())
         );
 
         try {
@@ -513,9 +538,11 @@ public class DBDatabaseClusterTest extends AbstractTest {
       {
         DBDatabaseCluster cluster
                 = new DBDatabaseCluster(
-                        nameOfCluster,
-                        DBDatabaseCluster.Configuration.autoStart(),
-                        database);
+                        DBDatabaseClusterSettingsBuilder.blank()
+                                .setLabel(nameOfCluster)
+                                .setConfiguration(DBDatabaseCluster.Configuration.autoStart())
+                                .setClusterHosts(database)
+                );
         boolean dismantleCluster = true;
         H2MemoryDB soloDB2 = H2MemoryDB.createANewRandomDatabase();
         try {
@@ -536,7 +563,11 @@ public class DBDatabaseClusterTest extends AbstractTest {
       }
       {
         DBDatabaseCluster cluster
-                = new DBDatabaseCluster(nameOfCluster, DBDatabaseCluster.Configuration.autoRebuild());
+                = new DBDatabaseCluster(
+                        DBDatabaseClusterSettingsBuilder.blank()
+                                .setLabel(nameOfCluster)
+                                .setConfiguration(DBDatabaseCluster.Configuration.autoRebuild())
+                );
 
         try {
           List<DBRow> asList = Arrays.asList(cluster.getTrackedTables());
@@ -880,17 +911,17 @@ public class DBDatabaseClusterTest extends AbstractTest {
   public void testYAMLFileProcessingWithFile() throws SQLException {
     final String firstClusterName = "testYAMLFileProcessingWithFile";
     final DBDatabaseClusterSettingsBuilder firstClusterSettings = DBDatabaseClusterSettingsBuilder.blank()
-              .setLabel(firstClusterName)
-              .setAutoStart(true);
+            .setLabel(firstClusterName)
+            .setAutoStart(true);
     final String secondClusterName = "testYAMLFileProcessingWithFile2";
     final DBDatabaseClusterSettingsBuilder secondClusterSettings = DBDatabaseClusterSettingsBuilder.blank()
             .setLabel(secondClusterName)
             .setAutoStart(true);
-    
+
     new DBDatabaseCluster(firstClusterSettings).dismantle();
     new DBDatabaseCluster(secondClusterSettings).dismantle();
 
-    try(var tmpDir = TemporaryDirectory.getTempDir(firstClusterName)) {
+    try (var tmpDir = TemporaryDirectory.getTempDir(firstClusterName)) {
       final String yamlConfigFilename = "DBDatabaseCluster.yml";
 
       File file = new File(tmpDir.toFile(), yamlConfigFilename);
@@ -901,7 +932,7 @@ public class DBDatabaseClusterTest extends AbstractTest {
         try {
           db = new DBDatabaseClusterWithConfigFile(
                   secondClusterName,
-                  DBDatabaseCluster.Configuration.autoStart(), 
+                  DBDatabaseCluster.Configuration.autoStart(),
                   file
           );
         } catch (SecurityException | IllegalArgumentException | DBDatabaseClusterWithConfigFile.NoDatabaseConfigurationFound | DBDatabaseClusterWithConfigFile.UnableToCreateDatabaseCluster ex) {
@@ -1051,17 +1082,22 @@ public class DBDatabaseClusterTest extends AbstractTest {
     {
       DBDatabaseCluster cluster
               = new DBDatabaseCluster(
-                      nameOfCluster,
-                      DBDatabaseCluster.Configuration.fullyManual().withAutoConnect().withAutoStart(),
-                      database);
+                      DBDatabaseClusterSettingsBuilder.blank()
+                              .setLabel(nameOfCluster)
+                              .setConfiguration(DBDatabaseCluster.Configuration.fullyManual().withAutoConnect().withAutoStart())
+                              .setClusterHosts(database)
+              );
       cluster.dismantle();
     }
     {
       DBDatabaseCluster cluster
               = new DBDatabaseCluster(
-                      nameOfCluster,
-                      DBDatabaseCluster.Configuration.fullyManual().withAutoConnect().withAutoStart(),
-                      database);
+                      DBDatabaseClusterSettingsBuilder.blank()
+                              .setLabel(nameOfCluster)
+                              .setAutoConnect(true)
+                              .setAutoStart(true)
+                              .setClusterHosts(database)
+              );
       cluster.waitUntilSynchronised();
       H2MemoryDB soloDB2 = H2MemoryDB.createDatabase("soloDB2");
       soloDB2Settings = soloDB2.getSettings().toString();
@@ -1071,7 +1107,10 @@ public class DBDatabaseClusterTest extends AbstractTest {
     }
     {
       DBDatabaseCluster cluster = new DBDatabaseCluster(
-              nameOfCluster, DBDatabaseCluster.Configuration.fullyManual().withAutoConnect().withAutoStart()
+              DBDatabaseClusterSettingsBuilder.blank()
+                      .setLabel(nameOfCluster)
+                      .setAutoConnect(true)
+                      .setAutoStart(true)
       );
       System.out.println("" + cluster.getClusterStatus());
       cluster.waitUntilSynchronised();
@@ -1091,7 +1130,10 @@ public class DBDatabaseClusterTest extends AbstractTest {
     }
     {
       DBDatabaseCluster cluster = new DBDatabaseCluster(
-              nameOfCluster, DBDatabaseCluster.Configuration.fullyManual().withAutoConnect().withAutoStart()
+              DBDatabaseClusterSettingsBuilder.blank()
+                      .setLabel(nameOfCluster)
+                      .setAutoConnect(true)
+                      .setAutoStart(true)
       );
       cluster.waitUntilSynchronised();
 
@@ -1105,7 +1147,10 @@ public class DBDatabaseClusterTest extends AbstractTest {
     }
     {
       DBDatabaseCluster cluster = new DBDatabaseCluster(
-              nameOfCluster, DBDatabaseCluster.Configuration.fullyManual().withAutoConnect().withAutoStart()
+              DBDatabaseClusterSettingsBuilder.blank()
+                      .setLabel(nameOfCluster)
+                      .setAutoConnect(true)
+                      .setAutoStart(true)
       );
       cluster.waitUntilSynchronised();
 
@@ -1127,18 +1172,23 @@ public class DBDatabaseClusterTest extends AbstractTest {
       // make sure there isn't anything left around from a previous version
       DBDatabaseCluster cluster
               = new DBDatabaseCluster(
-                      nameOfCluster,
-                      DBDatabaseCluster.Configuration.fullyManual().withAutoStart().withAutoConnect(),
-                      database);
+                      DBDatabaseClusterSettingsBuilder.blank()
+                              .setLabel(nameOfCluster)
+                              .setAutoConnect(true)
+                              .setAutoStart(true)
+                              .setClusterHosts(database)
+              );
       cluster.dismantle();
     }
     {
       // construct a new cluster with 2 databases
       DBDatabaseCluster cluster
               = new DBDatabaseCluster(
-                      nameOfCluster,
-                      DBDatabaseCluster.Configuration.fullyManual().withAutoStart(),
-                      database);
+                      DBDatabaseClusterSettingsBuilder.blank()
+                              .setLabel(nameOfCluster)
+                              .setAutoStart(true)
+                              .setClusterHosts(database)
+              );
 
       H2MemoryDB soloDB2 = H2MemoryDB.createANewRandomDatabase();
       cluster.addDatabase(soloDB2);
@@ -1147,8 +1197,9 @@ public class DBDatabaseClusterTest extends AbstractTest {
     {
       // construct a new empty instance
       DBDatabaseCluster cluster = new DBDatabaseCluster(
-              nameOfCluster,
-              DBDatabaseCluster.Configuration.fullyManual().withAutoStart()
+              DBDatabaseClusterSettingsBuilder.blank()
+                      .setLabel(nameOfCluster)
+                      .setAutoStart(true)
       );
 
       // make sure it's empty
