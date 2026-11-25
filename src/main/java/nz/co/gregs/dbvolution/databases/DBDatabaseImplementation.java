@@ -61,6 +61,7 @@ import nz.co.gregs.dbvolution.databases.settingsbuilders.SettingsBuilder;
 import nz.co.gregs.dbvolution.expressions.InstantExpression;
 import nz.co.gregs.dbvolution.expressions.LocalDateTimeExpression;
 import nz.co.gregs.dbvolution.databases.metadata.Options;
+import nz.co.gregs.dbvolution.databases.settingsbuilders.DBDatabaseClusterSettingsBuilder;
 import nz.co.gregs.dbvolution.internal.query.StatementDetails;
 import nz.co.gregs.dbvolution.utility.StringCheck;
 
@@ -2557,7 +2558,12 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	 */
 	public void backupToDBDatabase(DBDatabase backupDatabase) throws SQLException, UnableToRemoveLastDatabaseFromClusterException {
 		String randomName = new BigInteger(130, new SecureRandom()).toString(32);
-		DBDatabaseCluster cluster = new DBDatabaseCluster(randomName, DBDatabaseCluster.Configuration.autoStart());
+		DBDatabaseCluster cluster = new DBDatabaseCluster(
+            DBDatabaseClusterSettingsBuilder.blank()
+                    .setLabel(randomName)
+                    .setConfiguration(DBDatabaseCluster.Configuration.autoStart()
+                    )
+    );
 		cluster.addDatabase(this);
 		cluster.backupToDBDatabase(backupDatabase);
 		cluster.dismantle();
