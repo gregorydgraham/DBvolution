@@ -44,6 +44,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import nz.co.gregs.dbvolution.databases.settingsbuilders.DBDatabaseClusterSettingsBuilder;
 import nz.co.gregs.dbvolution.exceptions.UnableToRemoveLastDatabaseFromClusterException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -146,14 +147,14 @@ public class DBDatabaseClusterWithConfigFile extends DBDatabaseCluster {
 	 * be created. Note that this means you cannot add a DBDatabaseCluster to this
 	 * cluster via this method.</p>
 	 *
-	 * @author gregorygraham
-	 * @param clusterName a label for the cluster
-	 * @param config configuration settings for this cluster
-	 * @param yamlConfigFilename a YAML configuration file of database to add to the cluster
-	 * @throws DBDatabaseClusterWithConfigFile.NoDatabaseConfigurationFound Unable to find the YAML configuration file
+   * @author gregorygraham
+   * @param clusterName a label for the cluster
+   * @param config configuration settings for this cluster
+   * @param yamlConfigFilename a YAML configuration file of database to add to the cluster
+   * @throws DBDatabaseClusterWithConfigFile.NoDatabaseConfigurationFound Unable to find the YAML configuration file
 	 * @throws DBDatabaseClusterWithConfigFile.UnableToCreateDatabaseCluster thrown if there are errors during cluster creation
-	 * @throws java.sql.SQLException if the database connection has an issue
-	 */
+   * @throws java.sql.SQLException if the database connection has an issue
+   */
 	public DBDatabaseClusterWithConfigFile(String clusterName, Configuration config, String yamlConfigFilename) throws NoDatabaseConfigurationFound, UnableToCreateDatabaseCluster, SQLException {
 		super(clusterName, config);
 		this.yamlConfigFilename = yamlConfigFilename;
@@ -206,7 +207,7 @@ public class DBDatabaseClusterWithConfigFile extends DBDatabaseCluster {
 	 * @throws java.sql.SQLException if the database connection has an issue
 	 */
 	public DBDatabaseClusterWithConfigFile(String clusterName, Configuration config, File yamlConfigFile) throws NoDatabaseConfigurationFound, UnableToCreateDatabaseCluster, SQLException {
-		super(clusterName, config);
+		super(DBDatabaseClusterSettingsBuilder.blank().setLabel(clusterName).setConfiguration(config));
 		this.yamlConfigFilename = yamlConfigFile.getName();
 		parseYAMLAndAddDatabases(yamlConfigFile, yamlConfigFilename);
 	}
@@ -217,7 +218,7 @@ public class DBDatabaseClusterWithConfigFile extends DBDatabaseCluster {
 	}
 
 	private void findDatabaseConfigurationAndApply(String yamlConfigFilename) throws NoDatabaseConfigurationFound, UnableToCreateDatabaseCluster {
-		try {
+    try {
 			final DefaultConfigFinder finder = new DefaultConfigFinder(yamlConfigFilename);
 			Files.walkFileTree(Paths.get("."), finder);
 			if (finder.configPath != null) {
@@ -235,9 +236,12 @@ public class DBDatabaseClusterWithConfigFile extends DBDatabaseCluster {
 		}
 	}
 
-	private void parseYAMLAndAddDatabases(File file, String yamlConfigFilename) throws UnableToCreateDatabaseCluster {
-		try {
-			final YAMLFactory yamlFactory = new YAMLFactory();
+	private void parseYAMLAndAddDatabases(File file, String yamlConfigFilename) throws UnableToCreateDatabaseCluster, NoDatabaseConfigurationFound {
+    try {
+      if (!file.exists()) {
+        throw new NoDatabaseConfigurationFound(file.getAbsolutePath());
+      }
+      final YAMLFactory yamlFactory = new YAMLFactory();
 			YAMLParser parser = yamlFactory.createParser(file);
 			ObjectMapper mapper = new ObjectMapper(yamlFactory);
 			DatabaseConnectionSettings[] settingsArray = mapper.readValue(parser, DatabaseConnectionSettings[].class);
@@ -254,8 +258,8 @@ public class DBDatabaseClusterWithConfigFile extends DBDatabaseCluster {
 					}
 				}
 			}
-		} catch (IOException | NoDatabaseConfigurationFound | ClassNotFoundException | NoSuchMethodException | SecurityException | InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException | SQLException ex) {
-			Logger.getLogger(DBDatabaseClusterWithConfigFile.class.getName()).log(Level.SEVERE, null, ex);
+		} catch (IOException | ClassNotFoundException | NoSuchMethodException | SecurityException | InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException | SQLException ex) {
+//			Logger.getLogger(DBDatabaseClusterWithConfigFile.class.getName()).log(Level.SEVERE, null, ex);
 			throw new UnableToCreateDatabaseCluster(ex, file);
 		}
 	}
