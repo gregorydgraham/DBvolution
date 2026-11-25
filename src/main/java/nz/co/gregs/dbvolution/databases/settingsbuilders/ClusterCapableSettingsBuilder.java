@@ -57,4 +57,14 @@ public interface ClusterCapableSettingsBuilder<SELF extends ClusterCapableSettin
 		);
 		return sep.encode();
 	}
+  
+  
+  public default SELF setClusterHosts(DBDatabase... databases) {
+    List<DatabaseConnectionSettings> hosts = List.of(databases)
+            .stream()
+            .map(DBDatabase::getSettings)
+            .collect(Collectors.toList());
+    return setClusterHosts(hosts);
+  }
+
 }
