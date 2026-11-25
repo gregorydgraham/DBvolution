@@ -370,7 +370,6 @@ public class DBDatabaseCluster extends DBDatabaseImplementation {
 					done = true;
 				} catch (SQLException exc) {
 					LOG.warn("Exception while trying to init cluster with database " + firstDB.getLabel() + ":" + firstDB.getJdbcURL(), exc);
-					exc.printStackTrace();
 				}
 			} else {
 				done = true;
@@ -389,12 +388,17 @@ public class DBDatabaseCluster extends DBDatabaseImplementation {
 	 * @param databases a database to build the cluster with
 	 * @return a cluster with a random name based on the configuration and the
 	 * database
-	 * @throws SQLException database errors may occur while intialising the
+	 * @throws SQLException database errors may occur while initialising the
 	 * database and synchronising
 	 */
-	public static DBDatabaseCluster randomCluster(Configuration config, DBDatabase databases) throws SQLException {
+	public static DBDatabaseCluster randomCluster(Configuration config, DBDatabase... databases) throws SQLException {
 		final String dbName = getRandomClusterName();
-		return new DBDatabaseCluster(dbName, config, databases);
+    return new DBDatabaseCluster(DBDatabaseClusterSettingsBuilder
+            .blank()
+            .setLabel(dbName)
+            .setConfiguration(config)
+            .setClusterHosts(databases)
+    );
 	}
 
 	/**
@@ -404,14 +408,18 @@ public class DBDatabaseCluster extends DBDatabaseImplementation {
 	 * Use this method to ensure that the new cluster will not clash with any
 	 * existing clusters.</p>
 	 *
-	 * @param databases a database to build the cluster with
+	 * @param database a database to build the cluster with
 	 * @return a cluster with a random name based on the manual configuration and
 	 * the database
 	 * @throws SQLException database errors may be thrown during initialisation
 	 */
-	public static DBDatabaseCluster randomManualCluster(DBDatabase databases) throws SQLException {
+	public static DBDatabaseCluster randomManualCluster(DBDatabase database) throws SQLException {
 		final String dbName = getRandomClusterName();
-		return new DBDatabaseCluster(dbName, Configuration.fullyManual(), databases);
+    return new DBDatabaseCluster(DBDatabaseClusterSettingsBuilder
+            .blank()
+            .setLabel(dbName)
+            .setClusterHosts(List.of(database.getSettings()))
+    );
 	}
 
 	/**
@@ -428,7 +436,15 @@ public class DBDatabaseCluster extends DBDatabaseImplementation {
 	 */
 	public static DBDatabaseCluster randomAutomaticCluster(DBDatabase databases) throws SQLException {
 		final String dbName = getRandomClusterName();
-		return new DBDatabaseCluster(dbName, Configuration.autoRebuildReconnectAndStart(), databases);
+    
+    return new DBDatabaseCluster(
+            DBDatabaseClusterSettingsBuilder
+                    .blank()
+                    .setLabel(dbName)
+                    .setAutoRebuild(true)
+                    .setAutoReconnect(true)
+                    .setAutoStart(true)
+    );
 	}
 
 	private static String getRandomClusterName() {
@@ -1379,6 +1395,7 @@ public class DBDatabaseCluster extends DBDatabaseImplementation {
 	private void addCleaner() {
 		clusterCleanupActions = new ClusterCleanupActions(getDetails(), LOG, ACTION_THREAD_POOL);
 		cleanable = cleaner.register(this, clusterCleanupActions);
+    LOG.info("Registered Cleaner: " + cleanable.toString());
 	}
 
 	/**
