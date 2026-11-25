@@ -25,6 +25,7 @@ import nz.co.gregs.dbvolution.datatypes.DBUnknownDatatype;
  *
  * @author Gregory Graham
  */
+@Deprecated
 public class DBTableClass {
 
 	private static final long serialVersionUID = 1L;
