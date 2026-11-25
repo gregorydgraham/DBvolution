@@ -312,12 +312,35 @@ public class DBDatabaseCluster extends DBDatabaseImplementation {
 		this(clusterLabel, Configuration.autoRebuildReconnectAndStart());
 	}
 
+  /**
+   * DEPRECATED: Use {@link DBDatabaseCluster#DBDatabaseCluster(nz.co.gregs.dbvolution.databases.DatabaseConnectionSettings) } instead.
+   * 
+   * @param clusterLabel
+   * @param config
+   * @param databases
+   * @throws SQLException
+   * @deprecated
+   */
   @Deprecated
 	public DBDatabaseCluster(String clusterLabel, Configuration config, DBDatabase... databases) throws SQLException {
 		this(clusterLabel, config);
 		initDatabase(databases);
 	}
 
+  /**
+   * DEPRECATED: Use {@link DBDatabaseCluster#DBDatabaseCluster(nz.co.gregs.dbvolution.databases.DatabaseConnectionSettings) } instead.
+   * 
+   * @param clusterLabel
+   * @param config
+   * @param settings
+   * @throws SQLException
+   * @throws java.lang.ClassNotFoundException
+   * @throws java.lang.NoSuchMethodException
+   * @throws java.lang.InstantiationException
+   * @throws java.lang.IllegalAccessException
+   * @throws java.lang.reflect.InvocationTargetException
+   * @deprecated
+   */
   @Deprecated
 	public DBDatabaseCluster(String clusterLabel, Configuration config, DatabaseConnectionSettings... settings) throws SQLException, ClassNotFoundException, NoSuchMethodException, SecurityException, InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
 		this(clusterLabel, config);
@@ -327,17 +350,50 @@ public class DBDatabaseCluster extends DBDatabaseImplementation {
 		}
 	}
 
+  /**
+   * DEPRECATED: Use {@link DBDatabaseCluster#DBDatabaseCluster(nz.co.gregs.dbvolution.databases.DatabaseConnectionSettings) } instead.
+   * 
+   * @param clusterLabel
+   * @param databases
+   * @throws SQLException
+   * @deprecated
+   */
   @Deprecated
 	public DBDatabaseCluster(String clusterLabel, DBDatabase... databases) throws SQLException {
 		this(clusterLabel);
 		initDatabase(databases);
 	}
 
+  /**
+   * DEPRECATED: Use {@link DBDatabaseCluster#DBDatabaseCluster(nz.co.gregs.dbvolution.databases.DatabaseConnectionSettings) } instead.
+   * 
+   * @param settings
+   * @throws java.lang.ClassNotFoundException
+   * @throws java.lang.NoSuchMethodException
+   * @throws SQLException
+   * @throws java.lang.InstantiationException
+   * @throws java.lang.IllegalAccessException
+   * @throws java.lang.reflect.InvocationTargetException
+   * @deprecated
+   */
   @Deprecated
 	public DBDatabaseCluster(DatabaseConnectionSettings settings) throws ClassNotFoundException, NoSuchMethodException, SecurityException, InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, SQLException {
 		this(new DBDatabaseClusterSettingsBuilder().fromSettings(settings));
 	}
 
+  /**
+   * DEPRECATED: Use {@link DBDatabaseCluster#DBDatabaseCluster(nz.co.gregs.dbvolution.databases.DatabaseConnectionSettings) } instead.
+   * 
+   * @param clusterLabel
+   * @param settings
+   * @throws SQLException
+   * @throws java.lang.ClassNotFoundException
+   * @throws java.lang.NoSuchMethodException
+   * @throws java.lang.InstantiationException
+   * @throws java.lang.IllegalAccessException
+   * @throws java.lang.reflect.InvocationTargetException
+   * @deprecated
+   */
   @Deprecated
 	public DBDatabaseCluster(String clusterLabel, DatabaseConnectionSettings... settings) throws SQLException, ClassNotFoundException, NoSuchMethodException, SecurityException, InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException {
 		this(clusterLabel);
