@@ -67,10 +67,10 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import nz.co.gregs.dbvolution.DBTable;
+import nz.co.gregs.dbvolution.databases.metadata.DBDatabaseMetaData;
 import nz.co.gregs.dbvolution.datatypes.DBDuration;
 import nz.co.gregs.dbvolution.expressions.BooleanExpression;
 import nz.co.gregs.dbvolution.generation.DataRepo;
-import nz.co.gregs.dbvolution.generation.deprecated.DBTableClassGenerator;
 import nz.co.gregs.dbvolution.results.StringResult;
 import nz.co.gregs.dbvolution.utility.StringCheck;
 import nz.co.gregs.dbvolution.utility.TemporalStringParser;
@@ -3998,7 +3998,7 @@ public abstract class DBDefinition implements Serializable {
 
 	/**
 	 * Creates a pattern that will exclude system tables during DBRow class
-	 * generation i.e. {@link DBTableClassGenerator}.
+	 * generation i.e. {@link DBDatabaseMetaData}.
 	 *
 	 * <p>
 	 * By default this method returns ".*" as system tables are not a problem for
