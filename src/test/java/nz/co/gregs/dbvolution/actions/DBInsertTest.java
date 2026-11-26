@@ -29,6 +29,7 @@ import nz.co.gregs.dbvolution.columns.InstantColumn;
 import nz.co.gregs.dbvolution.columns.LocalDateTimeColumn;
 import nz.co.gregs.dbvolution.databases.DBDatabase;
 import nz.co.gregs.dbvolution.databases.DBDatabaseCluster;
+import nz.co.gregs.dbvolution.databases.settingsbuilders.DBDatabaseClusterSettingsBuilder;
 import nz.co.gregs.dbvolution.datatypes.*;
 import nz.co.gregs.dbvolution.example.CarCompany;
 import nz.co.gregs.dbvolution.exceptions.AutoIncrementFieldClassAndDatatypeMismatch;
@@ -561,12 +562,14 @@ public class DBInsertTest extends AbstractTest {
 	public void testDefaultValuesAreConsistentInCluster() throws Exception {
 		for (int i = 0; i < 1; i++) {
 			try (DBDatabaseCluster cluster = new DBDatabaseCluster(
-					"testDefaultValuesAreConsistentInCluster",
-					DBDatabaseCluster.Configuration.autoStart(),
-					database)) {
+              DBDatabaseClusterSettingsBuilder.blank()
+                      .setLabel("testDefaultValuesAreConsistentInCluster")
+                      .setAutoStart(true)
+                      .setClusterHosts(database)
+      )) {
 
-				TestingDatabase slowDatabase2 = TestingDatabase.createANewRandomDatabase("testDefaultValuesAreConsistentInCluster-", "-2");
-				Brake brake = slowDatabase2.getBrake();
+        TestingDatabase slowDatabase2 = TestingDatabase.createANewRandomDatabase("testDefaultValuesAreConsistentInCluster-", "-2");
+        Brake brake = slowDatabase2.getBrake();
 				brake.setTimeout(10000);
 				brake.release();
 				cluster.addDatabaseAndWait(slowDatabase2);
