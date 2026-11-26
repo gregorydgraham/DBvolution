@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 import nz.co.gregs.dbvolution.annotations.DBColumn;
 import nz.co.gregs.dbvolution.databases.DBDatabaseCluster;
+import nz.co.gregs.dbvolution.databases.settingsbuilders.DBDatabaseClusterSettingsBuilder;
 import nz.co.gregs.dbvolution.datatypes.DBBoolean;
 import nz.co.gregs.dbvolution.datatypes.DBNumber;
 import nz.co.gregs.dbvolution.datatypes.DBString;
@@ -118,7 +119,7 @@ public class OracleCompatibilityTest extends AbstractTest {
 						)
 				);
 			}
-			foundStrings.add((val.toString()));
+			foundStrings.add((val==null?"[NULL]":val.toString()));
 		}
 		assertThat(distinctValuesForColumn.size(), is(2));
 		assertThat(foundStrings.size(), is(2));
@@ -276,14 +277,21 @@ public class OracleCompatibilityTest extends AbstractTest {
 		assertThat(allRows.get(0).get(randRow).count.intValue(), is(2));
 		assertThat(allRows.get(1).get(randRow).bigger.stringValue(), is("Bigger"));
 		assertThat(allRows.get(1).get(randRow).countif.intValue(), is(20));
-		assertThat(allRows.get(1).get(randRow).count.intValue(), is(20));
+    assertThat(allRows.get(1).get(randRow).count.intValue(), is(20));
 
-		List<Marque> allMarques = database.getDBTable(new Marque()).setBlankQueryAllowed(true).getAllRows();
+    List<Marque> allMarques = database.getDBTable(new Marque()).setBlankQueryAllowed(true).getAllRows();
 
-		try (DBDatabaseCluster cluster = new DBDatabaseCluster("CountIfClusterTest", DBDatabaseCluster.Configuration.autoStart(), getDatabaseThatDoesNotSupportDifferenceBetweenEmptyStringsAndNull())) {
-			cluster.createTable(new Marque());
-			cluster.insert(allMarques);
-			cluster.addDatabaseAndWait(database);
+    try (DBDatabaseCluster cluster = new DBDatabaseCluster(
+            DBDatabaseClusterSettingsBuilder.blank()
+                    .setLabel("CountIfClusterTest")
+                    .setAutoStart(true)
+                    .setClusterHosts(getDatabaseThatDoesNotSupportDifferenceBetweenEmptyStringsAndNull()
+                    ))) {
+      cluster.createTable(
+              new Marque());
+      cluster.insert(allMarques);
+
+      cluster.addDatabaseAndWait(database);
 			cluster.setRequeryPermitted(false);
 			randRow = new CountIfRow();
 			dbQuery = cluster.getDBQuery(randRow)
