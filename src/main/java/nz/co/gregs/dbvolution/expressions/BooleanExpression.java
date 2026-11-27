@@ -1946,56 +1946,12 @@ public class BooleanExpression extends EqualExpression<Boolean, BooleanResult, D
 
 		return modeExpr;
 	}
-
-//	private static abstract class DBUnaryBooleanArithmetic extends BooleanExpression {
-//
-//		private static final long serialVersionUID = 1L;
-//
-//		protected DBExpression onlyBool;
-//
-//		DBUnaryBooleanArithmetic(DBExpression bool) {
-//			this.onlyBool = bool;
-//		}
-//
-//		@Override
-//		public DBBoolean getQueryableDatatypeForExpressionValue() {
-//			return new DBBoolean();
-//		}
-//
-//		@Override
-//		public String toSQLString(DBDefinition db) {
-//			String op = this.getEquationOperator(db);
-//			String returnStr = onlyBool.toSQLString(db) + " " + op;
-//			return returnStr;
-//		}
-//
-//		@Override
-//		public Set<DBRow> getTablesInvolved() {
-//			return onlyBool == null ? new HashSet<DBRow>() : onlyBool.getTablesInvolved();
-//		}
-//
-//		@Override
-//		public boolean isAggregator() {
-//			return onlyBool.isAggregator();
-//		}
-//
-//		protected abstract String getEquationOperator(DBDefinition db);
-//
-//		@Override
-//		public boolean isPurelyFunctional() {
-//			if (onlyBool == null) {
-//				return true;
-//			} else {
-//				return onlyBool.isPurelyFunctional();
-//			}
-//		}
-//	}
-
+  
 	private static abstract class DBNnaryBooleanArithmetic extends BooleanExpression {
 
 		private static final long serialVersionUID = 1L;
 
-		protected BooleanResult[] bools;
+		protected transient BooleanResult[] bools;
 
 		DBNnaryBooleanArithmetic(BooleanResult... bools) {
 			this.bools = bools;
@@ -2150,11 +2106,8 @@ public class BooleanExpression extends EqualExpression<Boolean, BooleanResult, D
 		private static final long serialVersionUID = 1L;
 
 		protected BooleanExpression onlyBool = null;
-		protected StringResult first = null;
-		protected StringResult second = null;
-
-		DBBooleanStringStringFunction() {
-		}
+		protected transient StringResult first = null;
+		protected transient StringResult second = null;
 
 		DBBooleanStringStringFunction(BooleanExpression only, StringResult first, StringResult second) {
 			this.onlyBool = only;
@@ -2202,11 +2155,8 @@ public class BooleanExpression extends EqualExpression<Boolean, BooleanResult, D
 		private static final long serialVersionUID = 1L;
 
 		protected BooleanExpression onlyBool = null;
-		protected BooleanResult first = null;
-		protected BooleanResult second = null;
-
-		DBBooleanBooleanBooleanFunction() {
-		}
+		protected transient BooleanResult first = null;
+		protected transient BooleanResult second = null;
 
 		DBBooleanBooleanBooleanFunction(BooleanExpression only, BooleanResult first, BooleanResult second) {
 			this.onlyBool = only;
@@ -2254,11 +2204,8 @@ public class BooleanExpression extends EqualExpression<Boolean, BooleanResult, D
 		private static final long serialVersionUID = 1L;
 
 		protected BooleanExpression onlyBool = null;
-		protected NumberResult first = null;
-		protected NumberResult second = null;
-
-		DBBooleanNumberNumberFunction() {
-		}
+		protected transient NumberResult first = null;
+		protected transient NumberResult second = null;
 
 		DBBooleanNumberNumberFunction(BooleanExpression only, NumberResult first, NumberResult second) {
 			this.onlyBool = (only == null ? nullBoolean() : only);
@@ -2306,11 +2253,8 @@ public class BooleanExpression extends EqualExpression<Boolean, BooleanResult, D
 		private static final long serialVersionUID = 1L;
 
 		protected BooleanExpression onlyBool = null;
-		protected IntegerResult first = null;
-		protected IntegerResult second = null;
-
-		DBBooleanIntegerIntegerFunction() {
-		}
+		protected transient IntegerResult first = null;
+		protected transient IntegerResult second = null;
 
 		DBBooleanIntegerIntegerFunction(BooleanExpression only, IntegerResult first, IntegerResult second) {
 			this.onlyBool = (only == null ? nullBoolean() : only);
@@ -2361,9 +2305,6 @@ public class BooleanExpression extends EqualExpression<Boolean, BooleanResult, D
 		protected DateExpression first = null;
 		protected DateExpression second = null;
 
-		DBBinaryDateDateFunction() {
-		}
-
 		DBBinaryDateDateFunction(BooleanExpression only, DateExpression first, DateExpression second) {
 			this.onlyBool = only;
 			this.first = first;
@@ -2412,9 +2353,6 @@ public class BooleanExpression extends EqualExpression<Boolean, BooleanResult, D
 		protected BooleanExpression onlyBool = null;
 		protected LocalDateExpression first = null;
 		protected LocalDateExpression second = null;
-
-		DBBinaryLocalDateLocalDateFunction() {
-		}
 
 		DBBinaryLocalDateLocalDateFunction(BooleanExpression only, LocalDateExpression first, LocalDateExpression second) {
 			this.onlyBool = only;
@@ -2465,9 +2403,6 @@ public class BooleanExpression extends EqualExpression<Boolean, BooleanResult, D
 		protected LocalDateTimeExpression first = null;
 		protected LocalDateTimeExpression second = null;
 
-		DBBinaryLocalDateTimeLocalDateTimeFunction() {
-		}
-
 		DBBinaryLocalDateTimeLocalDateTimeFunction(BooleanExpression only, LocalDateTimeExpression first, LocalDateTimeExpression second) {
 			this.onlyBool = only;
 			this.first = first;
@@ -2517,9 +2452,6 @@ public class BooleanExpression extends EqualExpression<Boolean, BooleanResult, D
 		protected InstantExpression first = null;
 		protected InstantExpression second = null;
 
-		DBBinaryInstantInstantFunction() {
-		}
-
 		DBBinaryInstantInstantFunction(BooleanExpression only, InstantExpression first, InstantExpression second) {
 			this.onlyBool = only;
 			this.first = first;
@@ -2568,9 +2500,6 @@ public class BooleanExpression extends EqualExpression<Boolean, BooleanResult, D
 		protected BooleanExpression onlyBool = null;
 		protected Polygon2DExpression first = null;
 		protected Polygon2DExpression second = null;
-
-		DBBinaryGeometryGeometryFunction() {
-		}
 
 		DBBinaryGeometryGeometryFunction(BooleanExpression only, Polygon2DExpression first, Polygon2DExpression second) {
 			this.onlyBool = only;
@@ -2835,7 +2764,7 @@ public class BooleanExpression extends EqualExpression<Boolean, BooleanResult, D
 
 	protected static class IsNotNullExpression extends BooleanExpression {
 
-		private final DBExpression onlyBool;
+		private transient final DBExpression onlyBool;
 
 		public IsNotNullExpression(DBExpression bool) {
 			onlyBool = bool;
@@ -2867,7 +2796,7 @@ public class BooleanExpression extends EqualExpression<Boolean, BooleanResult, D
 
 	protected static class IsNotNullStringExpression extends BooleanExpression {
 
-		private final StringResult onlyBool;
+		private transient final StringResult onlyBool;
 
 		public IsNotNullStringExpression(StringResult bool) {
 			onlyBool = bool;
@@ -2899,7 +2828,7 @@ public class BooleanExpression extends EqualExpression<Boolean, BooleanResult, D
 
 	protected static class IsNullExpression extends BooleanExpression {
 
-		private final DBExpression onlyBool;
+		private transient final DBExpression onlyBool;
 
 		public IsNullExpression(DBExpression bool) {
 			onlyBool = bool;
