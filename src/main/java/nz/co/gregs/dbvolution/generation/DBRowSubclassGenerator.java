@@ -5,12 +5,14 @@
  */
 package nz.co.gregs.dbvolution.generation;
 
+import java.io.IOException;
 import nz.co.gregs.dbvolution.databases.metadata.Options;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import nz.co.gregs.dbvolution.DBRow;
 import nz.co.gregs.dbvolution.annotations.*;
+import nz.co.gregs.dbvolution.utility.TemporaryDirectory;
 /* TODO: upgrade BurningWave */
 import org.burningwave.core.assembler.ComponentContainer;
 import org.burningwave.core.assembler.ComponentSupplier;
@@ -77,10 +79,7 @@ public class DBRowSubclassGenerator {
 		}
 	}
 
-	static final String DBRowPackageName = DBRow.class
-			.getPackage().getName();
-
-	private static void generateForClass(DBTableClass dbt, Options options) {
+	private static void generateForClass(DBTableClass dbt, Options options) throws IOException {
 		UnitSourceGenerator generator = UnitSourceGenerator.create(dbt.getPackageName());
 
 		var newDBRowClass = ClassSourceGenerator
@@ -186,21 +185,23 @@ public class DBRowSubclassGenerator {
 
 	}
 
-	private static void getClassFromGenerator(UnitSourceGenerator generator, DBTableClass dbt) {
-		//With this we store the generated source to a path
-		generator.storeToClassPath(System.getProperty("user.home") + "/dbvolution/temp");
-		ComponentSupplier componentSupplier = ComponentContainer.getInstance();
-		ClassFactory classFactory = componentSupplier.getClassFactory();
-		//this method compile all compilation units and upload the generated classes to default
-		//class loader declared with property "class-factory.default-class-loader" in 
-		//burningwave.properties file (see "Overview and configuration").
-		//If you need to upload the class to another class loader use
-		//loadOrBuildAndDefine(LoadOrBuildAndDefineConfig) method
-		ClassFactory.ClassRetriever classRetriever = classFactory.loadOrBuildAndDefine(generator);
-		@SuppressWarnings("unchecked")
-		Class<? extends DBRow> generatedClass = (Class<? extends DBRow>) classRetriever.get(dbt.getFullyQualifiedName());
-		dbt.setGeneratedClass(generatedClass);
-		DBRow generatedClassObject = Constructors.newInstanceOf(generatedClass);
-		dbt.setGeneratedInstance(generatedClassObject);
-	}
+	private static void getClassFromGenerator(UnitSourceGenerator generator, DBTableClass dbt) throws IOException {
+    //With this we store the generated source to a path
+    try (var tmpDir = TemporaryDirectory.getTempDir()) {
+      generator.storeToClassPath(tmpDir.toAbsolutePath().toString());
+      ComponentSupplier componentSupplier = ComponentContainer.getInstance();
+      ClassFactory classFactory = componentSupplier.getClassFactory();
+      //this method compile all compilation units and upload the generated classes to default
+      //class loader declared with property "class-factory.default-class-loader" in 
+      //burningwave.properties file (see "Overview and configuration").
+      //If you need to upload the class to another class loader use
+      //loadOrBuildAndDefine(LoadOrBuildAndDefineConfig) method
+      ClassFactory.ClassRetriever classRetriever = classFactory.loadOrBuildAndDefine(generator);
+      @SuppressWarnings("unchecked")
+      Class<? extends DBRow> generatedClass = (Class<? extends DBRow>) classRetriever.get(dbt.getFullyQualifiedName());
+      dbt.setGeneratedClass(generatedClass);
+      DBRow generatedClassObject = Constructors.newInstanceOf(generatedClass);
+      dbt.setGeneratedInstance(generatedClassObject);
+    }
+  }
 }
