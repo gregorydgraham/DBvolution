@@ -44,6 +44,16 @@ public class TemporaryDirectory {
   }
 
   /**
+   * Creates and auto-close temporary directory for use with try-with-resources.
+   *
+   * @return a temporary directory that will be deleted after the try block closes.
+   * @throws java.io.IOException
+   */
+  public static TemporaryDirectory.TempDir getTempDir() throws IOException {
+    return getTempDir("");
+  }
+
+  /**
    * Creates a new temporary directory with the prefix and the standard numerical suffix.
    *
    * <p>
@@ -59,21 +69,21 @@ public class TemporaryDirectory {
    */
   public static Path get(String prefix) throws IOException {
     Path tempDirectory = null;
-    IOException lastException = null;
     LoopVariable loopVar = LoopVariable.withMaxAttempts(10);
     while (loopVar.isNeeded()) {
       try {
+        loopVar.attempt();
         tempDirectory = Files.createTempDirectory(prefix + "-");// cTD() adds a numerical suffix
         loopVar.done();
       } catch (IOException ex) {
         LOGGER.log(System.Logger.Level.WARNING, (String) null, ex);
-        lastException = ex;
+        loopVar.failedWithException(ex);
       }
     }
-    if (tempDirectory == null && lastException != null) {
-      throw lastException;
+    if (tempDirectory == null && loopVar.getLastException() != null) {
+      throw new IOException(loopVar.getLastException());
     } else if (tempDirectory == null) {
-      throw new IOException("Failed to create TemporaryDirectory but did not provide a reason");
+      throw new IOException("Failed to create TemporaryDirectory but cannot provide a reason");
     }
     return tempDirectory;
   }
@@ -133,7 +143,7 @@ public class TemporaryDirectory {
     }
 
     @Override
-    public void close() throws Exception {
+    public void close() {
       TemporaryDirectory.delete(path);
     }
 
