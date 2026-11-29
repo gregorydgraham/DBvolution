@@ -16,14 +16,11 @@
 package nz.co.gregs.dbvolution.example;
 
 import java.util.regex.Pattern;
-import nz.co.gregs.dbvolution.generation.deprecated.DBTableClassGenerator;
-import nz.co.gregs.dbvolution.generation.deprecated.ForeignKeyRecognisor;
+import nz.co.gregs.dbvolution.generation.ForeignKeyRecognisor;
+import nz.co.gregs.dbvolution.generation.Utility;
 
 /**
  * An Example Class To Demonstrate Implementing A ForeignKeyRecognisor.
- *
- * <p style="color: #F90;">Support DBvolution at
- * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
  *
  * @author Gregory Graham
  */
@@ -37,8 +34,6 @@ public class FKBasedFKRecognisor extends ForeignKeyRecognisor {
 	 *
 	 * @param tableName tableName
 	 * @param columnName columnName
-	 * <p style="color: #F90;">Support DBvolution at
-	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
 	 * @return TRUE if the column is a foreign key column, FALSE otherwise
 	 */
 	@Override
@@ -51,8 +46,6 @@ public class FKBasedFKRecognisor extends ForeignKeyRecognisor {
 	 *
 	 * @param tableName tableName
 	 * @param columnName columnName
-	 * <p style="color: #F90;">Support DBvolution at
-	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
 	 * @return The name of the referenced column
 	 */
 	@Override
@@ -73,8 +66,6 @@ public class FKBasedFKRecognisor extends ForeignKeyRecognisor {
 	 *
 	 * @param tableName tableName
 	 * @param columnName columnName
-	 * <p style="color: #F90;">Support DBvolution at
-	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
 	 * @return the name of the referenced table
 	 */
 	@Override
@@ -84,7 +75,7 @@ public class FKBasedFKRecognisor extends ForeignKeyRecognisor {
 			if (strippedOfFK.matches("^[0-9_]+$")) {
 				return "T_" + strippedOfFK.replaceAll("^([a-zA-Z0-9]+)(_[0-9]*)*$", "$1");
 			} else {
-				return DBTableClassGenerator.toClassCase(strippedOfFK.replaceAll("_[0-9]+$", ""));
+        return Utility.toClassCase(strippedOfFK.replaceAll("_[0-9]+$", ""));
 			}
 		} else {
 			return null;

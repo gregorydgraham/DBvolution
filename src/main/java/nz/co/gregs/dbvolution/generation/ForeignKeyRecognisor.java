@@ -13,14 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package nz.co.gregs.dbvolution.generation.deprecated;
+package nz.co.gregs.dbvolution.generation;
 
 /**
  * A Helper class to capture naming conventions of databases.
  *
  * <p>
- * While databases have a mechanism to identify Foreign Keys, few actually use
- * it.
+ * While databases have a mechanism to identify Foreign Keys, but many don't use
+ * them.
  *
  * <p>
  * However there is often a naming convention that makes it obvious that a
@@ -32,7 +32,6 @@ package nz.co.gregs.dbvolution.generation.deprecated;
  *
  * @author Gregory Graham
  */
-@Deprecated
 public class ForeignKeyRecognisor {
 
 	/**

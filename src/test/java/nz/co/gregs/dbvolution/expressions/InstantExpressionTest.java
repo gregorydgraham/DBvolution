@@ -1007,9 +1007,14 @@ public class InstantExpressionTest extends AbstractTest {
 	public void testDayOfWeekFunction() throws SQLException {
 		MarqueWithInstant marq = new MarqueWithInstant();
 		DBQuery query = database.getDBQuery(marq).setQueryLabel("FIND DAY OF WEEK NEXT MONTH IS TUESDAY");
+    query.addExpressionColumn("NEXTMONTH", marq.column(marq.creationInstant).addMonths(1).dayOfWeek().asExpressionColumn());
+    query.setBlankQueryAllowed(true);
+    query.print(System.out);
 		query.addCondition(
 				marq.column(marq.creationInstant).addMonths(1).dayOfWeek().is(InstantExpression.TUESDAY));
+    System.out.println("SQL: "+query.getSQLForQuery());
 		List<MarqueWithInstant> got = query.getAllInstancesOf(marq);
+    query.print();
 
 		assertThat(got.size(), is(18));
 

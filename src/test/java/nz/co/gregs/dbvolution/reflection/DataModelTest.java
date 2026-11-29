@@ -270,7 +270,6 @@ public class DataModelTest extends AbstractTest {
 		knownKeys.add("class nz.co.gregs.dbvolution.internal.properties.PropertyTypeHandlerTest$20MyClass");
 		knownKeys.add("class nz.co.gregs.dbvolution.internal.properties.TypeAdaptorUsabilityTest$5MyTable");
 		knownKeys.add("class nz.co.gregs.dbvolution.internal.properties.ForeignKeyHandlerTest$5TestAddress");
-		knownKeys.add("class nz.co.gregs.dbvolution.generation.deprecated.GeneratedMarqueTest$TestAutoIncrementDetection");
 		knownKeys.add("class nz.co.gregs.dbvolution.internal.properties.PropertyTypeHandlerTest$34MyClass");
 		knownKeys.add("class nz.co.gregs.dbvolution.expressions.NumberExpressionTest$RandomRow");
 		knownKeys.add("class nz.co.gregs.dbvolution.query.QueryGraphDepthFirstTest$TableA");
@@ -304,7 +303,6 @@ public class DataModelTest extends AbstractTest {
 		knownKeys.add("class nz.co.gregs.dbvolution.expressions.BooleanExpressionTest$MarqueWithWindowingFunctions");
 		knownKeys.add("class nz.co.gregs.dbvolution.generation.Companylogo");
 		knownKeys.add("class nz.co.gregs.dbvolution.datatypes.DBEnumTest$GenericEnumTable");
-		knownKeys.add("class nz.co.gregs.dbvolution.generation.deprecated.GeneratedMarqueTest$CreateTableForeignKeyy");
 		knownKeys.add("class nz.co.gregs.dbvolution.example.CompanyText");
 		knownKeys.add("class nz.co.gregs.dbvolution.DBDatabaseTest$CreateTableTestClassWithNewColumns");
 		knownKeys.add("class nz.co.gregs.dbvolution.annotations.AutoFillDuringQueryIfPossibleTest$FilledCarCoWithList");
@@ -406,7 +404,6 @@ public class DataModelTest extends AbstractTest {
 		knownKeys.add("class nz.co.gregs.dbvolution.internal.properties.ForeignKeyHandlerTest$Customer");
 		knownKeys.add("class nz.co.gregs.dbvolution.datatypes.DBDateRepeatTest$DateRepeatDays");
 		knownKeys.add("class nz.co.gregs.dbvolution.generation.Spatialgen");
-		knownKeys.add("class nz.co.gregs.dbvolution.generation.deprecated.Spatialgen");
 		knownKeys.add("class nz.co.gregs.dbvolution.datatypes.DBLargeTextTest$TextObjectWithAutoIncrement");
 		knownKeys.add("class nz.co.gregs.dbvolution.internal.properties.ForeignKeyHandlerTest$9TestAddress");
 		knownKeys.add("class nz.co.gregs.dbvolution.internal.properties.ForeignKeyHandlerTest$2TestCustomer");
@@ -474,11 +471,6 @@ public class DataModelTest extends AbstractTest {
 		knownKeys.add("class nz.co.gregs.dbvolution.generation.DataRepoGeneratorTest$CreateTableForeignKey");
 		knownKeys.add("class nz.co.gregs.dbvolution.generation.DataRepoGeneratorTest$CreateTableForeignKeyy");
 		knownKeys.add("class nz.co.gregs.dbvolution.generation.DataRepoGeneratorTest$TestAutoIncrementDetection");
-		knownKeys.add("class nz.co.gregs.dbvolution.generation.deprecated.LtCarcoLogo");
-		knownKeys.add("class nz.co.gregs.dbvolution.generation.deprecated.GeneratedMarqueTest$CreateTableForeignKey");
-		knownKeys.add("class nz.co.gregs.dbvolution.generation.deprecated.Marque");
-		knownKeys.add("class nz.co.gregs.dbvolution.generation.deprecated.Companylogo");
-		knownKeys.add("class nz.co.gregs.dbvolution.generation.deprecated.CarCompany");
 		knownKeys.add("class nz.co.gregs.dbvolution.OracleCompatibilityTest$CountIfRow");
 		knownKeys.add("class nz.co.gregs.dbvolution.DBDatabaseClusterTest$DBDatabaseClusterTestTrackedTable");
 		knownKeys.add("class nz.co.gregs.dbvolution.DBMigrationTest$MigrateHeroesAndSelectedVilliansToFight");
@@ -560,12 +552,9 @@ public class DataModelTest extends AbstractTest {
 		knownKeys.add("nz.co.gregs.dbvolution.internal.properties.TypeAdaptorTest.CustomerWithStringIntegerTypeAdaptor");
 		knownKeys.add("nz.co.gregs.dbvolution.datatypes.DBEnumTest.IntegerEnumWithDefinedValuesTable");
 		knownKeys.add("nz.co.gregs.dbvolution.internal.properties.TypeAdaptorTest.CustomerWithDBStringIntegerTypeAdaptor");
-		knownKeys.add("nz.co.gregs.dbvolution.generation.deprecated.LtCarcoLogo");
 		knownKeys.add("nz.co.gregs.dbvolution.datatypes.DBEnumTest.StringEnumTable");
 		knownKeys.add("nz.co.gregs.dbvolution.example.MarqueSelectQuery");
-		knownKeys.add("nz.co.gregs.dbvolution.generation.deprecated.Marque");
 		knownKeys.add("nz.co.gregs.dbvolution.DBDatabaseClusterTest.TableThatDoesntExistOnTheCluster");
-		knownKeys.add("nz.co.gregs.dbvolution.generation.deprecated.Spatialgen");
 		knownKeys.add("nz.co.gregs.dbvolution.datatypes.DBBooleanArrayTest.BooleanArrayTable");
 		knownKeys.add("nz.co.gregs.dbvolution.datatypes.DBDurationTest.DurationTable");
 		knownKeys.add("nz.co.gregs.dbvolution.datatypes.DBLargeTextTest.CompanyTextForRetreivingString");
@@ -591,7 +580,6 @@ public class DataModelTest extends AbstractTest {
 		knownKeys.add("nz.co.gregs.dbvolution.generation.Marque");
 		knownKeys.add("nz.co.gregs.dbvolution.expressions.StringExpressionTest.FindFirstIntegerTable");
 		knownKeys.add("nz.co.gregs.dbvolution.generation.LtCarcoLogo");
-		knownKeys.add("nz.co.gregs.dbvolution.generation.deprecated.GeneratedMarqueTest.TestAutoIncrementDetection");
 		knownKeys.add("nz.co.gregs.dbvolution.expressions.InstantExpressionTest.MarqueWithInstant");
 		knownKeys.add("nz.co.gregs.dbvolution.DoubleJoinTest.DoubleLinkedWithClass");
 		knownKeys.add("nz.co.gregs.dbvolution.exceptions.ForeignKeyCannotBeComparedToPrimaryKeyTest.TableAString");
@@ -626,14 +614,12 @@ public class DataModelTest extends AbstractTest {
 		knownKeys.add("nz.co.gregs.dbvolution.MultiplePrimaryKeyTests.Colleagues");
 		knownKeys.add("nz.co.gregs.dbvolution.actions.DBActionListCreationTest.CarCompanyWithAutoIncrement");
 		knownKeys.add("nz.co.gregs.dbvolution.datatypes.spatial2D.DBPolygon2DTest.BasicSpatialTable");
-		knownKeys.add("nz.co.gregs.dbvolution.generation.deprecated.GeneratedMarqueTest.CreateTableForeignKeyy");
 		knownKeys.add("nz.co.gregs.dbvolution.DBQueryInsertTest.Fight");
 		knownKeys.add("nz.co.gregs.dbvolution.DBRowMiscTests.UnspecifiedColumnName");
 		knownKeys.add("nz.co.gregs.dbvolution.internal.properties.TypeAdaptorTest.CustomerWithDBInteger");
 		knownKeys.add("nz.co.gregs.dbvolution.expressions.spatial2D.MultiPoint2DExpressionTest.MultiPoint2DTestTable");
 		knownKeys.add("nz.co.gregs.dbvolution.datatypes.DBLargeTextTest.TextObjectWithAutoIncrement");
 		knownKeys.add("nz.co.gregs.dbvolution.DBDatabaseTest.CreateTableTestClass");
-		knownKeys.add("nz.co.gregs.dbvolution.generation.deprecated.GeneratedMarqueTest.CreateTableForeignKey");
 		knownKeys.add("nz.co.gregs.dbvolution.DBDatabaseClusterTest.DBDatabaseClusterTestTable2");
 		knownKeys.add("nz.co.gregs.dbvolution.DBQueryInsertTest.Villain");
 		knownKeys.add("nz.co.gregs.dbvolution.OuterJoinTest.Antagonist");
@@ -649,9 +635,7 @@ public class DataModelTest extends AbstractTest {
 		knownKeys.add("nz.co.gregs.dbvolution.actions.DBInsertTest.TestValueRetrievalWith2PKs");
 		knownKeys.add("nz.co.gregs.dbvolution.DBValidationTest.Fight");
 		knownKeys.add("nz.co.gregs.dbvolution.datatypes.DBLargeBinaryTest.CompanyLogoForRetreivingBinaryObject");
-		knownKeys.add("nz.co.gregs.dbvolution.generation.deprecated.CarCompany");
 		knownKeys.add("nz.co.gregs.dbvolution.datatypes.DBLocalDateTimeTest.DBLocalDateTimeTable");
-		knownKeys.add("nz.co.gregs.dbvolution.generation.deprecated.Companylogo");
 		knownKeys.add("nz.co.gregs.dbvolution.DoubleJoinTest.DoubleLinkedWithSubclasses");
 		knownKeys.add("nz.co.gregs.dbvolution.DBDatabaseClusterTest.DBDatabaseClusterTestTrackedTable");
 		knownKeys.add("nz.co.gregs.dbvolution.query.QueryGraphDepthFirstTest.TableA");

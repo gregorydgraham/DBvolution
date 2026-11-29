@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package nz.co.gregs.dbvolution.generation.deprecated;
+package nz.co.gregs.dbvolution.generation;
 
 /**
  * A Helper class to capture naming conventions of databases.
@@ -33,7 +33,6 @@ package nz.co.gregs.dbvolution.generation.deprecated;
  *
  * @author Gregory Graham
  */
-@Deprecated
 public class PrimaryKeyRecognisor {
 
 	/**
