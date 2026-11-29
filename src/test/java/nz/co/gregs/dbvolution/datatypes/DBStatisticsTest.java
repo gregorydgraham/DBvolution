@@ -386,6 +386,7 @@ public class DBStatisticsTest extends AbstractTest {
 	}
 
 	@Test
+  @SuppressWarnings("unchecked")
 	public void testMedianQuery() throws SQLException {
 		/*
 SELECT *, upd_count as uniqueRanking FROM (
@@ -402,25 +403,29 @@ WHERE rownumber = (SELECT (COUNT(*)+1) DIV 2 FROM (select * FROM marque WHERE up
 		IntegerColumn inputExpression = inputTable.column(inputTable.updateCount);
 
 		/*   --------------------------------------------------------------   */
-		DBRow table1 = inputExpression.getTablesInvolved().toArray(new DBRow[]{})[0];
+		DBRow table1 = inputExpression.getTablesInvolved().toArray(DBRow[]::new)[0];
 
 		QueryableDatatype<?> inputExpressionQDT = inputExpression.getColumn().getAppropriateQDTFromRow(table1);
+    @SuppressWarnings("rawtypes")
 		final RangeExpression inputRangeExpression = inputExpression;
 		final QueryableDatatype<?> pkQDT = table1.getPrimaryKeys().get(0);
 		final ColumnProvider pkColumn = table1.column(pkQDT);
+    @SuppressWarnings("rawtypes")
 		final RangeExpression pkRangeExpression = (RangeExpression) pkColumn;
 		final ColumnProvider t1ValueColumn = (ColumnProvider) inputRangeExpression;
 
 		DBQuery dbQuery = database.getDBQuery(table1);
 
+    @SuppressWarnings("rawtypes")
 		final RangeExpression t2UpdateCount = (RangeExpression) inputRangeExpression.copy();
+    @SuppressWarnings("rawtypes")
 		final RangeExpression t2UIDMarque = (RangeExpression) pkRangeExpression.copy();
 		Set<DBRow> tablesInvolved = t2UpdateCount.getTablesInvolved();
 		for (DBRow table : tablesInvolved) {
 			table.setTableVariantIdentifier("a2");
 			dbQuery.addOptional(table);
 		}
-		tablesInvolved = t2UIDMarque.getTablesInvolved();
+    tablesInvolved = t2UIDMarque.getTablesInvolved();
 		for (DBRow table : tablesInvolved) {
 			table.setTableVariantIdentifier("a2");
 			dbQuery.addOptional(table);
