@@ -403,7 +403,7 @@ WHERE rownumber = (SELECT (COUNT(*)+1) DIV 2 FROM (select * FROM marque WHERE up
 		IntegerColumn inputExpression = inputTable.column(inputTable.updateCount);
 
 		/*   --------------------------------------------------------------   */
-		DBRow table1 = inputExpression.getTablesInvolved().toArray(DBRow[]::new)[0];
+		DBRow table1 = inputExpression.getTablesInvolved().iterator().next();
 
 		QueryableDatatype<?> inputExpressionQDT = inputExpression.getColumn().getAppropriateQDTFromRow(table1);
     @SuppressWarnings("rawtypes")
