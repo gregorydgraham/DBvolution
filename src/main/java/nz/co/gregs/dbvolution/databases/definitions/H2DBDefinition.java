@@ -19,12 +19,14 @@ import nz.co.gregs.dbvolution.internal.query.LargeObjectHandlerType;
 import com.vividsolutions.jts.geom.Polygon;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.TimeZone;
 import nz.co.gregs.dbvolution.DBRow;
 import nz.co.gregs.dbvolution.databases.H2DB;
 import nz.co.gregs.dbvolution.databases.supports.SupportsPolygonDatatype;
 import nz.co.gregs.dbvolution.datatypes.*;
 import nz.co.gregs.dbvolution.datatypes.spatial2D.*;
+import nz.co.gregs.dbvolution.expressions.InstantExpression;
 import nz.co.gregs.dbvolution.internal.h2.*;
 import nz.co.gregs.regexi.Regex;
 import nz.co.gregs.separatedstring.Builder;
@@ -178,37 +180,37 @@ public class H2DBDefinition extends DBDefinition implements SupportsPolygonDatat
 
 	@Override
 	public String doInstantAddDaysTransform(String instantValue, String numberOfDays) {
-		return doInsertInstantTimeZoneTransform(instantValue, "DATEADD('day'," + numberOfDays + ", " + doRemoveInstantTimeZoneTransform(instantValue) + ")");
+		return "DATEADD('day'," + numberOfDays + ", " + instantValue + ")";
 	}
 
 	@Override
 	public String doInstantAddSecondsTransform(String instantValue, String numberOfSeconds) {
-		return doInsertInstantTimeZoneTransform(instantValue, "DATEADD('second'," + numberOfSeconds + "," + doRemoveInstantTimeZoneTransform(instantValue) + ")");
+		return "DATEADD('second'," + numberOfSeconds + "," + instantValue + ")";
 	}
 
 	@Override
 	public String doInstantAddMinutesTransform(String instantValue, String numberOfMinutes) {
-		return doInsertInstantTimeZoneTransform(instantValue, "DATEADD('minute'," + numberOfMinutes + "," + doRemoveInstantTimeZoneTransform(instantValue) + ")");
+		return "DATEADD('minute'," + numberOfMinutes + "," + instantValue + ")";
 	}
 
 	@Override
 	public String doInstantAddHoursTransform(String instantValue, String numberOfHours) {
-		return doInsertInstantTimeZoneTransform(instantValue, "DATEADD('hour'," + numberOfHours + "," + doRemoveInstantTimeZoneTransform(instantValue) + ")");
+		return "DATEADD('hour'," + numberOfHours + "," + instantValue + ")";
 	}
 
 	@Override
 	public String doInstantAddWeeksTransform(String instantValue, String numberOfWeeks) {
-		return doInsertInstantTimeZoneTransform(instantValue, "DATEADD('WEEK'," + numberOfWeeks + "," + doRemoveInstantTimeZoneTransform(instantValue) + ")");
+		return "DATEADD('WEEK'," + numberOfWeeks + "," + instantValue + ")";
 	}
 
 	@Override
 	public String doInstantAddMonthsTransform(String instantValue, String numberOfMonths) {
-		return doInsertInstantTimeZoneTransform(instantValue, "DATEADD('month'," + numberOfMonths + "," + doRemoveInstantTimeZoneTransform(instantValue) + ")");
+		return "DATEADD('month'," + numberOfMonths + "," + instantValue + ")";
 	}
 
 	@Override
 	public String doInstantAddYearsTransform(String instantValue, String numberOfYears) {
-		return doInsertInstantTimeZoneTransform(instantValue, "DATEADD('year'," + numberOfYears + "," + doRemoveInstantTimeZoneTransform(instantValue) + ")");
+		return "DATEADD('year'," + numberOfYears + "," + instantValue + ")";
 	}
 
 	/**
@@ -225,28 +227,31 @@ public class H2DBDefinition extends DBDefinition implements SupportsPolygonDatat
 		return " CURRENT_TIMESTAMP(9) ";
 	}
 
-//	@Override
-//	public String getDefaultTimeZoneSign() {
-//		return "case when extract(timezone_hour from current_timestamp(9))>=0 then '+' else '-' end";
-//	}
-//
-//	@Override
-//	public String getDefaultTimeZoneHour() {
-//		return "extract(timezone_hour from current_timestamp(9))";
-//	}
-//
-//	@Override
-//	public String getDefaultTimeZoneMinute() {
-//		return "extract(timezone_minute from current_timestamp(9))";
-//	}
-	@Override
+  @Override
 	public String doDayOfWeekTransform(String dateSQL) {
-		return " DAY_OF_WEEK(" + dateSQL + ")";
-	}
+    return doChooseTransformation(
+            " EXTRACT( DAY_OF_WEEK from " + dateSQL + ")",
+            List.of(
+                    InstantExpression.MONDAY.toString(),
+                    InstantExpression.TUESDAY.toString(),
+                    InstantExpression.WEDNESDAY.toString(),
+                    InstantExpression.THURSDAY.toString(),
+                    InstantExpression.FRIDAY.toString(),
+                    InstantExpression.SATURDAY.toString(),
+                    InstantExpression.SUNDAY.toString()
+            )
+    );
+  }
 
 	@Override
 	public String doInstantDayOfWeekTransform(String dateSQL) {
-		return " DAY_OF_WEEK(" + doComparableInstantTransform(dateSQL) + ")";
+    return doDayOfWeekTransform(dateSQL);
+//		return " DAY_OF_WEEK(" + doComparableInstantTransform(dateSQL) + ")";
+	}
+
+	@Override
+	public String doInstantDayOfWeekISOTransform(String dateSQL) {
+    return " EXTRACT( DAY_OF_WEEK from " + dateSQL + ")";
 	}
 
 	/**
@@ -263,7 +268,7 @@ public class H2DBDefinition extends DBDefinition implements SupportsPolygonDatat
 	 */
 	@Override
 	public String doComparableInstantTransform(String instantExpression) {
-		return doRemoveInstantTimeZoneTransform(instantExpression);
+		return instantExpression;
 	}
 
 	@Override

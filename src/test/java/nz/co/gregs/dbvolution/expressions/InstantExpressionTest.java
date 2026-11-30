@@ -1002,12 +1002,11 @@ public class InstantExpressionTest extends AbstractTest {
 		assertThat(got.size(), is(1));
 
 	}
-
+  
 	@Test
 	public void testDayOfWeekFunction() throws SQLException {
 		MarqueWithInstant marq = new MarqueWithInstant();
 		DBQuery query = database.getDBQuery(marq).setQueryLabel("FIND DAY OF WEEK NEXT MONTH IS TUESDAY");
-    query.addExpressionColumn("NEXTMONTH", marq.column(marq.creationInstant).addMonths(1).dayOfWeek().asExpressionColumn());
     query.setBlankQueryAllowed(true);
     query.print(System.out);
 		query.addCondition(
@@ -1028,6 +1027,35 @@ public class InstantExpressionTest extends AbstractTest {
 		query = database.getDBQuery(marq).setQueryLabel("FIND DAY OF WEEK NEXT MONTH IS NULL");
 		query.addCondition(
 				marq.column(marq.creationInstant).addMonths(1).dayOfWeek().isNull());
+		got = query.getAllInstancesOf(marq);
+
+		assertThat(got.size(), is(1));
+	}
+
+	@Test
+	public void testDayOfWeekISOFunction() throws SQLException {
+		MarqueWithInstant marq = new MarqueWithInstant();
+		DBQuery query = database.getDBQuery(marq).setQueryLabel("FIND DAY OF WEEK NEXT MONTH IS TUESDAY");
+    query.setBlankQueryAllowed(true);
+    query.print(System.out);
+		query.addCondition(
+				marq.column(marq.creationInstant).addMonths(1).dayOfWeekISO().is(InstantExpression.ISO_TUESDAY));
+    System.out.println("SQL: "+query.getSQLForQuery());
+		List<MarqueWithInstant> got = query.getAllInstancesOf(marq);
+    query.print();
+
+		assertThat(got.size(), is(18));
+
+		query = database.getDBQuery(marq).setQueryLabel("FIND DAY OF WEEK NEXT MONTH IS MONDAY");
+		query.addCondition(
+				marq.column(marq.creationInstant).addMonths(1).dayOfWeekISO().is(InstantExpression.ISO_MONDAY));
+		got = query.getAllInstancesOf(marq);
+
+		assertThat(got.size(), is(3));
+
+		query = database.getDBQuery(marq).setQueryLabel("FIND DAY OF WEEK NEXT MONTH IS NULL");
+		query.addCondition(
+				marq.column(marq.creationInstant).addMonths(1).dayOfWeekISO().isNull());
 		got = query.getAllInstancesOf(marq);
 
 		assertThat(got.size(), is(1));

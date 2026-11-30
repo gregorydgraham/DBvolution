@@ -70,6 +70,7 @@ import nz.co.gregs.dbvolution.DBTable;
 import nz.co.gregs.dbvolution.databases.metadata.DBDatabaseMetaData;
 import nz.co.gregs.dbvolution.datatypes.DBDuration;
 import nz.co.gregs.dbvolution.expressions.BooleanExpression;
+import nz.co.gregs.dbvolution.expressions.InstantExpression;
 import nz.co.gregs.dbvolution.generation.DataRepo;
 import nz.co.gregs.dbvolution.results.StringResult;
 import nz.co.gregs.dbvolution.utility.StringCheck;
@@ -4178,6 +4179,35 @@ public abstract class DBDefinition implements Serializable {
 	 * @return a number between 1 and 7 for the weekday.
 	 */
 	abstract public String doInstantDayOfWeekTransform(String dateSQL);
+
+	/**
+	 * Extracts the weekday from the date provided as a number from 1 to 7.
+	 *
+	 * <p>
+	 * Provides access to the day of the week as a number from 1 for Sunday to 7
+	 * for Saturday.
+	 *
+	 * @param dateSQL the date to get the day of the week for.
+	 *
+	 *
+	 * @return a number between 1 and 7 for the weekday.
+	 */
+	public String doInstantDayOfWeekISOTransform(String dateSQL) {
+    return doChooseTransformation(
+            doInstantDayOfWeekTransform(dateSQL),
+            List.of(
+                    InstantExpression.ISO_SUNDAY.toString(),
+                    InstantExpression.ISO_MONDAY.toString(),
+                    InstantExpression.ISO_TUESDAY.toString(),
+                    InstantExpression.ISO_WEDNESDAY.toString(),
+                    InstantExpression.ISO_THURSDAY.toString(),
+                    InstantExpression.ISO_FRIDAY.toString(),
+                    InstantExpression.ISO_SATURDAY.toString()
+            )
+    );
+  }
+
+  ;
 
 	/**
 	 * Provides the CREATE INDEX clause for this database.

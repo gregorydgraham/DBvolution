@@ -100,6 +100,35 @@ public class InstantExpression extends RangeExpression<Instant, InstantResult, D
 	 */
 	static final public Number SATURDAY = 7;
 
+	/**
+	 * The integer used to represent the index for Monday
+	 */
+	static final public Number ISO_MONDAY = 1;
+	/**
+	 * The integer used to represent the index for Tuesday
+	 */
+	static final public Number ISO_TUESDAY = 2;
+	/**
+	 * The integer used to represent the index for Wednesday
+	 */
+	static final public Number ISO_WEDNESDAY = 3;
+	/**
+	 * The integer used to represent the index for Thursday
+	 */
+	static final public Number ISO_THURSDAY = 4;
+	/**
+	 * The integer used to represent the index for Friday
+	 */
+	static final public Number ISO_FRIDAY = 5;
+	/**
+	 * The integer used to represent the index for Saturday
+	 */
+	static final public Number ISO_SATURDAY = 6;
+	/**
+	 * The integer used to represent the index for Sunday
+	 */
+	static final public Number ISO_SUNDAY = 7;
+
 	public static InstantExpression newInstant(DateExpression dateExpression) {
 		return new InstantExpression(dateExpression);
 	}
@@ -2349,6 +2378,19 @@ public class InstantExpression extends RangeExpression<Instant, InstantResult, D
 	}
 
 	/**
+	 * Return the index of the day of the week that this date expression refers
+	 * to.
+	 *
+	 * Refer to {@link #SUNDAY},  {@link #MONDAY}, etc
+	 *
+	 * @return an index of the day of the week.
+	 */
+  public NumberExpression dayOfWeekISO() {
+    return new NumberExpression(
+				new DayOfWeekISOExpression(this));
+  }
+
+	/**
 	 * Considering the first and second dates as end point for a time period and
 	 * similarly for the third and fourth, tests whether the 2 time periods
 	 * overlap.
@@ -4585,6 +4627,24 @@ public class InstantExpression extends RangeExpression<Instant, InstantResult, D
 		@Override
 		public DayOfWeekExpression copy() {
 			return new DayOfWeekExpression((InstantExpression) getInnerResult().copy());
+		}
+	}
+  
+	protected static class DayOfWeekISOExpression extends InstantExpressionWithIntegerResult {
+
+		public DayOfWeekISOExpression(InstantExpression only) {
+			super(only);
+		}
+		private final static long serialVersionUID = 1l;
+
+		@Override
+		public String toSQLString(DBDefinition db) {
+			return db.doInstantDayOfWeekISOTransform(this.getInnerResult().toSQLString(db));
+		}
+
+		@Override
+		public DayOfWeekISOExpression copy() {
+			return new DayOfWeekISOExpression((InstantExpression) getInnerResult().copy());
 		}
 	}
 
