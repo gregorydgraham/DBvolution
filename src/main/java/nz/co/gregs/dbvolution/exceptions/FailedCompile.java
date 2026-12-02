@@ -28,7 +28,7 @@
  * 
  * Check the Creative Commons website for any details, legalese, and updates.
  */
-package nz.co.gregs.dbvolution.generation;
+package nz.co.gregs.dbvolution.exceptions;
 
 /**
  * Compilation has failed for some reason.

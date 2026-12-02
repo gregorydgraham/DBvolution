@@ -5,6 +5,7 @@
  */
 package nz.co.gregs.dbvolution.generation;
 
+import nz.co.gregs.dbvolution.exceptions.FailedCompile;
 import java.io.IOException;
 import nz.co.gregs.dbvolution.databases.metadata.Options;
 import java.lang.reflect.Modifier;

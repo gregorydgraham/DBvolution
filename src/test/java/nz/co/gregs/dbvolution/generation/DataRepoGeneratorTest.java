@@ -15,6 +15,7 @@
  */
 package nz.co.gregs.dbvolution.generation;
 
+import nz.co.gregs.dbvolution.exceptions.FailedCompile;
 import java.io.FileNotFoundException;
 import nz.co.gregs.dbvolution.databases.metadata.Options;
 import java.io.IOException;
