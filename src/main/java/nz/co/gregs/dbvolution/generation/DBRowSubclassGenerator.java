@@ -28,7 +28,9 @@ public class DBRowSubclassGenerator {
 	private DBRowSubclassGenerator() {
 	}
 
-	public static void generate(List<DBTableClass> dbTableClasses, Options options) {
+	public static void generate(List<DBTableClass> dbTableClasses, Options options) throws FailedCompile{
+    int MAX_PASSES = 10;
+    FailedCompile firstException = null;
 		List<String> dbTableClassNames = new ArrayList<>(0);
 
 		for (DBTableClass dbt : dbTableClasses) {
@@ -37,24 +39,40 @@ public class DBRowSubclassGenerator {
 		for (DBTableClass dbt : dbTableClasses) {
 			linkForeignKeys(dbt, dbTableClassNames);
 		}
-		List<DBTableClass> compileClasses = new ArrayList<>(0);
-		compileClasses.addAll(dbTableClasses);
+		List<DBTableClass> uncompiledClasses = new ArrayList<>(dbTableClasses.size());
+		uncompiledClasses.addAll(dbTableClasses);
 
-		List<DBTableClass> rejectedClasses = new ArrayList<>(0);
+		List<DBTableClass> compiledClasses = new ArrayList<>(dbTableClasses.size());
 
-		while (rejectedClasses.size() != compileClasses.size()) {
-			rejectedClasses.clear();
-			for (DBTableClass compileThis : compileClasses) {
-				try {
-					generateForClass(compileThis, options);
-				} catch (Exception exc) {
-					rejectedClasses.add(compileThis);
-				}
-			}
-			compileClasses.clear();
-			compileClasses.addAll(rejectedClasses);
+    int passes = 0;
+    while (passes < 10 && uncompiledClasses.size() > 0) {
+      passes++;
+      List<DBTableClass> currentList = List.copyOf(uncompiledClasses);
+      for (var compileThis : currentList) {
+        try {
+          generateForClass(compileThis, options);
+          compiledClasses.add(compileThis);
+          uncompiledClasses.remove(compileThis);
+        } catch (IOException | RuntimeException exc) {
+          if(firstException==null){
+            firstException = new FailedCompile(exc);
+          }
+        }
+      }
 		}
-	}
+    if (compiledClasses.size() != dbTableClasses.size()) {
+      if (firstException == null) {
+        if (passes >= MAX_PASSES) {
+          throw new FailedCompile("COMPILATION FAILED: Too many passes required to complete compilation");
+        }
+        else{
+          throw new FailedCompile("COMPILATION FAILED: Compilation failed for an unknown reason");
+        }
+      } else {
+        throw firstException;
+      }
+    }
+  }
 
 	private static void linkForeignKeys(DBTableClass dbt, List<String> dbTableClassNames) {
 		for (DBTableField dbf : dbt.getFields()) {
@@ -79,7 +97,8 @@ public class DBRowSubclassGenerator {
 		}
 	}
 
-	private static void generateForClass(DBTableClass dbt, Options options) throws IOException {
+	private static void generateForClass(DBTableClass dbt, Options options) 
+          throws IOException, RuntimeException {
 		UnitSourceGenerator generator = UnitSourceGenerator.create(dbt.getPackageName());
 
 		var newDBRowClass = ClassSourceGenerator
@@ -185,7 +204,8 @@ public class DBRowSubclassGenerator {
 
 	}
 
-	private static void getClassFromGenerator(UnitSourceGenerator generator, DBTableClass dbt) throws IOException {
+	private static void getClassFromGenerator(UnitSourceGenerator generator, DBTableClass dbt) 
+          throws IOException, RuntimeException {
     //With this we store the generated source to a path
     try (var tmpDir = TemporaryDirectory.getTempDir()) {
       generator.storeToClassPath(tmpDir.toAbsolutePath().toString());
@@ -204,4 +224,5 @@ public class DBRowSubclassGenerator {
       dbt.setGeneratedInstance(generatedClassObject);
     }
   }
+  
 }

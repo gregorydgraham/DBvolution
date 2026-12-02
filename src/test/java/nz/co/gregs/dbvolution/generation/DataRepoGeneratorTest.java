@@ -15,6 +15,7 @@
  */
 package nz.co.gregs.dbvolution.generation;
 
+import java.io.FileNotFoundException;
 import nz.co.gregs.dbvolution.databases.metadata.Options;
 import java.io.IOException;
 import java.sql.SQLException;
@@ -46,24 +47,16 @@ import static org.junit.Assert.assertTrue;
  * @author Gregory Graham
  */
 public class DataRepoGeneratorTest {
-
-	public DataRepoGeneratorTest() {
-	}
-
-	@Test
-	public void testGetSchema() throws SQLException, IOException {
-		DBDatabase database = H2MemoryDB.createANewRandomDatabase();
-		database.createTable(new Marque());
-		database.createTable(new CarCompany());
-		database.createTable(new Companylogo());
-		database.createTable(new LtCarcoLogo());
-
-		database.createTable(new TestAutoIncrementDetection());
-		int classesTested = 0;
-		DataRepo generateSchema;
-		List<String> testClassNames = Arrays.asList(new String[]{"CarCompany", "Companylogo", "LtCarcoLogo", "Marque", "TestAutoIncrementDetection"});
-		List<String> testClasses = new ArrayList<String>();
-		testClasses.add("package nz.co.gregs.dbvolution.generation.tables;\n"
+  
+  List<String> testClassNames = List.of(
+          "CarCompany", 
+          "Companylogo", 
+          "LtCarcoLogo", 
+          "Marque", 
+          "TestAutoIncrementDetection"
+  );
+  List<String> testClasses = List.of(
+          "package nz.co.gregs.dbvolution.generation.tables;\n"
 				+ "\n"
 				+ "import java.lang.Long;\n"
 				+ "import nz.co.gregs.dbvolution.DBRow;\n"
@@ -86,8 +79,8 @@ public class DataRepoGeneratorTest {
 				+ "	public CarCompany() { \n"
 				+ "	} \n"
 				+ "\n"
-				+ "}");
-		testClasses.add("package nz.co.gregs.dbvolution.generation.tables;\n"
+				+ "}",
+          "package nz.co.gregs.dbvolution.generation.tables;\n"
 				+ "\n"
 				+ "import java.lang.Long;\n"
 				+ "import nz.co.gregs.dbvolution.DBRow;\n"
@@ -115,8 +108,8 @@ public class DataRepoGeneratorTest {
 				+ "	public Companylogo() { \n"
 				+ "	} \n"
 				+ "\n"
-				+ "}");
-		testClasses.add("\"package nz.co.gregs.dbvolution.generation.tables;\n"
+				+ "}",
+          "\"package nz.co.gregs.dbvolution.generation.tables;\n"
 				+ "\n"
 				+ "import java.lang.Long;\n"
 				+ "import nz.co.gregs.dbvolution.DBRow;\n"
@@ -136,8 +129,8 @@ public class DataRepoGeneratorTest {
 				+ "	public LtCarcoLogo() { \n"
 				+ "	} \n"
 				+ "\n"
-				+ "}");
-		testClasses.add("package nz.co.gregs.dbvolution.generation.tables;\n"
+				+ "}",
+          "package nz.co.gregs.dbvolution.generation.tables;\n"
 				+ "\n"
 				+ "import java.lang.Long;\n"
 				+ "import nz.co.gregs.dbvolution.DBRow;\n"
@@ -157,8 +150,8 @@ public class DataRepoGeneratorTest {
 				+ "	public LtCarcoLogo() { \n"
 				+ "	} \n"
 				+ "\n"
-				+ "}");
-		testClasses.add("package nz.co.gregs.dbvolution.generation.tables;\n"
+				+ "}",
+          "package nz.co.gregs.dbvolution.generation.tables;\n"
 				+ "\n"
 				+ "import java.lang.Long;\n"
 				+ "import nz.co.gregs.dbvolution.DBRow;\n"
@@ -206,8 +199,8 @@ public class DataRepoGeneratorTest {
 				+ "	public Marque() { \n"
 				+ "	} \n"
 				+ "\n"
-				+ "}");
-		testClasses.add("package nz.co.gregs.dbvolution.generation.tables;\n"
+				+ "}",
+          "package nz.co.gregs.dbvolution.generation.tables;\n"
 				+ "\n"
 				+ "import java.lang.Long;\n"
 				+ "import nz.co.gregs.dbvolution.DBRow;\n"
@@ -233,6 +226,21 @@ public class DataRepoGeneratorTest {
 				+ "	} \n"
 				+ "\n"
 				+ "}");
+
+	public DataRepoGeneratorTest() {
+	}
+
+	@Test
+	public void testGetSchema() throws SQLException, IOException, FailedCompile, FileNotFoundException {
+		DBDatabase database = H2MemoryDB.createANewRandomDatabase();
+		database.createTable(new Marque());
+		database.createTable(new CarCompany());
+		database.createTable(new Companylogo());
+		database.createTable(new LtCarcoLogo());
+
+		database.createTable(new TestAutoIncrementDetection());
+		int classesTested = 0;
+		DataRepo generateSchema;
 		generateSchema = DataRepoGenerator.generateClasses(database, "nz.co.gregs.dbvolution.generation");
 		for (DBTableClass dbcl : generateSchema.getTables()) {
 			if (testClassNames.contains(dbcl.getClassName())) {
@@ -255,17 +263,21 @@ public class DataRepoGeneratorTest {
 	}
 
 	@Test
-	public void testGetSchemaOfGeneratedForeignKeys() throws SQLException, IOException {
+	public void testGetSchemaOfGeneratedForeignKeys() 
+          throws SQLException, IOException, FailedCompile, FileNotFoundException {
 		DBDatabase database = H2MemoryDB.createANewRandomDatabase();
 		database.createTable(new Marque());
-		database.createTable(new CarCompany());
+  	database.createTable(new CarCompany()); 
 		database.createTableWithForeignKeys(new CreateTableForeignKey());
+    final String TEST_CLASS_NAME = CreateTableForeignKey.class.getSimpleName();
+    int classesToTest = 3;
 
 		int classesTested = 0;
-		List<String> testClassNames = Arrays.asList(new String[]{"CreateTableForeignKey"});
-		List<String> testClasses = new ArrayList<String>();
-		testClasses.add(
-				"package nz.co.gregs.dbvolution.generation2.tables;\n"
+		List<String> theseNames = new ArrayList<>(this.testClassNames);
+		List<String> theseClasses = new ArrayList<>(this.testClasses);
+    theseNames.add(TEST_CLASS_NAME);
+		theseClasses.add(
+				"package nz.co.gregs.dbvolution.generation.tables;\n"
 				+ "\n"
 				+ "import java.lang.Long;\n"
 				+ "import nz.co.gregs.dbvolution.DBRow;\n"
@@ -282,10 +294,10 @@ public class DataRepoGeneratorTest {
 				+ "	@DBColumn ( value = \"NAME\" )\n"
 				+ "	public DBString name = new DBString();\n"
 				+ "	@DBColumn ( value = \"MARQUEFOREIGNKEY\" )\n"
-				+ "	@DBForeignKey ( value = nz.co.gregs.dbvolution.generation2.tables.Marque.class )\n"
+				+ "	@DBForeignKey ( value = nz.co.gregs.dbvolution.generation.tables.Marque.class )\n"
 				+ "	public DBInteger marqueforeignkey = new DBInteger();\n"
 				+ "	@DBColumn ( value = \"CARCOFOREIGNKEY\" )\n"
-				+ "	@DBForeignKey ( value = nz.co.gregs.dbvolution.generation2.tables.CarCompany.class )\n"
+				+ "	@DBForeignKey ( value = nz.co.gregs.dbvolution.generation.tables.CarCompany.class )\n"
 				+ "	public DBInteger carcoforeignkey = new DBInteger(); \n"
 				+ "\n"
 				+ "	public CreateTableForeignKey() { \n"
@@ -293,30 +305,39 @@ public class DataRepoGeneratorTest {
 				+ "\n"
 				+ "}");
 
-		var generateSchema = DataRepoGenerator.generateClasses(database, "nz.co.gregs.dbvolution.generation2", new Options());
+    
+    DataRepo generateSchema = DataRepoGenerator.generateClasses(database, "nz.co.gregs.dbvolution.generation", new Options());
 		for (DBTableClass dbcl : generateSchema.getTables()) {
-			if (testClassNames.contains(dbcl.getClassName())) {
+      System.out.println("LOOKING FOR: "+dbcl.getClassName());
+			if (theseNames.contains(dbcl.getClassName())) {
 				classesTested++;
 				boolean found = false;
-				for (String str : testClasses) {
-					final String testcaseLowercase = str.toLowerCase().replaceAll("[ \n\r\t]+", " ");
+				for (String testClass : theseClasses) {
+					final String testcaseLowercase = testClass.toLowerCase().replaceAll("[ \n\r\t]+", " ");
 					final String sourceLowercase = dbcl.getJavaSource().toLowerCase().replaceAll("[ \n\r\t]+", " ");
 
 					if (testcaseLowercase.equals(sourceLowercase)) {
 						found = true;
-					}
+            break;
+					}else{
+            if (testcaseLowercase.contains("public class "+dbcl.getClassName())){
+              System.out.println("COULD NOT MATCH PERFECTLY BUT DID FIND "+dbcl.getClassName());
+              System.out.println(dbcl.getJavaSource());
+            }
+          }
 				}
-				assertTrue("Unable to find: \n\"" + dbcl.getJavaSource() + "\"", found);
+				assertTrue("Unable to find "+dbcl.getClassName()+": \n\"" + dbcl.getJavaSource() + "\"", found);
+        assertThat(found, is(true));
 			}
 		}
-		assertThat(classesTested, is(1));
+		assertThat(classesTested, is(classesToTest));
 
 		database.preventDroppingOfTables(false);
 		database.dropTable(new CreateTableForeignKey());
 	}
-
+  
 	@Test
-	public void testGetSchemaOfGeneratedForeignKeysWithIncludedColumnNames() throws SQLException, IOException {
+	public void testGetSchemaOfGeneratedForeignKeysWithIncludedColumnNames() throws SQLException, IOException, FileNotFoundException, FailedCompile {
 		DBDatabase database = H2MemoryDB.createANewRandomDatabase();
 		database.createTable(new Marque());
 		database.createTable(new CarCompany());
@@ -378,7 +399,7 @@ public class DataRepoGeneratorTest {
 	}
 
 	@Test
-	public void testGetSchemaWithRecognisor() throws SQLException, IOException {
+	public void testGetSchemaWithRecognisor() throws SQLException, IOException, FileNotFoundException, FailedCompile {
 		DBDatabase database = H2MemoryDB.createANewRandomDatabase();
 		database.createTable(new Marque());
 		database.createTable(new CarCompany());

@@ -30,6 +30,7 @@
  */
 package nz.co.gregs.dbvolution.generation;
 
+import java.io.FileNotFoundException;
 import nz.co.gregs.dbvolution.databases.metadata.Options;
 import java.io.IOException;
 import java.sql.SQLException;
@@ -51,7 +52,8 @@ public class DataRepo {
 	final List<DBRow> rows = new ArrayList<>(0);
 //	private final String packageName;
 
-	public static DataRepo getDataRepoFor(DBDatabase database, String packageName) throws SQLException, IOException {
+	public static DataRepo getDataRepoFor(DBDatabase database, String packageName) 
+          throws SQLException, IOException, FileNotFoundException, FailedCompile {
 		var repo = DataRepoGenerator.generateClasses(database, packageName);
 		return repo;
 	}
@@ -106,7 +108,7 @@ public class DataRepo {
 		return knownEntities;
 	}
 
-	void compile(Options options) {
+	void compile(Options options) throws FailedCompile {
 		final List<DBTableClass> knownEntities = getAllKnownEntities();
 		DBRowSubclassGenerator.generate(knownEntities, options);
 		for (DBTableClass t : knownEntities) {

@@ -70,7 +70,7 @@ class DataRepoGenerator {
 	 * @throws java.io.FileNotFoundException java.io.FileNotFoundException
 	 * @throws java.io.IOException java.io.IOException
 	 */
-	static public DataRepo generateClasses(DBDatabase database, String packageName) throws SQLException, FileNotFoundException, IOException {
+	static public DataRepo generateClasses(DBDatabase database, String packageName) throws SQLException, FileNotFoundException, IOException, FailedCompile {
 		return generateClasses(database, packageName, new Options());
 	}
 
@@ -101,7 +101,7 @@ class DataRepoGenerator {
 	 *
 	 *
 	 */
-	static public DataRepo generateClasses(DBDatabase database, String packageName, Long versionNumber) throws SQLException, FileNotFoundException, IOException {
+	static public DataRepo generateClasses(DBDatabase database, String packageName, Long versionNumber) throws SQLException, FileNotFoundException, IOException, FailedCompile {
 		Options opts = Options.empty()
 				.setVersionNumber(versionNumber)
 				.setDBDatabase(database)
@@ -133,13 +133,13 @@ class DataRepoGenerator {
 	 * @throws java.io.FileNotFoundException java.io.FileNotFoundException
 	 * @throws java.io.IOException java.io.IOException
 	 */
-	static public DataRepo generateClasses(DBDatabase database, String packageName, Options options) throws SQLException, FileNotFoundException, IOException {
+	static public DataRepo generateClasses(DBDatabase database, String packageName, Options options) throws SQLException, FileNotFoundException, IOException, FailedCompile {
 		options.setDBDatabase(database);
 		options.setPackageName(packageName);
 		return generateClasses(options);
 	}
 
-	static private DataRepo generateClasses(Options options) throws SQLException, FileNotFoundException, IOException {
+	static private DataRepo generateClasses(Options options) throws SQLException, FileNotFoundException, IOException, FailedCompile {
 		DBDatabase database = options.getDBDatabase();
 		String packageName = options.getPackageName();
 

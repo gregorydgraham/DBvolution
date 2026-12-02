@@ -5,6 +5,7 @@
  */
 package nz.co.gregs.dbvolution.generation;
 
+import java.io.FileNotFoundException;
 import nz.co.gregs.dbvolution.databases.metadata.Options;
 import java.io.IOException;
 import java.sql.SQLException;
@@ -29,7 +30,7 @@ public class GeneratedSpatialClassTest extends AbstractTest {
   }
 
   @Test
-  public void testGetSchema() throws SQLException, IOException {
+  public void testGetSchema() throws SQLException, IOException, FileNotFoundException, FailedCompile {
     if (database.supportsGeometryTypesFullyInSchema()) {
       database.preventDroppingOfTables(false);
       database.dropTableNoExceptions(new Spatialgen());
