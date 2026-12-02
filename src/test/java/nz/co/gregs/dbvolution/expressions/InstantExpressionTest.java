@@ -94,7 +94,6 @@ public class InstantExpressionTest extends AbstractTest {
 
 		Instant systemInstant = database.getCurrentInstant();
 
-//		System.out.println("SYSTEMINSTANT: " + systemInstant);
 		final Instant now = Instant.now();
 		final Instant buffered = now.minus(10, ChronoUnit.MINUTES);
 
@@ -469,7 +468,6 @@ public class InstantExpressionTest extends AbstractTest {
 				.setSortOrder(marq.column(marq.carCompany));
 
 		List<DBQueryRow> allRows = query.getAllRows();
-//		database.print(allRows);
 
 		assertThat(allRows.size(), is(22));
 
@@ -551,11 +549,6 @@ public class InstantExpressionTest extends AbstractTest {
 		);
 
 		got = query.getAllRows();
-		if (got.size() != 1) {
-			System.out.println("CREATION DATE EXPECTED: " + then);
-			System.out.println("FOUND ROWS: " + got.size());
-			database.getDBTable(marq).setBlankQueryAllowed(true).print();
-		}
 		assertThat(got.size(), is(1));
 	}
 
@@ -969,10 +962,6 @@ public class InstantExpressionTest extends AbstractTest {
 		query.addCondition(
 				marq.column(marq.creationInstant).firstOfMonth().atStartOfDay().plus(Period.seconds(1)).isBetweenExclusive(march1st2013, march2nd2013));
 		List<MarqueWithInstant> got = query.getAllInstancesOf(marq);
-		
-		if (got.size()!=18){
-			database.print(gotTest);
-		}
 
 		assertThat(got.size(), is(18));
 
@@ -1008,12 +997,9 @@ public class InstantExpressionTest extends AbstractTest {
 		MarqueWithInstant marq = new MarqueWithInstant();
 		DBQuery query = database.getDBQuery(marq).setQueryLabel("FIND DAY OF WEEK NEXT MONTH IS TUESDAY");
     query.setBlankQueryAllowed(true);
-    query.print(System.out);
 		query.addCondition(
 				marq.column(marq.creationInstant).addMonths(1).dayOfWeek().is(InstantExpression.TUESDAY));
-    System.out.println("SQL: "+query.getSQLForQuery());
 		List<MarqueWithInstant> got = query.getAllInstancesOf(marq);
-    query.print();
 
 		assertThat(got.size(), is(18));
 
@@ -1037,13 +1023,10 @@ public class InstantExpressionTest extends AbstractTest {
 		MarqueWithInstant marq = new MarqueWithInstant();
 		DBQuery query = database.getDBQuery(marq).setQueryLabel("FIND DAY OF WEEK NEXT MONTH IS TUESDAY");
     query.setBlankQueryAllowed(true);
-    query.print(System.out);
-		query.addCondition(
+    query.addCondition(
 				marq.column(marq.creationInstant).addMonths(1).dayOfWeekISO().is(InstantExpression.ISO_TUESDAY));
-    System.out.println("SQL: "+query.getSQLForQuery());
-		List<MarqueWithInstant> got = query.getAllInstancesOf(marq);
-    query.print();
-
+    List<MarqueWithInstant> got = query.getAllInstancesOf(marq);
+    
 		assertThat(got.size(), is(18));
 
 		query = database.getDBQuery(marq).setQueryLabel("FIND DAY OF WEEK NEXT MONTH IS MONDAY");
@@ -1564,9 +1547,7 @@ public class InstantExpressionTest extends AbstractTest {
 	}
 
 	@Test
-//	@Ignore
 	public void testYearDifferenceFunction() throws SQLException, ParseException {
-//		System.out.println("nz.co.gregs.dbvolution.expressions.InstantExpressionTest.testYearDifferenceFunction()");
 		MarqueWithInstant marq = new MarqueWithInstant();
 		DBQuery query = database.getDBQuery(marq);
 		query.addCondition(
@@ -1735,7 +1716,6 @@ public class InstantExpressionTest extends AbstractTest {
 		final Instant april1st2011 = LocalDateTime.of(2011, Month.APRIL, 1, 1, 2, 3).toInstant(ZoneOffset.UTC);
 		final LocalDateTime nullDate = null;
 		for (MarqueWithEndOfMonthForInstantColumn allRow : allRows) {
-//			System.out.println(allRow);
 			assertThat(allRow.endOfMonth.getValue(),
 					anyOf(
 							is(nullDate),
@@ -1938,7 +1918,6 @@ public class InstantExpressionTest extends AbstractTest {
 
 		for (int i = 0; i < allRows.size(); i++) {
 			got = allRows.get(i).get(marq);
-//			System.out.println("" + got.toString());
 			Object[] expect = expectedValues.get(i);
 			assertThat(got.countOfAllRows.intValue(), is((Integer) expect[0]));
 			assertThat(got.rowNumber.intValue(), is((Integer) expect[1]));
