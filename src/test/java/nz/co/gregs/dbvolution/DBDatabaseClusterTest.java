@@ -659,6 +659,7 @@ public class DBDatabaseClusterTest extends AbstractTest {
         cluster.setQuietExceptionsPreference(true);
         // do the actual action we're trying to test
         cluster.delete(tab);
+        assertThat("FAILED TO THROW EXCEPTION", is("there has been an error"));
       } catch (SQLException exc) {
         // we expect it to throw an SQLException because it can't perform it on any database
         assertThat(cluster.size(), is(2));
@@ -1112,7 +1113,6 @@ public class DBDatabaseClusterTest extends AbstractTest {
                       .setAutoConnect(true)
                       .setAutoStart(true)
       );
-      System.out.println("" + cluster.getClusterStatus());
       cluster.waitUntilSynchronised();
       assertThat(cluster.size(), is(2));
       final DBDatabase[] dbsInCluster = cluster.getDatabases();
