@@ -1286,7 +1286,7 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 		try {
 			createTable(newTable, false);
 		} catch (SQLException ex) {
-			LOG.info(ex.getLocalizedMessage());
+			LOG.warn(ex.getLocalizedMessage());
 		}
 	}
 
@@ -2123,7 +2123,6 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 
 	@Override
 	public void setDefinitionBasedOnConnectionMetaData(Properties clientInfo, DatabaseMetaData metaData) {
-		;
 	}
 
 	@Override
@@ -2188,7 +2187,6 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 
 	@Override
 	public void handleErrorDuringExecutingSQL(DBDatabase suspectDatabase, Throwable sqlException, String sqlString) {
-		;
 	}
 
 	public boolean supportsPolygonDatatype() {
@@ -2432,7 +2430,6 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	}
 
 	protected void startServerIfRequired() {
-		;
 	}
 
 	@Override
@@ -2484,14 +2481,9 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	@Override
 	public synchronized void stop() {
 		terminated = true;
-		String stopping = "STOPPING: " + getLabel();
-		LOG.info(stopping);
-		LOG.info(stopping+ " Regular Processors");
 		for (RegularProcess regularProcessor : getRegularProcessors()) {
-			LOG.info(stopping+ " " + regularProcessor.getSimpleName());
 			regularProcessor.stop();
 		}
-		LOG.info(stopping+ " Regular Processor");
 		if (regularThreadPoolFuture != null) {
 			regularThreadPoolFuture.cancel(true);
 			regularThreadPoolFuture = null;
@@ -2506,7 +2498,6 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 			}
 			if (transactionConnection != null) {
 				try {
-					LOG.info(stopping+ " transaction connection");
 					discardConnection(transactionConnection);
 				} catch (Exception ex) {
 				}
@@ -2515,7 +2506,6 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 			synchronized (freeConnections) {
 				final DBConnection[] free = freeConnections.toArray(new DBConnection[]{});
 				for (DBConnection connection : free) {
-					LOG.info(stopping+ " free connection");
 					discardConnection(connection);
 				}
 			}
@@ -2523,13 +2513,11 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 			synchronized (busyConnections) {
 				final DBConnection[] busy = busyConnections.toArray(new DBConnection[]{});
 				for (DBConnection connection : busy) {
-					LOG.info(stopping+ " busy connection");
 					discardConnection(connection);
 				}
 			}
 			try {
 				if (storedConnection != null) {
-					LOG.info(stopping+ " stored connection");
 					storedConnection.close();
 				}
 			} catch (SQLException ex) {
