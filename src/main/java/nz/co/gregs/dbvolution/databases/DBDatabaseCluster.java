@@ -1406,11 +1406,9 @@ public class DBDatabaseCluster extends DBDatabaseImplementation {
 		try {
 			shutdownClusterProcesses();
 			if (andDatabases) {
-				LOG.debug("STOPPING: contained databases");
 				for (DBDatabase db : getDetails().getAllDatabases()) {
 					db.stop();
 				}
-				LOG.debug("STOPPING: removing all databases");
 			}
 			getDetails().removeAllDatabases();
 			super.stop();
@@ -1479,7 +1477,6 @@ public class DBDatabaseCluster extends DBDatabaseImplementation {
 	}
 
 	private synchronized void shutdownClusterProcesses() {
-		LOG.debug("STOPPING: action thread pool");
 		ACTION_THREAD_POOL.shutdown();
 		details.shutdown();
 	}
