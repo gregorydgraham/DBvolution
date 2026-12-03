@@ -1451,7 +1451,6 @@ public class DBDatabaseCluster extends DBDatabaseImplementation {
 	private void addCleaner() {
 		clusterCleanupActions = new ClusterCleanupActions(getDetails(), LOG, ACTION_THREAD_POOL);
 		cleanable = cleaner.register(this, clusterCleanupActions);
-    LOG.info("Registered Cleaner: " + cleanable.toString());
 	}
 
 	/**
