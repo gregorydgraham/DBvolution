@@ -49,7 +49,6 @@ public class ExistsExpressionTest extends AbstractTest {
 						.add(new CompanyLogo());
 		if (database instanceof DBDatabaseCluster) {
 			DBDatabaseCluster cluster = (DBDatabaseCluster) database;
-			System.out.println("CLUSTER: " + cluster.getClusterStatus());
 			DBDatabase[] allDatabases = cluster.getDetails().getAllDatabases();
 			Arrays
 					.asList(allDatabases)
@@ -60,15 +59,12 @@ public class ExistsExpressionTest extends AbstractTest {
 						};
 					});
 		}
-		System.out.println(existsTables.getSQLForQuery());
 
 		Marque marque = new Marque();
 		DBQuery outerQuery = database.getDBQuery(marque);
 
 		DBQuery marquesQuery = database.getDBQuery(marque);
 		marquesQuery.addCondition(new ExistsExpression(outerQuery, existsTables));
-
-		System.out.println(marquesQuery.getSQLForQuery());
 
 		List<Marque> rowList = marquesQuery.getAllInstancesOf(marque);
 
