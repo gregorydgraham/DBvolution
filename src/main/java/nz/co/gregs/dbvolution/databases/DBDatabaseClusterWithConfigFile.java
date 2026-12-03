@@ -256,13 +256,11 @@ public class DBDatabaseClusterWithConfigFile extends DBDatabaseCluster {
 					DBDatabase database = settings.createDBDatabase();
 
 					if (database != null) {
-						LOG.info("Adding Database: " + settings.getDbdatabaseClass() + ":" + database.getUrlFromSettings(settings) + ":" + settings.getUsername());
 						this.addDatabaseAndWait(database);
 					}
 				}
 			}
 		} catch (IOException | ClassNotFoundException | NoSuchMethodException | SecurityException | InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException | SQLException ex) {
-//			Logger.getLogger(DBDatabaseClusterWithConfigFile.class.getName()).log(Level.SEVERE, null, ex);
 			throw new UnableToCreateDatabaseCluster(ex, file);
 		}
 	}
