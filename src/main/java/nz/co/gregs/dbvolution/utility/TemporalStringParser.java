@@ -115,7 +115,6 @@ public class TemporalStringParser {
 			try {
 				final TemporalAccessor parsed = format.parse(parsableString);
 				zoneddatetime = ZonedDateTime.from(parsed);
-				System.out.println("PARSE SUCCEEDED: " + format.pattern);
 				return zoneddatetime;
 			} catch (Exception ex1) {
 				printException(parsableString, format, exception);
@@ -130,7 +129,6 @@ public class TemporalStringParser {
 			try {
 				final TemporalAccessor parsed = format.parse(parsableString);
 				zoneddatetime = ZonedDateTime.of(LocalDateTime.from(parsed), ZoneId.of("Z"));
-				System.out.println("PARSE SUCCEEDED: " + format.pattern);
 				return zoneddatetime;
 			} catch (Exception ex1) {
 				printException(parsableString, format, exception);
@@ -141,10 +139,6 @@ public class TemporalStringParser {
 		try {
 			Timestamp timestamp = Timestamp.valueOf(parsableString);
 			zoneddatetime = ZonedDateTime.of(timestamp.toLocalDateTime(), ZoneId.of("Z"));
-			System.out.println("PARSE SUCCEEDED:  Timestamp.valueOf(" + parsableString + ")");
-			LOG.debug("PARSE SUCCEEDED: Timestamp.valueOf(" + parsableString + ")");
-			LOG.debug("PARSED STR: " + parsableString);
-			LOG.debug("TO: " + zoneddatetime);
 			return zoneddatetime;
 		} catch (Exception ex1) {
 			printException(parsableString, "Timestamp.valueOf: yyyy-[m]m-[d]d hh:mm:ss[.f...]", exception);
@@ -154,10 +148,6 @@ public class TemporalStringParser {
 		try {
 			Timestamp timestamp = Timestamp.valueOf(parsableString);
 			zoneddatetime = ZonedDateTime.of(timestamp.toLocalDateTime(), ZoneId.of("Z"));
-			System.out.println("PARSE SUCCEEDED:  Timestamp.valueOf(" + parsableString + ")");
-			LOG.debug("PARSE SUCCEEDED: Timestamp.valueOf(" + parsableString + ")");
-			LOG.debug("PARSED inputDateString: " + parsableString);
-			LOG.debug("TO: " + zoneddatetime);
 			return zoneddatetime;
 		} catch (Exception ex1) {
 			printException(parsableString, "Timestamp.valueOf: yyyy-[m]m-[d]d hh:mm:ss[.f...]", exception);
@@ -172,9 +162,6 @@ public class TemporalStringParser {
 		if (zoneddatetime != null) {
 			return zoneddatetime;
 		} else {
-			LOG.debug("FAILED TO PARSE DATE");
-			LOG.debug("INPUTSTRING: " + parsableString);
-			LOG.debug("TEST VERSION: " + parsableString);
 			throw exception;
 		}
 	}
@@ -228,9 +215,6 @@ public class TemporalStringParser {
 			try {
 				final TemporalAccessor parsed = format.parse(sequence);
 				localdatetime = ZonedDateTime.from(parsed).toLocalDateTime();
-				LOG.debug("PARSE SUCCEEDED: " + format.toString());
-				LOG.debug("PARSED: " + sequence);
-				LOG.debug("TO: " + localdatetime);
 			} catch (Exception ex1) {
 				LOG.debug("PARSE FAILED: " + format.toString());
 				LOG.debug("MESSAGE: " + ex1.getMessage());
@@ -243,9 +227,6 @@ public class TemporalStringParser {
 			try {
 				final TemporalAccessor parsed = format.parse(sequence);
 				localdatetime = LocalDateTime.from(parsed);
-				LOG.debug("PARSE SUCCEEDED: " + format.toString());
-				LOG.debug("PARSED: " + sequence);
-				LOG.debug("TO: " + localdatetime);
 			} catch (Exception ex1) {
 				LOG.debug("PARSE FAILED: " + format.toString());
 				LOG.debug("MESSAGE: " + ex1.getMessage());
@@ -257,9 +238,6 @@ public class TemporalStringParser {
 		try {
 			Timestamp timestamp = Timestamp.valueOf(str);
 			localdatetime = timestamp.toLocalDateTime();
-			LOG.debug("PARSE SUCCEEDED: Timestamp.valueOf(str)");
-			LOG.debug("PARSED: " + str);
-			LOG.debug("TO: " + localdatetime);
 		} catch (Exception ex1) {
 			LOG.debug("PARSE FAILED: Timestamp.valueOf(" + str + ")");
 			LOG.debug("MESSAGE: " + ex1.getMessage());
@@ -271,9 +249,6 @@ public class TemporalStringParser {
 		try {
 			Timestamp timestamp = Timestamp.valueOf(str);
 			localdatetime = timestamp.toLocalDateTime();
-			LOG.debug("PARSE SUCCEEDED: Timestamp.valueOf(str)");
-			LOG.debug("PARSED: " + str);
-			LOG.debug("TO: " + localdatetime);
 		} catch (Exception ex1) {
 			LOG.debug("PARSE FAILED: Timestamp.valueOf(" + str + ")");
 			LOG.debug("MESSAGE: " + ex1.getMessage());
