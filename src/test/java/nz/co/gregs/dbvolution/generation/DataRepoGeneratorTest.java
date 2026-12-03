@@ -309,7 +309,6 @@ public class DataRepoGeneratorTest {
     
     DataRepo generateSchema = DataRepoGenerator.generateClasses(database, "nz.co.gregs.dbvolution.generation", new Options());
 		for (DBTableClass dbcl : generateSchema.getTables()) {
-      System.out.println("LOOKING FOR: "+dbcl.getClassName());
 			if (theseNames.contains(dbcl.getClassName())) {
 				classesTested++;
 				boolean found = false;
@@ -320,12 +319,7 @@ public class DataRepoGeneratorTest {
 					if (testcaseLowercase.equals(sourceLowercase)) {
 						found = true;
             break;
-					}else{
-            if (testcaseLowercase.contains("public class "+dbcl.getClassName())){
-              System.out.println("COULD NOT MATCH PERFECTLY BUT DID FIND "+dbcl.getClassName());
-              System.out.println(dbcl.getJavaSource());
-            }
-          }
+					}
 				}
 				assertTrue("Unable to find "+dbcl.getClassName()+": \n\"" + dbcl.getJavaSource() + "\"", found);
         assertThat(found, is(true));
