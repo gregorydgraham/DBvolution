@@ -1263,8 +1263,8 @@ public class QueryDetails implements DBQueryable, Serializable {
 				if (isQuietExceptions() == false) {
 					errorMessages.add("ERRORS REPORTED FOR QUERY ON DATABASE "+options.getQueryDatabase().getJdbcURL()+": " + sql);
 					StackTraceElement[] trace = e.getStackTrace();
-					System.out.println("" + e.getMessage());
-					System.out.println("" + e.getLocalizedMessage());
+//					System.out.println("" + e.getMessage());
+//					System.out.println("" + e.getLocalizedMessage());
 					for (int i = 0; i < 11 && i < trace.length; i++) {
 						errorMessages.add("" + trace[i]);
 					}
@@ -1286,7 +1286,6 @@ public class QueryDetails implements DBQueryable, Serializable {
 			}
 			setResults(foundRows);
 		} else {
-			System.err.println("" + errorMessages.encode());
 			throw firstException;
 		}
 	}
