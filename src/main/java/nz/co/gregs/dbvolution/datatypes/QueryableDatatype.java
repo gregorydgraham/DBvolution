@@ -297,30 +297,8 @@ public abstract class QueryableDatatype<T> extends Object implements Serializabl
 		try {
 			synchronized (newQDT) {
 				newQDT = getQueryableDatatypeInstance(this.getClass());//this.getClass().newInstance();
+        newQDT.copy(this);
 
-				newQDT.literalValue = this.getLiteralValue();
-				newQDT.isDBNull = this.isDBNull;
-				newQDT.operator = this.operator;
-				newQDT.undefined = this.undefined;
-				newQDT.changed = this.changed;
-				newQDT.setValueHasBeenCalled = this.setValueHasBeenCalled;
-				newQDT.defaultInsertValue = this.defaultInsertValue;
-				newQDT.defaultInsertExpression = this.defaultInsertExpression;
-				newQDT.defaultUpdateValue = this.defaultUpdateValue;
-				newQDT.defaultUpdateExpression = this.defaultUpdateExpression;
-				if (this.previousValueAsQDT != null) {
-					newQDT.previousValueAsQDT = this.previousValueAsQDT.copy();
-				}
-
-				newQDT.sort = this.sort;
-				final DBExpression[] columnExpressions = this.getColumnExpression();
-				final DBExpression[] newExpressions = new DBExpression[columnExpressions.length];
-				int i = 0;
-				for (DBExpression columnExpression1 : columnExpressions) {
-					newExpressions[i] = columnExpression1.copy();
-					i++;
-				}
-				newQDT.setColumnExpression(newExpressions);
 			}
 		} catch (InstantiationException | NoSuchMethodException | InvocationTargetException ex) {
 			throw new UnableInstantiateQueryableDatatypeException(this, ex);
@@ -330,6 +308,29 @@ public abstract class QueryableDatatype<T> extends Object implements Serializabl
 
 		return newQDT;
 	}
+  
+  public final void copy(QueryableDatatype<T> valueQDT) {
+    this.literalValue = valueQDT.getLiteralValue();
+    this.isDBNull = valueQDT.isDBNull;
+    this.operator = valueQDT.operator;
+    this.undefined = valueQDT.undefined;
+    this.changed = valueQDT.changed;
+    this.setValueHasBeenCalled = valueQDT.setValueHasBeenCalled;
+    this.defaultInsertValue = valueQDT.defaultInsertValue;
+    this.defaultInsertExpression = valueQDT.defaultInsertExpression;
+    this.defaultUpdateValue = valueQDT.defaultUpdateValue;
+    this.defaultUpdateExpression = valueQDT.defaultUpdateExpression;
+    if (this.previousValueAsQDT != valueQDT) {
+      final QueryableDatatype<T> previousValueAsQDT1 = valueQDT.previousValueAsQDT;
+      if (previousValueAsQDT1 == null) {
+        this.setPreviousValue(null);
+      } else {
+        this.setPreviousValue(previousValueAsQDT1.copy());
+      }
+    }
+    this.sort = valueQDT.sort;
+    this.setColumnExpression(valueQDT.getColumnExpression());
+  }
 
 	@Override
 	public String toString() {
