@@ -18,7 +18,9 @@ package nz.co.gregs.dbvolution.internal.properties;
 import java.io.Serializable;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.lang.reflect.Type;
+import nz.co.gregs.dbvolution.datatypes.QueryableDatatype;
 import nz.co.gregs.dbvolution.exceptions.DBRuntimeException;
 import nz.co.gregs.dbvolution.exceptions.FailedToSetPropertyValueOnRowDefinition;
 
@@ -40,7 +42,7 @@ public class JavaField<BASETYPE> implements JavaProperty<BASETYPE>, Serializable
 	 */
 	public JavaField(Field field) {
 		this.field = field;
-		field.setAccessible(true);
+		//field.setAccessible(true);
 	}
 
 	@Override
@@ -150,20 +152,54 @@ public class JavaField<BASETYPE> implements JavaProperty<BASETYPE>, Serializable
 	}
 
 	@Override
-	public void set(Object target, Object value) {
-		try {
-			field.set(target, value);
-		} catch (IllegalArgumentException e) {
-			// usually thrown when 'target' isn't of the same type as 'field' is declared on,
-			// so this is probably a bug
-			String class1 = (target == null) ? "null" : target.getClass().getName();
-			throw new IllegalArgumentException("Internal error writing field " + qualifiedName() + " on object of type " + class1 + " (this is probably a DBvolution bug): " + e.getLocalizedMessage(), e);
-		} catch (IllegalAccessException e) {
-			// caused by a Java security manager or an attempt to access a non-visible field
-			// without first making it visible
-			throw new DBRuntimeException("Java security error writing field " + qualifiedName() + ": " + e.getLocalizedMessage(), e);
-		}
-	}
+  @SuppressWarnings("unchecked")
+  public void set(Object target, Object value) {
+    if (Modifier.isFinal(field.getModifiers())) {
+      // Modern Java does not like me fiddling with final fields, and thats fine, so lets see if we can set it as a QDT.
+      try {
+        Object get = field.get(target);
+        if ((get instanceof QueryableDatatype) && (value instanceof QueryableDatatype)) {
+          // We've got 2 QDTs to use so use the QDT methods to copy the values
+          QueryableDatatype setQDT = (QueryableDatatype) get;
+          QueryableDatatype valueQDT = (QueryableDatatype) value;
+          setQDT.copy(valueQDT);
+          return;    
+        } else {
+          // the two fields arent QDTs so give up.
+          throw new DBRuntimeException("DBvolution no longer supports modification of \"final\" fields, please remove the \"final\" modifier on  " + qualifiedName() + " or refactor the code.");
+        }
+      } catch (IllegalArgumentException | IllegalAccessException ex) {
+        throw new DBRuntimeException("Failed to copy QDT values on  " + qualifiedName(), ex);
+      }
+    }
+
+    synchronized (field) {
+      // There's no final fields to worry about so just set the field to the new object.
+      // We should reset the accessibility override flag so make a check for that
+      boolean closeAccessibility = false;
+      try {
+        if (!field.canAccess(target)) {
+          closeAccessibility = true;
+          field.setAccessible(true);
+        }
+        field.set(target, value);
+      } catch (IllegalArgumentException e) {
+        // usually thrown when 'target' isn't of the same type as 'field' is declared on,
+        // so this is probably a bug
+        String class1 = (target == null) ? "null" : target.getClass().getName();
+        throw new IllegalArgumentException("Internal error writing field " + qualifiedName() + " on object of type " + class1 + " (this is probably a DBvolution bug): " + e.getLocalizedMessage(), e);
+      } catch (IllegalAccessException e) {
+        // caused by a Java security manager or an attempt to access a non-visible field
+        // without first making it visible
+        throw new DBRuntimeException("Java security error writing field " + qualifiedName() + ": " + e.getLocalizedMessage(), e);
+      }finally{
+        // be tidy and put accessibility back to where we found it.
+        if (closeAccessibility) {
+          field.setAccessible(false);
+        }
+      }
+    }
+  }
 
 	@Override
 	public boolean isAnnotationPresent(Class<? extends Annotation> annotationClass) {
