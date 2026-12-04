@@ -137,8 +137,7 @@ public class DBDatabaseClusterTest extends AbstractTest {
                     System.out.println("-----THIS SHOULD NOT HAVE HAPPENED-----");
                   },
                   (index) -> {
-                    System.out.println("FAILED TO SYNCHRONISE in " + looper.attempts() + " attempts: elapsed time " + looper.elapsedTime());
-                    System.out.println("THIS IS DELIBERATE AND EXPECTED");
+                    // failing to synchronise is the correct behaviour
                   }
           );
 
