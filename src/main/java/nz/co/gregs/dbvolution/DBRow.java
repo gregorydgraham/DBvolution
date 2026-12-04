@@ -144,7 +144,9 @@ abstract public class DBRow extends RowDefinition implements Serializable {
 			return constructor.newInstance();
 		} catch (NoSuchMethodException | SecurityException | InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException ex) {
 			try {
-				return requiredDBRowClass.getDeclaredConstructor().newInstance();
+        final Constructor<T> declaredConstructor = requiredDBRowClass.getDeclaredConstructor();
+        declaredConstructor.setAccessible(true);
+				return declaredConstructor.newInstance();
 			} catch (InstantiationException | IllegalAccessException | NoSuchMethodException | SecurityException | IllegalArgumentException | InvocationTargetException ex1) {
 				throw new UnableToInstantiateDBRowSubclassException(requiredDBRowClass, ex);
 			}
