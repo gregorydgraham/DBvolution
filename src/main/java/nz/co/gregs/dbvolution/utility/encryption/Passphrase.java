@@ -40,7 +40,6 @@ import nz.co.gregs.dbvolution.exceptions.UnableToDecryptInput;
 public class Passphrase {
 
   private static final Passphrase BLANK = new Passphrase("");
-  private static final EncryptionInternal INTERNAL_ENCRYPTION = EncryptionInternal.get();
 
   public static Passphrase blank() {
     return BLANK;
@@ -55,7 +54,7 @@ public class Passphrase {
 
   public Passphrase(String passphrase) {
     try {
-      this.encrypted = INTERNAL_ENCRYPTION.encrypt(passphrase);
+      this.encrypted = new EncryptionInternal().encrypt(passphrase);
     } catch (CannotEncryptInputException cannot) {
       this.passphrase = passphrase;
     }
@@ -66,7 +65,7 @@ public class Passphrase {
       return passphrase;
     }
     try {
-      return INTERNAL_ENCRYPTION.decrypt(BLANK, encrypted);
+      return new EncryptionInternal().decrypt(BLANK, encrypted);
     } catch (UnableToDecryptInput cannot) {
       return "";
     }

@@ -66,6 +66,9 @@ public class EncryptionInternal implements Encryption{
 	private static final String ENCYPTED_PREAMPLE = "BASE64_AES:";
   private static final EncryptionInternal DEFAULT_INSTANCE  = new EncryptionInternal();
 
+  public EncryptionInternal() {
+	}
+
   public static EncryptionInternal get() {
     return DEFAULT_INSTANCE;
   }
@@ -197,6 +200,4 @@ public class EncryptionInternal implements Encryption{
 		return new String(bytes, StandardCharsets.UTF_8);
 	}
 
-	private EncryptionInternal() {
-	}
 }
