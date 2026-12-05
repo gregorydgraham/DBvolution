@@ -32,7 +32,6 @@ package nz.co.gregs.dbvolution.utility.encryption;
 
 import nz.co.gregs.dbvolution.exceptions.UnableToDecryptInput;
 import nz.co.gregs.dbvolution.exceptions.CannotEncryptInputException;
-import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
@@ -55,7 +54,7 @@ import nz.co.gregs.dbvolution.utility.Random;
  *
  * @author gregorygraham
  */
-public class Encryption_BASE64_AES_GCM_NoPadding {
+public class Encryption_BASE64_AES_GCM_NoPadding implements Encryption {
 
 	private static final String ENCRYPTED_PREAMPLE = "BASE64_AES/GCM/NoPadding";
 	private final static String ALGORITHM_NAME = "AES/GCM/NoPadding";
@@ -66,13 +65,14 @@ public class Encryption_BASE64_AES_GCM_NoPadding {
 	private final static int PBKDF2_SALT_SIZE = 16;
 	private final static int PBKDF2_ITERATIONS = 32767;
 
-	public static String encrypt(String password, String plaintext) throws CannotEncryptInputException {
+  @Override
+	public Encrypted encrypt(Passphrase password, String plaintext) throws CannotEncryptInputException {
 		try {
 			// make a salt
 			byte[] salt = Random.bytes(PBKDF2_SALT_SIZE);
 
 			// Create an instance of PBKDF2 and derive a key.
-			PBEKeySpec pwSpec = new PBEKeySpec(password.toCharArray(), salt, PBKDF2_ITERATIONS, ALGORITHM_KEY_SIZE);
+			PBEKeySpec pwSpec = new PBEKeySpec(password.getPassphraseString().toCharArray(), salt, PBKDF2_ITERATIONS, ALGORITHM_KEY_SIZE);
 			SecretKeyFactory keyFactory = SecretKeyFactory.getInstance(PBKDF2_NAME);
 			byte[] key = keyFactory.generateSecret(pwSpec).getEncoded();
 
@@ -86,7 +86,7 @@ public class Encryption_BASE64_AES_GCM_NoPadding {
 			byte[] ciphertext = cipher.doFinal(getUTF8Bytes(plaintext));
 
 			// Return as base64 string.
-			return ENCRYPTED_PREAMPLE + "|" + getBase64String(salt) + "|" + getBase64String(nonce) + "|" + getBase64String(ciphertext);
+			return Encrypted.of(this, ENCRYPTED_PREAMPLE + "|" + getBase64String(salt) + "|" + getBase64String(nonce) + "|" + getBase64String(ciphertext));
 		} catch (InvalidAlgorithmParameterException | InvalidKeyException | NoSuchPaddingException | IllegalBlockSizeException | BadPaddingException | NoSuchAlgorithmException | InvalidKeySpecException ex) {
 			Logger.getLogger(Encryption_BASE64_AES_GCM_NoPadding.class.getName()).log(Level.SEVERE, null, ex);
 			throw new CannotEncryptInputException(ex);
@@ -117,8 +117,9 @@ public class Encryption_BASE64_AES_GCM_NoPadding {
 		return key;
 	}
 
-	public static String decrypt(String passphrase, String encryptedString) throws UnableToDecryptInput {
-		InterpretedString interpreted = InterpretedString.interpret(encryptedString);
+  @Override
+	public String decrypt(Passphrase passphrase, Encrypted encryptedString) throws UnableToDecryptInput {
+		InterpretedString interpreted = InterpretedString.interpret(encryptedString.getCypherText());
 		if (interpreted.isEncryptedString()) {
 			try {
 				// Retrieve the salt, nonce, and ciphertext.
@@ -127,7 +128,7 @@ public class Encryption_BASE64_AES_GCM_NoPadding {
 				String ciphertext = interpreted.encryptedPart;
 
 				// Create an instance of PBKDF2 and derive the key.
-				byte[] key = getSecretKey(passphrase, salt);
+				byte[] key = getSecretKey(passphrase.getPassphraseString(), salt);
 
 				Cipher cipher = getDecryptCipher(key, nonce);
 
@@ -162,14 +163,7 @@ public class Encryption_BASE64_AES_GCM_NoPadding {
 		return input.getBytes(StandardCharsets.UTF_8);
 	}
 
-	private static String asString(ByteBuffer buffer) {
-		final ByteBuffer copy = buffer.duplicate();
-		final byte[] bytes = new byte[copy.remaining()];
-		copy.get(bytes);
-		return new String(bytes, StandardCharsets.UTF_8);
-	}
-
-	private Encryption_BASE64_AES_GCM_NoPadding() {
+	public Encryption_BASE64_AES_GCM_NoPadding() {
 	}
 
 	private static class InterpretedString {

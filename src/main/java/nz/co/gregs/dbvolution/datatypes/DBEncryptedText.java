@@ -34,6 +34,7 @@ import nz.co.gregs.dbvolution.exceptions.CannotEncryptInputException;
 import nz.co.gregs.dbvolution.exceptions.UnableToDecryptInput;
 import nz.co.gregs.dbvolution.results.EncryptedTextResult;
 import nz.co.gregs.dbvolution.utility.encryption.Encrypted;
+import nz.co.gregs.dbvolution.utility.encryption.Passphrase;
 
 public class DBEncryptedText extends DBLargeText implements EncryptedTextResult {
 
@@ -62,7 +63,7 @@ public class DBEncryptedText extends DBLargeText implements EncryptedTextResult 
 	 * @return the unencrypted cipher text (assuming the pass phrase is correct)
 	 * @throws UnableToDecryptInput if the text cannot be deciphered
 	 */
-	public final String getDecryptedValue(String passPhrase) throws UnableToDecryptInput {
+	public final String getDecryptedValue(Passphrase passPhrase) throws UnableToDecryptInput {
 		return getEncryptedValue().decrypt(passPhrase);
 	}
 
@@ -76,7 +77,7 @@ public class DBEncryptedText extends DBLargeText implements EncryptedTextResult 
 	 * @return the unencrypted cipher text (assuming the pass phrase is correct)
 	 * @throws UnableToDecryptInput if the text cannot be deciphered
 	 */
-	public final String decryptWith(String passPhrase) throws UnableToDecryptInput {
+	public final String decryptWith(Passphrase passPhrase) throws UnableToDecryptInput {
 		return getEncryptedValue().decrypt(passPhrase);
 	}
 
@@ -91,13 +92,12 @@ public class DBEncryptedText extends DBLargeText implements EncryptedTextResult 
 	 * @param plainText the text that needs to be encrypted
 	 * @throws CannotEncryptInputException if the text cannot be encrypted
 	 */
-	public void setValue(String passPhrase, String plainText) throws CannotEncryptInputException {
-		this.setValue(Encrypted.encrypt(passPhrase, plainText).toString());
+	public void setValue(Passphrase passPhrase, String plainText) throws CannotEncryptInputException {
+		this.setValue(Encrypted.encrypt(passPhrase, plainText));
 	}
 
 	/**
-	 * Uses the provided passphrase to encrypt the value and set the ciphertext
-	 * that will be stored.
+	 * set the value to this encrypted text.
 	 *
 	 * <p>
 	 * The passphrase is never stored during any DBvolution processing.</p>
@@ -105,7 +105,7 @@ public class DBEncryptedText extends DBLargeText implements EncryptedTextResult 
 	 * @param encryptedText encrypted text that should be stored as it currently is
 	 */
 	public void setValue(Encrypted encryptedText) {
-		this.setValue(encryptedText.toString());
+		this.setValue(encryptedText.getCypherText());
 	}
 
 }

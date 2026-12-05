@@ -31,6 +31,8 @@
 package nz.co.gregs.dbvolution.utility.encryption;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
 import nz.co.gregs.dbvolution.exceptions.UnableToDecryptInput;
 import nz.co.gregs.dbvolution.exceptions.CannotEncryptInputException;
@@ -41,83 +43,111 @@ import nz.co.gregs.dbvolution.exceptions.CannotEncryptInputException;
  */
 public class Encrypted {
 
-	public static Encrypted fromCipherText(String ciphertext) {
-		return new Encrypted(ciphertext);
-	}
+  public static List<Encryption> KNOWN_ENCRYPTIONS = List.of(
+          new Encryption_BASE64_AES_GCM_NoPadding(),
+          new Encryption_BASE64_AES_CBC_PKCS5Padding()
+  );
 
-	public static Encrypted fromCipherText(byte[] value) {
-		return new Encrypted(new String(value, StandardCharsets.UTF_8));
-	}
+  private final String cypherText;
+  private Encryption encryptedBy;
 
-	private final String cipherText;
+  private Encrypted(String cypherText) {
+    this.cypherText = cypherText;
+  }
 
-	private Encrypted(String cipherText) {
-		this.cipherText = cipherText;
-	}
+  Encrypted(Encryption encryptor, String cypherText) {
+    this.cypherText = cypherText;
+    this.encryptedBy = encryptor;
+  }
 
-	public static Encrypted encrypt(String passPhrase, String plainText) throws CannotEncryptInputException {
-		try {
-			return new Encrypted(Encryption_BASE64_AES_GCM_NoPadding.encrypt(passPhrase, plainText));
-		} catch (CannotEncryptInputException ex) {
-			try {
-				return new Encrypted(Encryption_BASE64_AES_CBC_PKCS5Padding.encrypt(passPhrase, plainText));
-			} catch (CannotEncryptInputException ex2) {
-				try {
-					return new Encrypted(Encryption_Internal.encrypt(plainText));
-				} catch (CannotEncryptInputException ex3) {
-					throw ex;
-				}
-			}
-		}
-	}
+  public static Encrypted fromCipherText(String cyphertext) {
+    return new Encrypted(cyphertext);
+  }
 
-	public String decrypt(String passPhrase) throws UnableToDecryptInput {
-		try {
-			return Encryption_BASE64_AES_GCM_NoPadding.decrypt(passPhrase, cipherText);
-		} catch (UnableToDecryptInput ex) {
-			try {
-				return Encryption_BASE64_AES_CBC_PKCS5Padding.decrypt(passPhrase, cipherText);
-			} catch (UnableToDecryptInput ex2) {
-				try {
-					return Encryption_Internal.decrypt(cipherText);
-				} catch (UnableToDecryptInput ex3) {
-					throw ex;
-				}
-			}
-		}
-//		return Encryption_BASE64_AES_CBC_PKCS5Padding.decrypt(passPhrase, cipherText);
-	}
+  public static Encrypted fromCipherText(byte[] cypherChars) {
+    return new Encrypted(new String(cypherChars, StandardCharsets.UTF_8));
+  }
 
-	public boolean isEmpty() {
-		return cipherText.isEmpty();
-	}
+  public static Encrypted of(String cypherText) {
+    return fromCipherText(cypherText);
+  }
 
-	@Override
-	public String toString() {
-		return cipherText;
-	}
+  static Encrypted of(Encryption encryptor, String cypherText) {
+    return new Encrypted(encryptor, cypherText);
+  }
 
-	public String getCypherText() {
-		return cipherText;
-	}
+  public static Encrypted encrypt(Passphrase passPhrase, String plainText) throws CannotEncryptInputException {
+    for (Encryption encryption : KNOWN_ENCRYPTIONS) {
+      try {
+        Encrypted encrypted = encryption.encrypt(passPhrase, plainText);
+        return encrypted;
+      } catch (CannotEncryptInputException cannot) {
+      }
+    }
+    return EncryptionInternal.get().encrypt(passPhrase, plainText);
+  }
 
-	public byte[] getBytes() {
-		return cipherText.getBytes(StandardCharsets.UTF_8);
-	}
+  public String decrypt(Passphrase passPhrase) throws UnableToDecryptInput {
+    if (encryptedBy != null) {
+      return encryptedBy.decrypt(passPhrase, this);
+    } else {
+      for (Encryption encryption : KNOWN_ENCRYPTIONS) {
+        try {
+          String plainText = encryption.decrypt(passPhrase, this);
+          return plainText;
+        } catch (UnableToDecryptInput cannot) {
+        }
+      }
+    }
+    return EncryptionInternal.get().decrypt(passPhrase, this);
+  }
 
-	@Override
-	public boolean equals(Object obj) {
-		if (obj instanceof Encrypted) {
-			return this.toString().equals(obj.toString());
-		}
-		return super.equals(obj);
-	}
+  public boolean isEmpty() {
+    return cypherText.isEmpty();
+  }
 
-	@Override
-	public int hashCode() {
-		int hash = 3;
-		hash = 59 * hash + Objects.hashCode(this.cipherText);
-		return hash;
-	}
+  @Override
+  public String toString() {
+    return cypherText;
+  }
+
+  public String getCypherText() {
+    return cypherText;
+  }
+
+  public byte[] getBytes() {
+    return cypherText.getBytes(StandardCharsets.UTF_8);
+  }
+
+  @Override
+  public boolean equals(Object obj) {
+    if (obj instanceof Encrypted) {
+      return this.toString().equals(obj.toString());
+    }
+    return super.equals(obj);
+  }
+
+  @Override
+  public int hashCode() {
+    int hash = 3;
+    hash = 59 * hash + Objects.hashCode(this.cypherText);
+    return hash;
+  }
+
+  public void addEncryptionMethod(Encryption newEncryptionMethod) {
+    KNOWN_ENCRYPTIONS.add(newEncryptionMethod);
+  }
+
+  public boolean removeEncryptionMethod(Encryption oldEncryptionMethod) {
+    Iterator<Encryption> encryptions = KNOWN_ENCRYPTIONS.iterator();
+    for (; encryptions.hasNext();) {
+      Encryption next = encryptions.next();
+      if (next == oldEncryptionMethod) {
+        KNOWN_ENCRYPTIONS.remove(next);
+        return true;
+      }
+    }
+    return false;
+  }
 
 }

@@ -32,6 +32,8 @@ package nz.co.gregs.dbvolution.utility.encryption;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import nz.co.gregs.dbvolution.exceptions.CannotEncryptInputException;
+import nz.co.gregs.dbvolution.exceptions.UnableToDecryptInput;
 import static org.hamcrest.CoreMatchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 import org.junit.Test;
@@ -49,14 +51,14 @@ public class Encryption_BASE64_AES_GCM_NoPaddingTest {
 	public void testEncryptionAndDecryption() {
 		String original = "really long and awkward sentence to test that the encryption and decryption works";
 		try {
-			final String passphrase = "secret key of safety";
-			String encrypt = Encryption_BASE64_AES_GCM_NoPadding.encrypt(passphrase, original);
-			assertThat(encrypt, not(original));
+			final Passphrase passphrase = Passphrase.of("secret key of safety");
+			Encrypted encrypt = Encryption.BASE64_AES_GCM_NoPadding().encrypt(passphrase, original);
+			assertThat(encrypt.getCypherText(), not(original));
 
-			String decrypt = Encryption_BASE64_AES_GCM_NoPadding.decrypt(passphrase, encrypt);
+			String decrypt = Encryption.BASE64_AES_GCM_NoPadding().decrypt(passphrase, encrypt);
 			assertThat(decrypt, is(original));
 
-		} catch (Exception ex) {
+		} catch (CannotEncryptInputException | UnableToDecryptInput ex) {
 			Logger.getLogger(Encryption_BASE64_AES_GCM_NoPaddingTest.class.getName()).log(Level.SEVERE, null, ex);
 		}
 	}

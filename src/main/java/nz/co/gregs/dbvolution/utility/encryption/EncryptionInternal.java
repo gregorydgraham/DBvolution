@@ -57,15 +57,25 @@ import org.apache.commons.crypto.utils.Utils;
  *
  * @author gregorygraham
  */
-public class Encryption_Internal {
+public class EncryptionInternal implements Encryption{
 
 	private static final int DEFAULT_BUFFER_SIZE = 1024;
 	private static final String TRANSFORM = "AES/CBC/PKCS5Padding";
 	private static final IvParameterSpec IV = new IvParameterSpec(getUTF8Bytes("DBVOLUTION IV SE"));
 	private static final SecretKeySpec KEY = new SecretKeySpec(getUTF8Bytes("DBVOLUTION KEY S"), "AES");
 	private static final String ENCYPTED_PREAMPLE = "BASE64_AES:";
+  private static final EncryptionInternal DEFAULT_INSTANCE  = new EncryptionInternal();
 
-	public static String encrypt(String inputString) throws CannotEncryptInputException {
+  public static EncryptionInternal get() {
+    return DEFAULT_INSTANCE;
+  }
+
+  @Override
+	public Encrypted encrypt(Passphrase unused, String inputString) throws CannotEncryptInputException {
+    return encrypt(inputString);
+  }
+  
+	public Encrypted encrypt(String inputString) throws CannotEncryptInputException {
 		Properties properties = new Properties();
 		//Creates a CryptoCipher instance with the transformation and properties.
 		int finalBytes;
@@ -107,24 +117,29 @@ public class Encryption_Internal {
 
 					final String base64Encoded = new String(Base64.encodeBase64(encoded), StandardCharsets.UTF_8);
 
-					return ENCYPTED_PREAMPLE + base64Encoded;
+					return Encrypted.of(this, ENCYPTED_PREAMPLE + base64Encoded);
 				} catch (javax.crypto.ShortBufferException exp) {
 					outBufferSize *= 2;
 				} catch (IllegalBlockSizeException | BadPaddingException | BufferOverflowException ex) {
-					Logger.getLogger(Encryption_Internal.class.getName()).log(Level.SEVERE, null, ex);
+					Logger.getLogger(EncryptionInternal.class.getName()).log(Level.SEVERE, null, ex);
 					throw new CannotEncryptInputException(ex);
 				}
 			}
 		} catch (IOException | InvalidKeyException | InvalidAlgorithmParameterException ex) {
-			Logger.getLogger(Encryption_Internal.class.getName()).log(Level.SEVERE, null, ex);
+			Logger.getLogger(EncryptionInternal.class.getName()).log(Level.SEVERE, null, ex);
 			throw new CannotEncryptInputException(ex);
 		}
 		throw new CannotEncryptInputException();
 	}
 
-	public static String decrypt(String encodedCipherText) throws UnableToDecryptInput {
-		if (encodedCipherText != null && !encodedCipherText.isEmpty() && encodedCipherText.startsWith(ENCYPTED_PREAMPLE)) {
-			String encryptedString = encodedCipherText.replaceFirst(ENCYPTED_PREAMPLE, "");
+  @Override
+	public String decrypt(Passphrase unused, Encrypted encodedCipherText) throws UnableToDecryptInput {
+    return decrypt(encodedCipherText);
+  }
+
+	public String decrypt(Encrypted encodedCipherText) throws UnableToDecryptInput {
+		if (encodedCipherText != null && !encodedCipherText.isEmpty() && encodedCipherText.getCypherText().startsWith(ENCYPTED_PREAMPLE)) {
+			String encryptedString = encodedCipherText.getCypherText().replaceFirst(ENCYPTED_PREAMPLE, "");
 			Properties properties = new Properties();
 			// decode the base64 encoded input string
 			byte[] encryptedBytes = Base64.decodeBase64(encryptedString);
@@ -161,7 +176,7 @@ public class Encryption_Internal {
 					}
 				}
 			} catch (IOException | InvalidKeyException | InvalidAlgorithmParameterException | IllegalBlockSizeException | BadPaddingException | BufferOverflowException ex) {
-				Logger.getLogger(Encryption_Internal.class
+				Logger.getLogger(EncryptionInternal.class
 						.getName()).log(Level.SEVERE, null, ex);
 				throw new UnableToDecryptInput(ex);
 			}
@@ -182,6 +197,6 @@ public class Encryption_Internal {
 		return new String(bytes, StandardCharsets.UTF_8);
 	}
 
-	private Encryption_Internal() {
+	private EncryptionInternal() {
 	}
 }

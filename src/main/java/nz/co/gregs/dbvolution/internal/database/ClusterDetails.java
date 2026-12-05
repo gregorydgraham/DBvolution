@@ -53,7 +53,9 @@ import nz.co.gregs.dbvolution.exceptions.*;
 import nz.co.gregs.dbvolution.reflection.DataModel;
 import nz.co.gregs.dbvolution.utility.StringCheck;
 import nz.co.gregs.dbvolution.utility.PreferencesImproved;
-import nz.co.gregs.dbvolution.utility.encryption.Encryption_Internal;
+import nz.co.gregs.dbvolution.utility.encryption.Encrypted;
+import nz.co.gregs.dbvolution.utility.encryption.EncryptionInternal;
+import nz.co.gregs.dbvolution.utility.encryption.Passphrase;
 import nz.co.gregs.separatedstring.Builder;
 import nz.co.gregs.separatedstring.Decoder;
 import nz.co.gregs.separatedstring.Encoder;
@@ -437,9 +439,9 @@ public class ClusterDetails implements Serializable {
 			}
 			String encodedTablenames = rowClasses.encode();
 			try {
-				final String encryptedText = Encryption_Internal.encrypt(encodedTablenames);
+				final Encrypted encryptedText = EncryptionInternal.get().encrypt(encodedTablenames);
 				final String name = getTrackedTablesPrefsIdentifier();
-				prefs.put(name, encryptedText);
+				prefs.put(name, encryptedText.getCypherText());
 			} catch (CannotEncryptInputException ex) {
 				LOG.log(Level.SEVERE, null, ex);
 			}
@@ -452,7 +454,7 @@ public class ClusterDetails implements Serializable {
 		final String rawPrefsValue = prefs.get(getTrackedTablesPrefsIdentifier(), null);
 		if (StringCheck.isNotEmptyNorNull(rawPrefsValue)) {
 			try {
-				encodedSettings = Encryption_Internal.decrypt(rawPrefsValue);
+				encodedSettings = EncryptionInternal.get().decrypt(Encrypted.of(rawPrefsValue));
 			} catch (UnableToDecryptInput ex) {
 				LOG.log(Level.SEVERE, null, ex);
 			}
@@ -505,7 +507,7 @@ public class ClusterDetails implements Serializable {
 				if (!db.isMemoryDatabase() && StringCheck.isNotEmptyNorNull(name)) {
 					final String encode = db.getSettings().encode();
 					try {
-						prefs.put(name, Encryption_Internal.encrypt(encode));
+						prefs.put(name, EncryptionInternal.get().encrypt(encode).getCypherText());
 					} catch (CannotEncryptInputException ex) {
 						LOG.log(Level.SEVERE, null, ex);
 						prefs.put(name, encode);
@@ -522,7 +524,7 @@ public class ClusterDetails implements Serializable {
 			final String rawPrefsValue = prefs.get(getClusterLabel(), null);
 			if (StringCheck.isNotEmptyNorNull(rawPrefsValue)) {
 				try {
-					encodedSettings = Encryption_Internal.decrypt(rawPrefsValue);
+					encodedSettings = EncryptionInternal.get().decrypt(Encrypted.of(rawPrefsValue));
 				} catch (UnableToDecryptInput ex) {
 					LOG.log(Level.SEVERE, null, ex);
 					encodedSettings = rawPrefsValue;
@@ -641,7 +643,7 @@ public class ClusterDetails implements Serializable {
 			final String name = getPrefsClusterSettingsKey();
 			try {
 				final String encode = clusterSettings.encode();
-				final String encrypt = Encryption_Internal.encrypt(encode);
+				final String encrypt = EncryptionInternal.get().encrypt(encode).getCypherText();
 				prefs.put(name, encrypt);
 			} catch (CannotEncryptInputException ex) {
 				LOG.log(Level.SEVERE, null, ex);
@@ -658,9 +660,10 @@ public class ClusterDetails implements Serializable {
 		if (configuration.isUseAutoConnect()) {
 			String encodedSettings = "";
 			final String rawPrefsValue = prefs.get(getPrefsClusterSettingsKey(), null);
-			if (StringCheck.isNotEmptyNorNull(rawPrefsValue)) {
+      if (StringCheck.isNotEmptyNorNull(rawPrefsValue)) {
+        final Encrypted encrypted = Encrypted.of(rawPrefsValue);
 				try {
-					encodedSettings = Encryption_Internal.decrypt(rawPrefsValue);
+					encodedSettings = EncryptionInternal.get().decrypt(encrypted);
 				} catch (UnableToDecryptInput ex) {
 					LOG.log(Level.SEVERE, null, ex);
 					encodedSettings = rawPrefsValue;

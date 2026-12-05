@@ -62,12 +62,13 @@ import org.apache.commons.crypto.utils.Utils;
  *
  * @author gregorygraham
  */
-public class Encryption_BASE64_AES_CBC_PKCS5Padding {
+public class Encryption_BASE64_AES_CBC_PKCS5Padding implements Encryption {
 
 	private static final String TRANSFORM = "AES/CBC/PKCS5Padding";
 	private static final String ENCRYPTED_PREAMPLE = "BASE64_AES_CBC_PKCS5Padding";
 
-	public static String encrypt(String passphrase, String inputString) throws CannotEncryptInputException {
+  @Override
+	public Encrypted encrypt(Passphrase passphrase, String inputString) throws CannotEncryptInputException {
 		Properties properties = new Properties();
 		//Creates a CryptoCipher instance with the transformation and properties.
 		final int updateBytes;
@@ -84,7 +85,7 @@ public class Encryption_BASE64_AES_CBC_PKCS5Padding {
 
 			// Initializes the cipher with ENCRYPT_MODE,key and iv.
 			byte[] salt = makeSalt();
-			final SecretKey secretKeySpec = getSecretKeySpec(passphrase, salt);
+			final SecretKey secretKeySpec = getSecretKeySpec(passphrase.getPassphraseString(), salt);
 			final IvParameterSpec iv = getIV();
 			encipher.init(Cipher.ENCRYPT_MODE, secretKeySpec, iv);
 			// Continues a multiple-part encryption/decryption operation for byte buffer.
@@ -101,11 +102,11 @@ public class Encryption_BASE64_AES_CBC_PKCS5Padding {
 			final String base64Salt = new String(Base64.encodeBase64(salt));
 			final String base64IV = new String(Base64.encodeBase64(iv.getIV()));
 
-			return ENCRYPTED_PREAMPLE + "|" + base64Salt + "|" + base64IV + "|" + base64Encoded;
+			return Encrypted.of(this, ENCRYPTED_PREAMPLE + "|" + base64Salt + "|" + base64IV + "|" + base64Encoded);
 		} catch (IOException | InvalidKeyException | InvalidAlgorithmParameterException | ShortBufferException | IllegalBlockSizeException | BadPaddingException | NoSuchAlgorithmException | InvalidKeySpecException ex) {
 			Logger.getLogger(Encryption_BASE64_AES_CBC_PKCS5Padding.class.getName()).log(Level.SEVERE, null, ex);
 			throw new CannotEncryptInputException(ex);
-		}
+    }
 	}
 
 	private static IvParameterSpec getIV() {
@@ -134,8 +135,9 @@ public class Encryption_BASE64_AES_CBC_PKCS5Padding {
 		return Random.bytes(16);
 	}
 
-	public static String decrypt(String passphrase, String encryptedString) throws UnableToDecryptInput {
-		InterpretedString interpreted = InterpretedString.interpret(encryptedString);
+  @Override
+	public String decrypt(Passphrase passphrase, Encrypted encryptedString) throws UnableToDecryptInput {
+		InterpretedString interpreted = InterpretedString.interpret(encryptedString.getCypherText());
 		if (interpreted.isEncryptedString()) {
 			Properties properties = new Properties();
 			// decode the base64 encoded input string
@@ -149,7 +151,7 @@ public class Encryption_BASE64_AES_CBC_PKCS5Padding {
 			outBuffer.flip();
 
 			try ( CryptoCipher decipher = Utils.getCipherInstance(TRANSFORM, properties)) {
-				final SecretKey secretKeySpec = getSecretKeySpec(passphrase, interpreted.getSalt());
+				final SecretKey secretKeySpec = getSecretKeySpec(passphrase.getPassphraseString(), interpreted.getSalt());
 				final IvParameterSpec iv = getIV(interpreted.getIV());
 				decipher.init(Cipher.DECRYPT_MODE, secretKeySpec, iv);
 				ByteBuffer decoded = ByteBuffer.allocateDirect(bufferSize * 2);
@@ -178,7 +180,7 @@ public class Encryption_BASE64_AES_CBC_PKCS5Padding {
 		return new String(bytes, StandardCharsets.UTF_8);
 	}
 
-	private Encryption_BASE64_AES_CBC_PKCS5Padding() {
+	public Encryption_BASE64_AES_CBC_PKCS5Padding() {
 	}
 
 	private static class InterpretedString {

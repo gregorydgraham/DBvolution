@@ -42,6 +42,7 @@ import nz.co.gregs.dbvolution.exceptions.IncorrectPasswordException;
 import nz.co.gregs.dbvolution.exceptions.UnableToDecryptInput;
 import nz.co.gregs.dbvolution.generic.AbstractTest;
 import nz.co.gregs.dbvolution.utility.encryption.Encrypted;
+import nz.co.gregs.dbvolution.utility.encryption.Passphrase;
 import static org.hamcrest.Matchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 import org.junit.Test;
@@ -56,12 +57,12 @@ public class DBEncryptedTextTest extends AbstractTest {
 	public void testDBEncryptedString() throws SQLException, IncorrectPasswordException, CannotEncryptInputException, UnableToDecryptInput {
 
 		EncryptedTextTestTable insertRow = new EncryptedTextTestTable();
-		String passphrase = "very secret phraseAAA!!!{}|!@#$%^&*()_+-=';:/?.,<>\"";
+		Passphrase passphrase = Passphrase.of("very secret phraseAAA!!!{}|!@#$%^&*()_+-=';:/?.,<>\"");
 		String correctSecret = "correct secretAAA!!!{}|!@#$%^&*()_+-=';:/?.,<>\"";
 
 		insertRow.encryptedString.setValue(Encrypted.encrypt(passphrase, correctSecret));
 		final Encrypted encryptedValue = insertRow.encryptedString.getEncryptedValue();
-		assertThat(insertRow.encryptedString.getEncryptedValue().toString(), startsWith("BASE64_AES/GCM/NoPadding|"));
+		assertThat(insertRow.encryptedString.getEncryptedValue().getCypherText(), startsWith("BASE64_AES/GCM/NoPadding|"));
 		assertThat(insertRow.encryptedString.decryptWith(passphrase), is(correctSecret));
 
 		database.preventDroppingOfTables(false);
@@ -83,7 +84,7 @@ public class DBEncryptedTextTest extends AbstractTest {
 	public void testDBEncryptedStringEasyAPI() throws SQLException, IncorrectPasswordException, CannotEncryptInputException, UnableToDecryptInput {
 
 		EncryptedTextTestTable insertRow = new EncryptedTextTestTable();
-		String passphrase = "very secret phraseAAA!!!{}|!@#$%^&*()_+-=';:/?.,<>\"";
+		Passphrase passphrase = Passphrase.of("very secret phraseAAA!!!{}|!@#$%^&*()_+-=';:/?.,<>\"");
 		String correctSecret = "correct secretAAA!!!{}|!@#$%^&*()_+-=';:/?.,<>\"insertRow.encryptedString.setValue(passphrase, correctSecret);\n"
 				+ "		final EncryptedString encryptedValue = insertRow.encryptedString.getEncryptedValue();\n"
 				+ "		assertThat(insertRow.encryptedString.getValue().toString(), startsWith(\"BASE64_AES_CBC_PKCS5Padding|\"));\n"
@@ -135,7 +136,7 @@ public class DBEncryptedTextTest extends AbstractTest {
 
 		insertRow.encryptedString.setValue(passphrase, correctSecret);
 		final Encrypted encryptedValue = insertRow.encryptedString.getEncryptedValue();
-		assertThat(insertRow.encryptedString.getEncryptedValue().toString(), startsWith("BASE64_AES/GCM/NoPadding|"));
+		assertThat(encryptedValue.getCypherText(), startsWith("BASE64_AES/GCM/NoPadding|"));
 		assertThat(insertRow.encryptedString.getDecryptedValue(passphrase), is(correctSecret));
 
 		database.preventDroppingOfTables(false);
