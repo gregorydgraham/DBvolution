@@ -41,6 +41,7 @@ import nz.co.gregs.dbvolution.datatypes.DBString;
 import nz.co.gregs.dbvolution.example.CarCompany;
 import nz.co.gregs.dbvolution.exceptions.AccidentalBlankQueryException;
 import nz.co.gregs.dbvolution.exceptions.AccidentalCartesianJoinException;
+import nz.co.gregs.dbvolution.exceptions.UnableToInstantiateDBReportSubclassException;
 import nz.co.gregs.dbvolution.exceptions.UnexpectedNumberOfRowsException;
 import nz.co.gregs.dbvolution.generic.AbstractTest;
 import static org.hamcrest.Matchers.*;
@@ -590,7 +591,7 @@ public class LocalDateTimeExpressionTest extends AbstractTest {
 	}
 
 	@Test
-	public void testCurrentTime() throws SQLException {
+	public void testCurrentTime() throws SQLException, UnableToInstantiateDBReportSubclassException {
 
 		MarqueWithLocalDateTime marq = new MarqueWithLocalDateTime();
 		DBQuery query = database.getDBQuery(marq);
@@ -626,7 +627,7 @@ public class LocalDateTimeExpressionTest extends AbstractTest {
 	}
 
 	@Test
-	public void testCurrentDateTimeAndAddSecondsFunctions() throws SQLException {
+	public void testCurrentDateTimeAndAddSecondsFunctions() throws SQLException, UnableToInstantiateDBReportSubclassException {
 
 		MarqueWithLocalDateTime marq = new MarqueWithLocalDateTime();
 		marq.creationLocalDateTime.permittedRangeInclusive(LocalDateTime.now(), null);

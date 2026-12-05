@@ -309,7 +309,7 @@ public abstract class QueryableDatatype<T> extends Object implements Serializabl
 		return newQDT;
 	}
   
-  public final void copy(QueryableDatatype<T> valueQDT) {
+  public void copy(QueryableDatatype<T> valueQDT) {
     this.literalValue = valueQDT.getLiteralValue();
     this.isDBNull = valueQDT.isDBNull;
     this.operator = valueQDT.operator;

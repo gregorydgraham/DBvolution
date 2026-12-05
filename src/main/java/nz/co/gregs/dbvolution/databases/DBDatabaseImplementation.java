@@ -1868,7 +1868,9 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	 * @throws java.sql.SQLException java.sql.SQLException
 	 */
 	@Override
-	public <A extends DBReport> List<A> get(A report, DBRow... examples) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, NoAvailableDatabaseException {
+	public <A extends DBReport> List<A> get(A report, DBRow... examples) 
+          throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, 
+          NoAvailableDatabaseException, UnableToInstantiateDBReportSubclassException {
 		return DBReport.getRows(this, report, examples);
 	}
 
@@ -1892,7 +1894,9 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	 * @throws SQLException database exceptions
 	 */
 	@Override
-	public <A extends DBReport> List<A> getAllRows(A report, DBRow... examples) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, NoAvailableDatabaseException {
+	public <A extends DBReport> List<A> getAllRows(A report, DBRow... examples) 
+          throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, 
+          NoAvailableDatabaseException, UnableToInstantiateDBReportSubclassException {
 		return DBReport.getAllRows(this, report, examples);
 	}
 

@@ -37,6 +37,7 @@ import nz.co.gregs.dbvolution.datatypes.DBLocalDate;
 import nz.co.gregs.dbvolution.datatypes.DBNumber;
 import nz.co.gregs.dbvolution.datatypes.DBString;
 import nz.co.gregs.dbvolution.example.CarCompany;
+import nz.co.gregs.dbvolution.exceptions.UnableToInstantiateDBReportSubclassException;
 import nz.co.gregs.dbvolution.generic.AbstractTest;
 import static org.hamcrest.Matchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -518,7 +519,7 @@ public class LocalDateExpressionTest extends AbstractTest {
 	}
 
 	@Test
-	public void testCurrentTime() throws SQLException {
+	public void testCurrentTime() throws SQLException, UnableToInstantiateDBReportSubclassException {
 		MarqueWithLocalDate marq = new MarqueWithLocalDate();
 		DBQuery query = database.getDBQuery(marq);
 		query.addConditions(marq.column(marq.creationLocalDate).toLocalDate().isBetween(LocalDateExpression.currentLocalDate(), LocalDateExpression.nullLocalDate()));

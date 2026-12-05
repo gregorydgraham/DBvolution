@@ -21,6 +21,10 @@ import nz.co.gregs.dbvolution.annotations.DBColumn;
 import nz.co.gregs.dbvolution.datatypes.*;
 import nz.co.gregs.dbvolution.example.CarCompany;
 import nz.co.gregs.dbvolution.example.Marque;
+import nz.co.gregs.dbvolution.exceptions.AccidentalBlankQueryException;
+import nz.co.gregs.dbvolution.exceptions.AccidentalCartesianJoinException;
+import nz.co.gregs.dbvolution.exceptions.NoAvailableDatabaseException;
+import nz.co.gregs.dbvolution.exceptions.UnableToInstantiateDBReportSubclassException;
 import nz.co.gregs.dbvolution.expressions.NumberExpression;
 import nz.co.gregs.dbvolution.generic.AbstractTest;
 import static org.hamcrest.Matchers.*;
@@ -34,7 +38,7 @@ public class DBReportTest extends AbstractTest {
 	}
 
 	@Test
-	public void createReportTest() throws SQLException {
+	public void createReportTest() throws SQLException, UnableToInstantiateDBReportSubclassException {
 		SimpleReport reportExample = new SimpleReport();
 
 		List<SimpleReport> simpleReportRows = DBReport.getAllRows(database, reportExample);
@@ -48,7 +52,7 @@ public class DBReportTest extends AbstractTest {
 	}
 
 	@Test
-	public void withExampleTest() throws SQLException {
+	public void withExampleTest() throws SQLException, UnableToInstantiateDBReportSubclassException {
 		SimpleReport reportExample = new SimpleReport();
 		Marque toyota = new Marque();
 		toyota.name.permittedValuesIgnoreCase("TOYOTA");
@@ -65,7 +69,7 @@ public class DBReportTest extends AbstractTest {
 	}
 
 	@Test
-	public void GroupTest() throws SQLException {
+	public void GroupTest() throws SQLException, UnableToInstantiateDBReportSubclassException {
 		GroupReport reportExample = new GroupReport();
 		List<GroupReport> foundGroupReports = database.getRows(reportExample);
 		assertThat(foundGroupReports.size(), is(4));
@@ -81,7 +85,7 @@ public class DBReportTest extends AbstractTest {
 	}
 
 	@Test
-	public void CountAllTest() throws SQLException {
+	public void CountAllTest() throws SQLException, UnableToInstantiateDBReportSubclassException {
 		CountAllReport reportExample = new CountAllReport();
 		List<CountAllReport> foundGroupReports = database.getRows(reportExample);
 		assertThat(foundGroupReports.size(), is(4));
@@ -106,7 +110,7 @@ public class DBReportTest extends AbstractTest {
 	}
 
 	@Test
-	public void MinMaxSumTest() throws SQLException {
+	public void MinMaxSumTest() throws SQLException, UnableToInstantiateDBReportSubclassException {
 		MinMaxSumReport reportExample = new MinMaxSumReport();
 		List<MinMaxSumReport> foundGroupReports = database.getRows(reportExample);
 		assertThat(foundGroupReports.size(), is(4));
@@ -121,7 +125,7 @@ public class DBReportTest extends AbstractTest {
 	}
 
 	@Test
-	public void MinMaxSumOrderedTest() throws SQLException {
+	public void MinMaxSumOrderedTest() throws SQLException, UnableToInstantiateDBReportSubclassException {
 		MinMaxSumReport reportExample = new MinMaxSumReport();
 		reportExample.setSortOrder(reportExample.carCompanyName.setSortOrderAscending(), reportExample.min.setSortOrderAscending());
 		List<MinMaxSumReport> foundGroupReports = database.getRows(reportExample);
@@ -149,7 +153,7 @@ public class DBReportTest extends AbstractTest {
 	}
 
 	@Test
-	public void MinMaxSumOrderedWithExampleTest() throws SQLException {
+	public void MinMaxSumOrderedWithExampleTest() throws SQLException, UnableToInstantiateDBReportSubclassException {
 		MinMaxSumReport reportExample = new MinMaxSumReport();
 		reportExample.setSortOrder(reportExample.carCompanyName.setSortOrderAscending(), reportExample.min.setSortOrderAscending());
 		CarCompany carCo = new CarCompany();
@@ -286,7 +290,7 @@ public class DBReportTest extends AbstractTest {
 	}
 
 	@Test
-	public void nonPublicDBRowsReportTest() throws SQLException {
+	public void nonPublicDBRowsReportTest() throws SQLException, UnableToInstantiateDBReportSubclassException {
 		ProtectedDBRowsReport reportExample = new ProtectedDBRowsReport();
 		List<ProtectedDBRowsReport> foundGroupReports = database.getRows(reportExample);
 		assertThat(foundGroupReports.size(), is(4));
@@ -325,7 +329,7 @@ public class DBReportTest extends AbstractTest {
 	}
 
 	@Test
-	public void privateDBRowsReportTest() throws SQLException {
+	public void privateDBRowsReportTest() throws SQLException, UnableToInstantiateDBReportSubclassException {
 		PrivateDBRowsReport reportExample = new PrivateDBRowsReport();
 		List<PrivateDBRowsReport> foundGroupReports = database.getRows(reportExample);
 		assertThat(foundGroupReports.size(), is(4));
@@ -364,27 +368,29 @@ public class DBReportTest extends AbstractTest {
 	}
 
 	@Test
-	public void privateFieldsReportTest() throws SQLException {
-		PrivateFieldsReport reportExample = new PrivateFieldsReport();
-		List<PrivateFieldsReport> foundGroupReports = database.getRows(reportExample);
-		assertThat(foundGroupReports.size(), is(4));
-		for (PrivateFieldsReport rep : foundGroupReports) {
-			switch (rep.countAll.intValue()) {
-				case 1:
-					assertThat(rep.carCompanyName.stringValue(), is("FORD"));
-					break;
-				case 3:
-					assertThat(rep.carCompanyName.stringValue(), is("GENERAL MOTORS"));
-					break;
-				case 2:
-					assertThat(rep.carCompanyName.stringValue(), is("TOYOTA"));
-					break;
-				case 15:
-					assertThat(rep.carCompanyName.stringValue(), is("OTHER"));
-					break;
-				default:
+  public void privateFieldsReportTest()
+          throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException,
+          NoAvailableDatabaseException, UnableToInstantiateDBReportSubclassException {
+    PrivateFieldsReport reportExample = new PrivateFieldsReport();
+    List<PrivateFieldsReport> foundGroupReports = database.getRows(reportExample);
+    assertThat(foundGroupReports.size(), is(4));
+    for (PrivateFieldsReport rep : foundGroupReports) {
+      switch (rep.countAll.intValue()) {
+        case 1:
+          assertThat(rep.carCompanyName.stringValue(), is("FORD"));
+          break;
+        case 3:
+          assertThat(rep.carCompanyName.stringValue(), is("GENERAL MOTORS"));
+          break;
+        case 2:
+          assertThat(rep.carCompanyName.stringValue(), is("TOYOTA"));
+          break;
+        case 15:
+          assertThat(rep.carCompanyName.stringValue(), is("OTHER"));
+          break;
+        default:
                     ;
-			}
+      }
 		}
 	}
 }

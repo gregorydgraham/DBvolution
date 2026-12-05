@@ -45,6 +45,7 @@ import nz.co.gregs.dbvolution.datatypes.DBStringTrimmed;
 import nz.co.gregs.dbvolution.example.CarCompany;
 import nz.co.gregs.dbvolution.exceptions.AccidentalBlankQueryException;
 import nz.co.gregs.dbvolution.exceptions.AccidentalCartesianJoinException;
+import nz.co.gregs.dbvolution.exceptions.UnableToInstantiateDBReportSubclassException;
 import nz.co.gregs.dbvolution.exceptions.UnexpectedNumberOfRowsException;
 import nz.co.gregs.dbvolution.generic.AbstractTest;
 import org.hamcrest.Matchers;
@@ -515,7 +516,7 @@ public class InstantExpressionTest extends AbstractTest {
 	}
 
 	@Test
-	public void testCurrentTime() throws SQLException {
+	public void testCurrentTime() throws SQLException, UnableToInstantiateDBReportSubclassException {
 		MarqueWithInstant marq = new MarqueWithInstant();
 		DBQuery query = database.getDBQuery(marq);
 		query.addConditions(
@@ -553,7 +554,7 @@ public class InstantExpressionTest extends AbstractTest {
 	}
 
 	@Test
-	public void testCurrentDateTimeAndAddSecondsFunctions() throws SQLException {
+	public void testCurrentDateTimeAndAddSecondsFunctions() throws SQLException, UnableToInstantiateDBReportSubclassException {
 
 		MarqueWithInstant marq = new MarqueWithInstant();
 		marq.creationInstant.permittedRangeInclusive(Instant.now(), null);

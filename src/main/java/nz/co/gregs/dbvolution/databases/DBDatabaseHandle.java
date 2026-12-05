@@ -251,7 +251,7 @@ public class DBDatabaseHandle implements DBDatabase {
 	}
 
 	@Override
-	public <A extends DBReport> List<A> get(A report, DBRow... examples) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, NoAvailableDatabaseException {
+	public <A extends DBReport> List<A> get(A report, DBRow... examples) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, NoAvailableDatabaseException, UnableToInstantiateDBReportSubclassException {
 		return wrappedDatabase.get(report, examples);
 	}
 
@@ -276,7 +276,7 @@ public class DBDatabaseHandle implements DBDatabase {
 	}
 
 	@Override
-	public <A extends DBReport> List<A> getAllRows(A report, DBRow... examples) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, NoAvailableDatabaseException {
+	public <A extends DBReport> List<A> getAllRows(A report, DBRow... examples) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, NoAvailableDatabaseException, UnableToInstantiateDBReportSubclassException {
 		return wrappedDatabase.getAllRows(report, examples);
 	}
 
@@ -699,7 +699,7 @@ public class DBDatabaseHandle implements DBDatabase {
 	}
 
 	@Override
-	public <A extends DBReport> List<A> getRows(A report, DBRow... examples) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, NoAvailableDatabaseException {
+	public <A extends DBReport> List<A> getRows(A report, DBRow... examples) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, NoAvailableDatabaseException, UnableToInstantiateDBReportSubclassException {
 		return wrappedDatabase.getRows(report, examples);
 	}
 

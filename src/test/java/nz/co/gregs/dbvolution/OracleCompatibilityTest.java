@@ -43,6 +43,7 @@ import nz.co.gregs.dbvolution.datatypes.DBString;
 import nz.co.gregs.dbvolution.example.CarCompany;
 import nz.co.gregs.dbvolution.example.Marque;
 import nz.co.gregs.dbvolution.exceptions.AccidentalBlankQueryException;
+import nz.co.gregs.dbvolution.exceptions.UnableToInstantiateDBReportSubclassException;
 import nz.co.gregs.dbvolution.expressions.NumberExpression;
 import nz.co.gregs.dbvolution.expressions.StringExpression;
 import nz.co.gregs.dbvolution.generic.AbstractTest;
@@ -331,7 +332,7 @@ public class OracleCompatibilityTest extends AbstractTest {
 	}
 
 	@Test
-	public void testCount() throws SQLException, ParseException {
+	public void testCount() throws SQLException, ParseException, UnableToInstantiateDBReportSubclassException {
 		MarqueReportWithBooleanExpressionCount marque = new MarqueReportWithBooleanExpressionCount();
 
 		List<MarqueReportWithBooleanExpressionCount> allRows = database.getAllRows(marque);

@@ -582,8 +582,10 @@ public interface DBDatabase extends Serializable {
 	 * @return A List of instances of the supplied report using the database 1
 	 * Database exceptions may be thrown
 	 * @throws java.sql.SQLException java.sql.SQLException
+   * @throws nz.co.gregs.dbvolution.exceptions.UnableToInstantiateDBReportSubclassException thrown if the DBReport is 
+   * incorrectly designed
 	 */
-	<A extends DBReport> List<A> get(A report, DBRow... examples) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, NoAvailableDatabaseException;
+	<A extends DBReport> List<A> get(A report, DBRow... examples) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, NoAvailableDatabaseException, UnableToInstantiateDBReportSubclassException;
 
 	/**
 	 * creates a query and fetches the rows automatically, based on the examples
@@ -673,7 +675,9 @@ public interface DBDatabase extends Serializable {
 	 * @return A list of the DBreports generated
 	 * @throws SQLException database exceptions
 	 */
-	<A extends DBReport> List<A> getAllRows(A report, DBRow... examples) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, NoAvailableDatabaseException;
+	<A extends DBReport> List<A> getAllRows(A report, DBRow... examples) 
+          throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, 
+          NoAvailableDatabaseException, UnableToInstantiateDBReportSubclassException;
 
 	/**
 	 *
@@ -1175,7 +1179,7 @@ public interface DBDatabase extends Serializable {
 	 * Database exceptions may be thrown
 	 * @throws java.sql.SQLException java.sql.SQLException
 	 */
-	default <A extends DBReport> List<A> getRows(A report, DBRow... examples) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, NoAvailableDatabaseException {
+	default <A extends DBReport> List<A> getRows(A report, DBRow... examples) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, NoAvailableDatabaseException, UnableToInstantiateDBReportSubclassException {
 		return DBReport.getRows(this, report, examples);
 	}
 

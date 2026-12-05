@@ -36,6 +36,7 @@ import nz.co.gregs.dbvolution.example.CarCompany;
 import nz.co.gregs.dbvolution.example.Marque;
 import nz.co.gregs.dbvolution.exceptions.AccidentalBlankQueryException;
 import nz.co.gregs.dbvolution.exceptions.AccidentalCartesianJoinException;
+import nz.co.gregs.dbvolution.exceptions.UnableToInstantiateDBReportSubclassException;
 import nz.co.gregs.dbvolution.generic.AbstractTest;
 import static org.hamcrest.Matchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -845,7 +846,7 @@ public class BooleanExpressionTest extends AbstractTest {
 	}
 
 	@Test
-	public void testCount() throws SQLException, ParseException {
+	public void testCount() throws SQLException, ParseException, UnableToInstantiateDBReportSubclassException {
 		MarqueReportWithBooleanExpressionCount marque = new MarqueReportWithBooleanExpressionCount();
 
 		List<MarqueReportWithBooleanExpressionCount> allRows = database.getAllRows(marque);

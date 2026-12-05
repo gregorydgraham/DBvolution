@@ -15,9 +15,10 @@
  */
 package nz.co.gregs.dbvolution;
 
+import java.lang.reflect.Constructor;
 import nz.co.gregs.dbvolution.databases.DBDatabase;
 import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Modifier;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -117,8 +118,9 @@ public class DBReport extends RowDefinition {
 	 * query. 1 Database exceptions may be thrown
 	 * @throws java.sql.SQLException java.sql.SQLException
 	 * @throws nz.co.gregs.dbvolution.exceptions.AccidentalBlankQueryException thrown if no conditions are set on the report and blank queries have not been specifically permitted.
+   * @throws nz.co.gregs.dbvolution.exceptions.UnableToInstantiateDBReportSubclassException
 	 */
-	public static <A extends DBReport> List<A> getAllRows(DBDatabase database, A exampleReport) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException {
+	public static <A extends DBReport> List<A> getAllRows(DBDatabase database, A exampleReport) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, UnableToInstantiateDBReportSubclassException {
 		return getAllRows(database, exampleReport, new DBRow[]{});
 	}
 
@@ -174,8 +176,9 @@ public class DBReport extends RowDefinition {
 	 * query. 1 Database exceptions may be thrown
 	 * @throws java.sql.SQLException java.sql.SQLException
 	 * @throws nz.co.gregs.dbvolution.exceptions.AccidentalBlankQueryException thrown if no conditions are set on the report and blank queries have not been specifically permitted.
+   * @throws nz.co.gregs.dbvolution.exceptions.UnableToInstantiateDBReportSubclassException
 	*/
-	public static <A extends DBReport> List<A> getAllRows(DBDatabase database, A exampleReport, DBRow... extraExamples) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException {
+	public static <A extends DBReport> List<A> getAllRows(DBDatabase database, A exampleReport, DBRow... extraExamples) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, UnableToInstantiateDBReportSubclassException {
 		DBQuery query = getDBQuery(database, exampleReport, extraExamples);
 		List<A> reportRows;
 		query.setBlankQueryAllowed(true);
@@ -190,6 +193,7 @@ public class DBReport extends RowDefinition {
 		StringBuilder str = new StringBuilder();
 		Field[] fields = this.getClass().getFields();
 		for (Field field : fields) {
+      boolean couldAccess = field.canAccess(this);
 			field.setAccessible(true);
 			final Object value;
 			try {
@@ -207,7 +211,9 @@ public class DBReport extends RowDefinition {
 				}
 			} catch (IllegalArgumentException | IllegalAccessException ex) {
 				throw new UnableToAccessDBReportFieldException(this, field, ex);
-			}
+			}finally{
+        field.setAccessible(couldAccess);
+      }
 		}
 		return str.toString();
 	}
@@ -239,8 +245,9 @@ public class DBReport extends RowDefinition {
 	 * query. 1 Database exceptions may be thrown
 	 * @throws java.sql.SQLException java.sql.SQLException
 	 * @throws nz.co.gregs.dbvolution.exceptions.AccidentalBlankQueryException thrown if no conditions are set on the report and blank queries have not been specifically permitted.
+   * @throws nz.co.gregs.dbvolution.exceptions.UnableToInstantiateDBReportSubclassException
 	*/
-	public static <A extends DBReport> List<A> getRows(DBDatabase database, A exampleReport, DBRow... rows) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException {
+	public static <A extends DBReport> List<A> getRows(DBDatabase database, A exampleReport, DBRow... rows) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, UnableToInstantiateDBReportSubclassException {
 		DBQuery query = getDBQuery(database, exampleReport, rows);
 		query.setBlankQueryAllowed(exampleReport.getBlankQueryAllowed());
 		List<A> reportRows;
@@ -281,8 +288,9 @@ public class DBReport extends RowDefinition {
 	 * query
 	 * @throws java.sql.SQLException Database exceptions may be thrown
 	 * @throws nz.co.gregs.dbvolution.exceptions.AccidentalBlankQueryException thrown if no conditions are set on the report and blank queries have not been specifically permitted.
+   * @throws nz.co.gregs.dbvolution.exceptions.UnableToInstantiateDBReportSubclassException
 	 */
-	public static <A extends DBReport> List<A> getRowsHaving(DBDatabase database, A exampleReport, DBRow[] rows, BooleanExpression... conditions) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException {
+	public static <A extends DBReport> List<A> getRowsHaving(DBDatabase database, A exampleReport, DBRow[] rows, BooleanExpression... conditions) throws SQLException, AccidentalCartesianJoinException, AccidentalBlankQueryException, UnableToInstantiateDBReportSubclassException {
 		DBQuery query = getDBQuery(database, exampleReport, rows);
 		List<A> reportRows;
 		List<DBQueryRow> allRows = query.addConditions(conditions).getAllRows();
@@ -290,7 +298,7 @@ public class DBReport extends RowDefinition {
 		return reportRows;
 	}
 
-	private static <A extends DBReport> List<A> getReportsFromQueryResults(List<DBQueryRow> allRows, A exampleReport) {
+	private static <A extends DBReport> List<A> getReportsFromQueryResults(List<DBQueryRow> allRows, A exampleReport) throws UnableToInstantiateDBReportSubclassException {
 		List<A> reportRows = new ArrayList<A>();
 		for (DBQueryRow row : allRows) {
 			reportRows.add(DBReport.getReportInstance(exampleReport, row));
@@ -475,6 +483,11 @@ public class DBReport extends RowDefinition {
 			throw new UnableToAccessDBReportFieldException(exampleReport, null);
 		}
 		for (Field field : fields) {
+      if (unacceptableField(field)){
+        // not an interesting field so move on.
+        continue;
+      }
+      boolean couldAccess = field.canAccess(exampleReport);
 			field.setAccessible(true);
 			final Object value;
 			try {
@@ -503,43 +516,69 @@ public class DBReport extends RowDefinition {
 				}
 			} catch (IllegalArgumentException | IllegalAccessException ex) {
 				throw new UnableToAccessDBReportFieldException(exampleReport, field, ex);
-			}
+			}finally{
+        field.setAccessible(couldAccess);
+      }
 		}
 	}
 
 	@SuppressWarnings("unchecked")
-	private static <A extends DBReport> A getReportInstance(A exampleReport, DBQueryRow row) {
-		try {
-			A newReport = (A) exampleReport.getClass().getConstructor().newInstance();
-			Field[] fields = exampleReport.getClass().getDeclaredFields();
-			for (Field field : fields) {
-				field.setAccessible(true);
-				final Object exampleFieldValue;
-				try {
-					exampleFieldValue = field.get(exampleReport);
-					if (exampleFieldValue != null && DBRow.class.isAssignableFrom(exampleFieldValue.getClass())) {
-						if (exampleFieldValue instanceof DBRow) {
-							DBRow gotDefinedRow = row.get((DBRow) exampleFieldValue);
-							field.set(newReport, gotDefinedRow);
-						}
-					} else if (exampleFieldValue != null && QueryableDatatype.class.isAssignableFrom(exampleFieldValue.getClass())) {
-						final QueryableDatatype<?> qdt = (QueryableDatatype) exampleFieldValue;
-						if ((exampleFieldValue instanceof QueryableDatatype) && qdt.hasColumnExpression()) {
-							final QueryableDatatype<?> expressionColumnValue = row.getExpressionColumnValue(qdt);
-							field.set(newReport, expressionColumnValue);
-						}
-					}
-				} catch (IllegalArgumentException ex) {
-					throw new UnableToSetDBReportFieldException(exampleReport, field, ex);
-				} catch (IllegalAccessException ex) {
-					throw new UnableToAccessDBReportFieldException(exampleReport, field, ex);
-				}
-			}
-			return newReport;
-		} catch (InstantiationException | IllegalAccessException | NoSuchMethodException | SecurityException | IllegalArgumentException | InvocationTargetException ex) {
-			throw new UnableToInstantiateDBReportSubclassException(exampleReport, ex);
-		}
-	}
+  private static <A extends DBReport> A getReportInstance(A exampleReport, DBQueryRow row)
+          throws UnableToInstantiateDBReportSubclassException {
+    try {
+      final Constructor<? extends DBReport> constructor = exampleReport.getClass().getConstructor();
+      constructor.setAccessible(true);
+      A newReport = (A) constructor.newInstance();
+      Field[] fields = exampleReport.getClass().getDeclaredFields();
+      for (Field field : fields) {
+        if(unacceptableField(field)){
+          continue;
+        }
+//        throwExceptionForFieldsMarkedFinal(field, exampleReport);
+        field.setAccessible(true);
+        final Object exampleFieldValue;
+        try {
+          exampleFieldValue = field.get(exampleReport);
+          if (exampleFieldValue != null && DBRow.class.isAssignableFrom(exampleFieldValue.getClass())) {
+            if (exampleFieldValue instanceof DBRow) {
+              DBRow gotDefinedRow = row.get((DBRow) exampleFieldValue);
+              DBRow newRow = (DBRow)field.get(newReport);
+              newRow.copyFrom(gotDefinedRow);
+//              field.set(newReport, gotDefinedRow);
+            }
+          } else if (exampleFieldValue != null && QueryableDatatype.class.isAssignableFrom(exampleFieldValue.getClass())) {
+            final QueryableDatatype<?> qdt = (QueryableDatatype) exampleFieldValue;
+            if ((exampleFieldValue instanceof QueryableDatatype) && qdt.hasColumnExpression()) {
+              final QueryableDatatype expressionColumnValue = row.getExpressionColumnValue(qdt);
+              QueryableDatatype newQDT = (QueryableDatatype)field.get(newReport);
+              newQDT.copy(expressionColumnValue);
+//              field.set(newReport, expressionColumnValue);
+            }else{
+              throwExceptionForFieldsMarkedFinal(field, exampleReport);
+              field.set(newReport, exampleFieldValue);
+            }
+          }
+        } catch (IllegalArgumentException ex) {
+          throw new UnableToSetDBReportFieldException(exampleReport, field, ex);
+        } catch (IllegalAccessException ex) {
+          throw new UnableToAccessDBReportFieldException(exampleReport, field, ex);
+        }
+      }
+      return newReport;
+    } catch (Exception ex) {
+      throw new UnableToInstantiateDBReportSubclassException(exampleReport, ex);
+    }
+  }
+
+  private static <A extends DBReport> void throwExceptionForFieldsMarkedFinal(Field field, A exampleReport) throws IllegalAccessException {
+    if (Modifier.isFinal(field.getModifiers())) {
+      throw new IllegalAccessException("Final fields, like "
+              + exampleReport.getClass().getCanonicalName()
+              + "."
+              + field.getName()
+              + ",  cannot be altered by DBvolution");
+    }
+  }
 
 	/**
 	 * Returns the list of sort columns
@@ -552,4 +591,9 @@ public class DBReport extends RowDefinition {
 	protected SortProvider[] getSortColumns() {
 		return sortColumns;
 	}
+
+  private static boolean unacceptableField(Field field) {
+    return (field.getName().equals("serialVersionUID")) // serialisation is not interesting
+            || (field.getName().startsWith("$")); // don't fiddle with Jacoco etc
+  }
 }

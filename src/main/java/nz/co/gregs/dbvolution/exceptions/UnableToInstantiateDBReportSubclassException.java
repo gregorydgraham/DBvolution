@@ -22,7 +22,7 @@ package nz.co.gregs.dbvolution.exceptions;
  *
  * @author Gregory Graham
  */
-public class UnableToInstantiateDBReportSubclassException extends RuntimeException {
+public class UnableToInstantiateDBReportSubclassException extends Exception {
 
 	private static final long serialVersionUID = 1L;
 

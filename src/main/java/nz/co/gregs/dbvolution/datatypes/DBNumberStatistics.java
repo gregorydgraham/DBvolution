@@ -13,6 +13,7 @@ import nz.co.gregs.dbvolution.databases.definitions.DBDefinition;
 import nz.co.gregs.dbvolution.expressions.IntegerExpression;
 import nz.co.gregs.dbvolution.expressions.NumberExpression;
 import nz.co.gregs.dbvolution.expressions.SimpleNumericExpression;
+import nz.co.gregs.dbvolution.utility.NullCheck;
 
 /**
  *
@@ -23,7 +24,7 @@ public class DBNumberStatistics extends DBNumber {
 	private static final long serialVersionUID = 1;
 
 	private NumberExpression originalExpression;
-	private final DBNumber numberProxy = new DBNumber();
+	private DBNumber numberProxy = new DBNumber();
 	private Number minNumber;
 	private Number maxNumber;
 	private Number medianNumber;
@@ -86,6 +87,31 @@ public class DBNumberStatistics extends DBNumber {
 			this.originalExpression = numberExpressionToGenerateStatsFrom;
 		}
 	}
+
+  @Override
+  public void copy(QueryableDatatype<Number> valueQDT) {
+    super.copy(valueQDT);
+    if (valueQDT instanceof DBNumberStatistics){
+      DBNumberStatistics old = (DBNumberStatistics)valueQDT;
+      this.averageExpression = NullCheck.of(old.averageExpression, NumberExpression::copy);
+      this.averageNumber = old.averageNumber;
+      this.countExpr  = NullCheck.of(old.countExpr, IntegerExpression::copy);
+      this.countOfRows = old.countOfRows;
+      this.firstQuartileNumber = old.firstQuartileNumber;
+      this.maxExpr = NullCheck.of(old.maxExpr, NumberExpression::copy);
+      this.maxNumber = old.maxNumber;
+      this.medianNumber = old.medianNumber;
+      this.minExpr = NullCheck.of(old.minExpr, NumberExpression::copy);
+      this.minNumber = old.minNumber;
+      this.numberProxy = NullCheck.of(old.numberProxy, DBNumber::copy);
+      this.originalExpression = NullCheck.of(old.originalExpression, NumberExpression::copy);
+      this.stdDev = old.stdDev;
+      this.stdDevExpression = NullCheck.of(old.stdDevExpression, NumberExpression::copy);
+      this.sumExpr = NullCheck.of(old.sumExpr, NumberExpression::copy);
+      this.sumNumber = old.sumNumber;
+      this.thirdQuartileNumber = old.thirdQuartileNumber;
+    }
+  }
 
 	/**
 	 * Creates a column expression with a statistics result from the expression

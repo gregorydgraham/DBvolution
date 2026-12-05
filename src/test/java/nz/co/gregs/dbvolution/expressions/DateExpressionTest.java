@@ -33,6 +33,7 @@ import nz.co.gregs.dbvolution.datatypes.DBInteger;
 import nz.co.gregs.dbvolution.datatypes.DBNumber;
 import nz.co.gregs.dbvolution.datatypes.DBString;
 import nz.co.gregs.dbvolution.example.Marque;
+import nz.co.gregs.dbvolution.exceptions.UnableToInstantiateDBReportSubclassException;
 import nz.co.gregs.dbvolution.generic.AbstractTest;
 import static org.hamcrest.Matchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -511,7 +512,7 @@ public class DateExpressionTest extends AbstractTest {
 	}
 
 	@Test
-	public void testCurrentTime() throws SQLException {
+	public void testCurrentTime() throws SQLException, UnableToInstantiateDBReportSubclassException {
 		Marque marq = new Marque();
 		DBQuery query = database.getDBQuery(marq);
 		query.addConditions(marq.column(marq.creationDate).isBetween(DateExpression.currentDate(), DateExpression.nullDate()));
@@ -547,7 +548,8 @@ public class DateExpressionTest extends AbstractTest {
 	}
 
 	@Test
-	public void testCurrentDateTimeAndAddSecondsFunctions() throws SQLException {
+	public void testCurrentDateTimeAndAddSecondsFunctions() 
+          throws SQLException, UnableToInstantiateDBReportSubclassException {
 
 		Marque marq = new Marque();
 		marq.creationDate.permittedRangeInclusive(DateExpression.currentDate(), null);

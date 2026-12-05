@@ -126,9 +126,11 @@ abstract public class DBRow extends RowDefinition implements Serializable {
 	private transient final SortedSet<Class<? extends DBRow>> referencedTables = new TreeSet<>(new DBRow.ClassNameComparator());
 	private Boolean emptyRow = true;
 
-	private String recursiveTableAlias = null;
-	private String tableVariantIdentifier = null;
-	private SortProvider sortedSubselectRequired = null;
+  private String recursiveTableAlias = null;
+  private String tableVariantIdentifier = null;
+  private SortProvider sortedSubselectRequired = null;
+  private Boolean hasAutomaticValueFields;
+
 
 	/**
 	 * Creates a new blank DBRow of the supplied subclass.
@@ -212,41 +214,50 @@ abstract public class DBRow extends RowDefinition implements Serializable {
 		}
 		@SuppressWarnings("unchecked")
 		T newRow = (T) DBRow.getDBRow(originalRow.getClass());
-		newRow.setTableVariantIdentifier(originalRow.getTableVariantIdentifier());
-		if (originalRow.getDefined()) {
-			newRow.setDefined();
-		} else {
-			newRow.setUndefined();
-		}
-		for (var defn : originalRow.getIgnoredForeignKeys()) {
-			newRow.getIgnoredForeignKeys().add(defn);
-		}
-		if (originalRow.getReturnColumns() != null) {
-			newRow.setReturnColumns(new ArrayList<PropertyWrapperDefinition<?, ?>>());
-			for (var defn : originalRow.getReturnColumns()) {
-				newRow.getReturnColumns().add(defn);
-			}
-		} else {
-			newRow.setReturnColumns(null);
-		}
-
-		var subclassFields = originalRow.getColumnPropertyWrappers();
-		for (var field : subclassFields) {
-			try {
-				Object originalValue = field.rawJavaValue();
-				if (originalValue instanceof QueryableDatatype) {
-					QueryableDatatype<?> originalQDT = (QueryableDatatype) originalValue;
-					field.getPropertyWrapperDefinition().setRawJavaValue(newRow, originalQDT.copy());
-				} else {
-					field.getPropertyWrapperDefinition().setRawJavaValue(newRow, originalValue);
-				}
-			} catch (IllegalArgumentException ex) {
-				throw new RuntimeException(ex);
-			}
-		}
+		newRow.copyFrom(originalRow);
+    
 		return newRow;
 	}
-	private Boolean hasAutomaticValueFields;
+  
+	/**
+	 * Duplicates the  values of the supplied row in the current row.
+	 *
+	 * @param originalRow the row with all the correct values
+	 */
+  public void copyFrom(DBRow originalRow) {
+    this.setTableVariantIdentifier(originalRow.getTableVariantIdentifier());
+    if (originalRow.getDefined()) {
+      this.setDefined();
+    } else {
+      this.setUndefined();
+    }
+    for (var defn : originalRow.getIgnoredForeignKeys()) {
+      this.getIgnoredForeignKeys().add(defn);
+    }
+    if (originalRow.getReturnColumns() != null) {
+      this.setReturnColumns(new ArrayList<PropertyWrapperDefinition<?, ?>>());
+      for (var defn : originalRow.getReturnColumns()) {
+        this.getReturnColumns().add(defn);
+      }
+    } else {
+      this.setReturnColumns(null);
+    }
+
+    var subclassFields = originalRow.getColumnPropertyWrappers();
+    for (var field : subclassFields) {
+      try {
+        Object originalValue = field.rawJavaValue();
+        if (originalValue instanceof QueryableDatatype) {
+          QueryableDatatype<?> originalQDT = (QueryableDatatype) originalValue;
+          field.getPropertyWrapperDefinition().setRawJavaValue(this, originalQDT.copy());
+        } else {
+          field.getPropertyWrapperDefinition().setRawJavaValue(this, originalValue);
+        }
+      } catch (IllegalArgumentException ex) {
+        throw new RuntimeException(ex);
+      }
+    }
+  }
 
 	/**
 	 * Returns the QueryableDatatype instance of the Primary Key of This DBRow
