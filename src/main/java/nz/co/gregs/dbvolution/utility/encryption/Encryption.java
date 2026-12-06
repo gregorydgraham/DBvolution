@@ -47,7 +47,7 @@ public interface Encryption {
     return new Encryption_BASE64_AES_GCM_NoPadding();
   }
 
-  public static EncryptionInternal INTERNAL() {
+  public static EncryptionInternal internal() {
     return EncryptionInternal.get();
   }
 

@@ -30,10 +30,12 @@
  */
 package nz.co.gregs.dbvolution.utility.encryption;
 
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import nz.co.gregs.dbvolution.exceptions.CannotEncryptInputException;
 import nz.co.gregs.dbvolution.exceptions.UnableToDecryptInput;
+import nz.co.gregs.separatedstring.SeparatedString;
 import static org.hamcrest.CoreMatchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 import org.junit.Test;
@@ -54,6 +56,11 @@ public class Encryption_BASE64_AES_GCM_NoPaddingTest {
 			final Passphrase passphrase = Passphrase.of("secret key of safety");
 			CipherText encrypt = Encryption.BASE64_AES_GCM_NoPadding().encrypt(passphrase, original);
 			assertThat(encrypt.getCipherText(), not(original));
+			assertThat(encrypt.getCipherText(), startsWith("BASE64_AES/GCM/NoPadding|"));
+      
+      List<String> parts = SeparatedString.builder().separatedBy("|").decoder().decode(encrypt.getCipherText());
+      assertThat(parts.get(0), is("BASE64_AES/GCM/NoPadding"));
+      assertThat(parts.size(), is(4));
 
 			String decrypt = Encryption.BASE64_AES_GCM_NoPadding().decrypt(passphrase, encrypt);
 			assertThat(decrypt, is(original));

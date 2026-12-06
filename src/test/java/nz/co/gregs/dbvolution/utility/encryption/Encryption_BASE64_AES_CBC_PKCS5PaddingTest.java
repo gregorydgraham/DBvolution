@@ -30,10 +30,12 @@
  */
 package nz.co.gregs.dbvolution.utility.encryption;
 
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import nz.co.gregs.dbvolution.exceptions.CannotEncryptInputException;
 import nz.co.gregs.dbvolution.exceptions.UnableToDecryptInput;
+import nz.co.gregs.separatedstring.SeparatedString;
 import static org.hamcrest.CoreMatchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 import org.junit.Test;
@@ -44,24 +46,28 @@ import org.junit.Test;
  */
 public class Encryption_BASE64_AES_CBC_PKCS5PaddingTest {
 
-	public Encryption_BASE64_AES_CBC_PKCS5PaddingTest() {
-	}
+  public Encryption_BASE64_AES_CBC_PKCS5PaddingTest() {
+  }
 
-	@Test
-	public void testEncryptionAndDecryption() {
-		String original = "really long and awkward sentence to test that the encryption and decryption works";
-		try {
-			final Passphrase passphrase = Passphrase.of("secret key of safety");
-			CipherText encrypt = Encryption.BASE64_AES_CBC_PKCS5Padding().encrypt(passphrase, original);
-			assertThat(encrypt.getCipherText(), not(original));
-			assertThat(encrypt.getCipherText(), startsWith("BASE64_AES_CBC_PKCS5Padding|"));
+  @Test
+  public void testEncryptionAndDecryption() {
+    String original = "really long and awkward sentence to test that the encryption and decryption works";
+    try {
+      final Passphrase passphrase = Passphrase.of("secret key of safety");
+      CipherText encrypt = Encryption.BASE64_AES_CBC_PKCS5Padding().encrypt(passphrase, original);
+      final String cipherText = encrypt.getCipherText();
+      assertThat(cipherText, not(original));
+      assertThat(cipherText, startsWith("BASE64_AES_CBC_PKCS5Padding|"));
+      
+      List<String> parts = SeparatedString.builder().separatedBy("|").decoder().decode(cipherText);
+      assertThat(parts.get(0), is("BASE64_AES_CBC_PKCS5Padding"));
+      assertThat(parts.size(), is(4));
 
-			String decrypt = new Encryption_BASE64_AES_CBC_PKCS5Padding().decrypt(passphrase, encrypt);
-			assertThat(decrypt, is(original));
-
-		} catch (CannotEncryptInputException | UnableToDecryptInput ex) {
-			Logger.getLogger(Encryption_BASE64_AES_CBC_PKCS5PaddingTest.class.getName()).log(Level.SEVERE, null, ex);
-		}
-	}
+      String decrypt = new Encryption_BASE64_AES_CBC_PKCS5Padding().decrypt(passphrase, encrypt);
+      assertThat(decrypt, is(original));
+    } catch (CannotEncryptInputException | UnableToDecryptInput ex) {
+      Logger.getLogger(Encryption_BASE64_AES_CBC_PKCS5PaddingTest.class.getName()).log(Level.SEVERE, null, ex);
+    }
+  }
 
 }

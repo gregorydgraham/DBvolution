@@ -92,7 +92,7 @@ public class CipherText {
       } catch (CannotEncryptInputException cannot) {
       }
     }
-    return EncryptionInternal.get().encrypt(passPhrase, plainText);
+    return Encryption.internal().encrypt(passPhrase, plainText);
   }
 
   public String decrypt(Passphrase passPhrase) throws UnableToDecryptInput {
@@ -107,7 +107,7 @@ public class CipherText {
         }
       }
     }
-    return EncryptionInternal.get().decrypt(passPhrase, this);
+    return Encryption.internal().decrypt(passPhrase, this);
   }
 
   public boolean isEmpty() {

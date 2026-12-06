@@ -49,11 +49,11 @@ public class EncryptedTest {
 	public void testEncryption_Internal() {
 		String original = "really long and awkward sentence to test that the encryption and decryption works";
 		try {
-			CipherText encrypt = EncryptionInternal.get().encrypt(original);
+			CipherText encrypt = Encryption.internal().encrypt(original);
 			assertThat(encrypt.getCipherText(), not(original));
 			assertThat(encrypt.getCipherText(), is("BASE64_AES:7OGfgSiNNz4Jd2B3oJBXEkF3odydPiW3fKAkUdx5Xq/6fXFAs7Tip6SMaObseLzQAQFn63yp+XKqjMOXujxc3f/SISVbMfDYn0Ak1KTxyTJJmH4HYnc7Xiemj9h8bA3O"));
 
-			String decrypt = EncryptionInternal.get().decrypt(encrypt);
+			String decrypt = Encryption.internal().decrypt(encrypt);
 			assertThat(decrypt, is(original));
 
 		} catch (Exception ex) {
@@ -66,7 +66,7 @@ public class EncryptedTest {
 		String original = "really long and awkward sentence to test that the encryption and decryption works";
 		Passphrase password = Passphrase.of("The really good password no one can guess");
 		try {
-			CipherText encrypt = EncryptionInternal.get().encrypt(original);
+			CipherText encrypt = Encryption.internal().encrypt(original);
 			assertThat(encrypt.getCipherText(), not(original));
 			assertThat(encrypt.getCipherText(), is("BASE64_AES:7OGfgSiNNz4Jd2B3oJBXEkF3odydPiW3fKAkUdx5Xq/6fXFAs7Tip6SMaObseLzQAQFn63yp+XKqjMOXujxc3f/SISVbMfDYn0Ak1KTxyTJJmH4HYnc7Xiemj9h8bA3O"));
 

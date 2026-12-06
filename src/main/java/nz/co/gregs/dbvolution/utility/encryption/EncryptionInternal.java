@@ -69,7 +69,7 @@ public class EncryptionInternal implements Encryption{
   public EncryptionInternal() {
 	}
 
-  public static EncryptionInternal get() {
+  static EncryptionInternal get() {
     return DEFAULT_INSTANCE;
   }
 
