@@ -74,11 +74,11 @@ public class EncryptionInternal implements Encryption{
   }
 
   @Override
-	public Encrypted encrypt(Passphrase unused, String inputString) throws CannotEncryptInputException {
+	public CipherText encrypt(Passphrase unused, String inputString) throws CannotEncryptInputException {
     return encrypt(inputString);
   }
   
-	public Encrypted encrypt(String inputString) throws CannotEncryptInputException {
+	public CipherText encrypt(String inputString) throws CannotEncryptInputException {
 		Properties properties = new Properties();
 		//Creates a CryptoCipher instance with the transformation and properties.
 		int finalBytes;
@@ -120,7 +120,7 @@ public class EncryptionInternal implements Encryption{
 
 					final String base64Encoded = new String(Base64.encodeBase64(encoded), StandardCharsets.UTF_8);
 
-					return Encrypted.of(this, ENCYPTED_PREAMPLE + base64Encoded);
+					return CipherText.of(this, ENCYPTED_PREAMPLE + base64Encoded);
 				} catch (javax.crypto.ShortBufferException exp) {
 					outBufferSize *= 2;
 				} catch (IllegalBlockSizeException | BadPaddingException | BufferOverflowException ex) {
@@ -136,13 +136,13 @@ public class EncryptionInternal implements Encryption{
 	}
 
   @Override
-	public String decrypt(Passphrase unused, Encrypted encodedCipherText) throws UnableToDecryptInput {
+	public String decrypt(Passphrase unused, CipherText encodedCipherText) throws UnableToDecryptInput {
     return decrypt(encodedCipherText);
   }
 
-	public String decrypt(Encrypted encodedCipherText) throws UnableToDecryptInput {
-		if (encodedCipherText != null && !encodedCipherText.isEmpty() && encodedCipherText.getCypherText().startsWith(ENCYPTED_PREAMPLE)) {
-			String encryptedString = encodedCipherText.getCypherText().replaceFirst(ENCYPTED_PREAMPLE, "");
+	public String decrypt(CipherText encodedCipherText) throws UnableToDecryptInput {
+		if (encodedCipherText != null && !encodedCipherText.isEmpty() && encodedCipherText.getCipherText().startsWith(ENCYPTED_PREAMPLE)) {
+			String encryptedString = encodedCipherText.getCipherText().replaceFirst(ENCYPTED_PREAMPLE, "");
 			Properties properties = new Properties();
 			// decode the base64 encoded input string
 			byte[] encryptedBytes = Base64.decodeBase64(encryptedString);

@@ -33,7 +33,7 @@ package nz.co.gregs.dbvolution.datatypes;
 import nz.co.gregs.dbvolution.exceptions.CannotEncryptInputException;
 import nz.co.gregs.dbvolution.exceptions.UnableToDecryptInput;
 import nz.co.gregs.dbvolution.results.EncryptedTextResult;
-import nz.co.gregs.dbvolution.utility.encryption.Encrypted;
+import nz.co.gregs.dbvolution.utility.encryption.CipherText;
 import nz.co.gregs.dbvolution.utility.encryption.Passphrase;
 
 public class DBEncryptedText extends DBLargeText implements EncryptedTextResult {
@@ -44,12 +44,12 @@ public class DBEncryptedText extends DBLargeText implements EncryptedTextResult 
 	}
 
 	/**
-	 * Returns the cipher text value of this as an {@link Encrypted} object.
+	 * Returns the cipher text value of this as an {@link CipherText} object.
 	 *
-	 * @return the cipher text value of this as an {@link Encrypted} object.
+	 * @return the cipher text value of this as an {@link CipherText} object.
 	 */
-	public final Encrypted getEncryptedValue() {
-		return Encrypted.fromCipherText(getValue());
+	public final CipherText getEncryptedValue() {
+		return CipherText.fromCipherText(getValue());
 	}
 
 	/**
@@ -93,7 +93,7 @@ public class DBEncryptedText extends DBLargeText implements EncryptedTextResult 
 	 * @throws CannotEncryptInputException if the text cannot be encrypted
 	 */
 	public void setValue(Passphrase passPhrase, String plainText) throws CannotEncryptInputException {
-		this.setValue(Encrypted.encrypt(passPhrase, plainText));
+		this.setValue(CipherText.encrypt(passPhrase, plainText));
 	}
 
 	/**
@@ -104,8 +104,8 @@ public class DBEncryptedText extends DBLargeText implements EncryptedTextResult 
 	 *
 	 * @param encryptedText encrypted text that should be stored as it currently is
 	 */
-	public void setValue(Encrypted encryptedText) {
-		this.setValue(encryptedText.getCypherText());
+	public void setValue(CipherText encryptedText) {
+		this.setValue(encryptedText.getCipherText());
 	}
 
 }

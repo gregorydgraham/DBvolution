@@ -52,8 +52,8 @@ public class Encryption_BASE64_AES_GCM_NoPaddingTest {
 		String original = "really long and awkward sentence to test that the encryption and decryption works";
 		try {
 			final Passphrase passphrase = Passphrase.of("secret key of safety");
-			Encrypted encrypt = Encryption.BASE64_AES_GCM_NoPadding().encrypt(passphrase, original);
-			assertThat(encrypt.getCypherText(), not(original));
+			CipherText encrypt = Encryption.BASE64_AES_GCM_NoPadding().encrypt(passphrase, original);
+			assertThat(encrypt.getCipherText(), not(original));
 
 			String decrypt = Encryption.BASE64_AES_GCM_NoPadding().decrypt(passphrase, encrypt);
 			assertThat(decrypt, is(original));

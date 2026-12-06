@@ -51,8 +51,8 @@ public interface Encryption {
     return EncryptionInternal.get();
   }
 
-  public Encrypted encrypt(Passphrase passphrase, String plainText) throws CannotEncryptInputException;
+  public CipherText encrypt(Passphrase passphrase, String plainText) throws CannotEncryptInputException;
 
-  public String decrypt(Passphrase passphrase, Encrypted encryptedString) throws UnableToDecryptInput;
+  public String decrypt(Passphrase passphrase, CipherText encryptedString) throws UnableToDecryptInput;
 
 }

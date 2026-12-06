@@ -41,7 +41,7 @@ import nz.co.gregs.dbvolution.exceptions.CannotEncryptInputException;
 import nz.co.gregs.dbvolution.exceptions.IncorrectPasswordException;
 import nz.co.gregs.dbvolution.exceptions.UnableToDecryptInput;
 import nz.co.gregs.dbvolution.generic.AbstractTest;
-import nz.co.gregs.dbvolution.utility.encryption.Encrypted;
+import nz.co.gregs.dbvolution.utility.encryption.CipherText;
 import nz.co.gregs.dbvolution.utility.encryption.Passphrase;
 import static org.hamcrest.Matchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -60,9 +60,9 @@ public class DBEncryptedTextTest extends AbstractTest {
 		Passphrase passphrase = Passphrase.of("very secret phraseAAA!!!{}|!@#$%^&*()_+-=';:/?.,<>\"");
 		String correctSecret = "correct secretAAA!!!{}|!@#$%^&*()_+-=';:/?.,<>\"";
 
-		insertRow.encryptedString.setValue(Encrypted.encrypt(passphrase, correctSecret));
-		final Encrypted encryptedValue = insertRow.encryptedString.getEncryptedValue();
-		assertThat(insertRow.encryptedString.getEncryptedValue().getCypherText(), startsWith("BASE64_AES/GCM/NoPadding|"));
+		insertRow.encryptedString.setValue(CipherText.encrypt(passphrase, correctSecret));
+		final CipherText encryptedValue = insertRow.encryptedString.getEncryptedValue();
+		assertThat(insertRow.encryptedString.getEncryptedValue().getCipherText(), startsWith("BASE64_AES/GCM/NoPadding|"));
 		assertThat(insertRow.encryptedString.decryptWith(passphrase), is(correctSecret));
 
 		database.preventDroppingOfTables(false);
@@ -135,8 +135,8 @@ public class DBEncryptedTextTest extends AbstractTest {
 				+ "		}";
 
 		insertRow.encryptedString.setValue(passphrase, correctSecret);
-		final Encrypted encryptedValue = insertRow.encryptedString.getEncryptedValue();
-		assertThat(encryptedValue.getCypherText(), startsWith("BASE64_AES/GCM/NoPadding|"));
+		final CipherText encryptedValue = insertRow.encryptedString.getEncryptedValue();
+		assertThat(encryptedValue.getCipherText(), startsWith("BASE64_AES/GCM/NoPadding|"));
 		assertThat(insertRow.encryptedString.getDecryptedValue(passphrase), is(correctSecret));
 
 		database.preventDroppingOfTables(false);

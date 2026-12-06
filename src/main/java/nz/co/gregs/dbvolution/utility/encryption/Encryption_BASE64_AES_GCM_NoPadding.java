@@ -66,7 +66,7 @@ public class Encryption_BASE64_AES_GCM_NoPadding implements Encryption {
 	private final static int PBKDF2_ITERATIONS = 32767;
 
   @Override
-	public Encrypted encrypt(Passphrase password, String plaintext) throws CannotEncryptInputException {
+	public CipherText encrypt(Passphrase password, String plaintext) throws CannotEncryptInputException {
 		try {
 			// make a salt
 			byte[] salt = Random.bytes(PBKDF2_SALT_SIZE);
@@ -86,7 +86,7 @@ public class Encryption_BASE64_AES_GCM_NoPadding implements Encryption {
 			byte[] ciphertext = cipher.doFinal(getUTF8Bytes(plaintext));
 
 			// Return as base64 string.
-			return Encrypted.of(this, ENCRYPTED_PREAMPLE + "|" + getBase64String(salt) + "|" + getBase64String(nonce) + "|" + getBase64String(ciphertext));
+			return CipherText.of(this, ENCRYPTED_PREAMPLE + "|" + getBase64String(salt) + "|" + getBase64String(nonce) + "|" + getBase64String(ciphertext));
 		} catch (InvalidAlgorithmParameterException | InvalidKeyException | NoSuchPaddingException | IllegalBlockSizeException | BadPaddingException | NoSuchAlgorithmException | InvalidKeySpecException ex) {
 			Logger.getLogger(Encryption_BASE64_AES_GCM_NoPadding.class.getName()).log(Level.SEVERE, null, ex);
 			throw new CannotEncryptInputException(ex);
@@ -118,8 +118,8 @@ public class Encryption_BASE64_AES_GCM_NoPadding implements Encryption {
 	}
 
   @Override
-	public String decrypt(Passphrase passphrase, Encrypted encryptedString) throws UnableToDecryptInput {
-		InterpretedString interpreted = InterpretedString.interpret(encryptedString.getCypherText());
+	public String decrypt(Passphrase passphrase, CipherText encryptedString) throws UnableToDecryptInput {
+		InterpretedString interpreted = InterpretedString.interpret(encryptedString.getCipherText());
 		if (interpreted.isEncryptedString()) {
 			try {
 				// Retrieve the salt, nonce, and ciphertext.

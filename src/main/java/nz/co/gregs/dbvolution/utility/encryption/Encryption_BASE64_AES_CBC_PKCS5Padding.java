@@ -68,7 +68,7 @@ public class Encryption_BASE64_AES_CBC_PKCS5Padding implements Encryption {
 	private static final String ENCRYPTED_PREAMPLE = "BASE64_AES_CBC_PKCS5Padding";
 
   @Override
-	public Encrypted encrypt(Passphrase passphrase, String inputString) throws CannotEncryptInputException {
+	public CipherText encrypt(Passphrase passphrase, String inputString) throws CannotEncryptInputException {
 		Properties properties = new Properties();
 		//Creates a CryptoCipher instance with the transformation and properties.
 		final int updateBytes;
@@ -102,7 +102,7 @@ public class Encryption_BASE64_AES_CBC_PKCS5Padding implements Encryption {
 			final String base64Salt = new String(Base64.encodeBase64(salt));
 			final String base64IV = new String(Base64.encodeBase64(iv.getIV()));
 
-			return Encrypted.of(this, ENCRYPTED_PREAMPLE + "|" + base64Salt + "|" + base64IV + "|" + base64Encoded);
+			return CipherText.of(this, ENCRYPTED_PREAMPLE + "|" + base64Salt + "|" + base64IV + "|" + base64Encoded);
 		} catch (IOException | InvalidKeyException | InvalidAlgorithmParameterException | ShortBufferException | IllegalBlockSizeException | BadPaddingException | NoSuchAlgorithmException | InvalidKeySpecException ex) {
 			Logger.getLogger(Encryption_BASE64_AES_CBC_PKCS5Padding.class.getName()).log(Level.SEVERE, null, ex);
 			throw new CannotEncryptInputException(ex);
@@ -136,8 +136,8 @@ public class Encryption_BASE64_AES_CBC_PKCS5Padding implements Encryption {
 	}
 
   @Override
-	public String decrypt(Passphrase passphrase, Encrypted encryptedString) throws UnableToDecryptInput {
-		InterpretedString interpreted = InterpretedString.interpret(encryptedString.getCypherText());
+	public String decrypt(Passphrase passphrase, CipherText encryptedString) throws UnableToDecryptInput {
+		InterpretedString interpreted = InterpretedString.interpret(encryptedString.getCipherText());
 		if (interpreted.isEncryptedString()) {
 			Properties properties = new Properties();
 			// decode the base64 encoded input string

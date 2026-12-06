@@ -52,9 +52,9 @@ public class Encryption_BASE64_AES_CBC_PKCS5PaddingTest {
 		String original = "really long and awkward sentence to test that the encryption and decryption works";
 		try {
 			final Passphrase passphrase = Passphrase.of("secret key of safety");
-			Encrypted encrypt = Encryption.BASE64_AES_CBC_PKCS5Padding().encrypt(passphrase, original);
-			assertThat(encrypt.getCypherText(), not(original));
-			assertThat(encrypt.getCypherText(), startsWith("BASE64_AES_CBC_PKCS5Padding|"));
+			CipherText encrypt = Encryption.BASE64_AES_CBC_PKCS5Padding().encrypt(passphrase, original);
+			assertThat(encrypt.getCipherText(), not(original));
+			assertThat(encrypt.getCipherText(), startsWith("BASE64_AES_CBC_PKCS5Padding|"));
 
 			String decrypt = new Encryption_BASE64_AES_CBC_PKCS5Padding().decrypt(passphrase, encrypt);
 			assertThat(decrypt, is(original));

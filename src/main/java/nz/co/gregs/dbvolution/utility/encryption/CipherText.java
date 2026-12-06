@@ -38,48 +38,56 @@ import nz.co.gregs.dbvolution.exceptions.UnableToDecryptInput;
 import nz.co.gregs.dbvolution.exceptions.CannotEncryptInputException;
 
 /**
+ * CipherText is the encrypted version of a plaintext secret.
+ *
+ * <p>
+ * CipherText can be created using {@link #encrypt(nz.co.gregs.dbvolution.utility.encryption.Passphrase, java.lang.String)
+ * } with a plaintext secret or {@link #of(java.lang.String) } with an encrypted ciphertext String.</p>
+ *
+ * <p>
+ * CipherText exists to encrypt and decrypt plaintext secrets easily and to provide clarity within the API.</p>
  *
  * @author gregorygraham
  */
-public class Encrypted {
+public class CipherText {
 
   public static List<Encryption> KNOWN_ENCRYPTIONS = List.of(
           new Encryption_BASE64_AES_GCM_NoPadding(),
           new Encryption_BASE64_AES_CBC_PKCS5Padding()
   );
 
-  private final String cypherText;
+  private final String ciphertext;
   private Encryption encryptedBy;
 
-  private Encrypted(String cypherText) {
-    this.cypherText = cypherText;
+  private CipherText(String cipherText) {
+    this.ciphertext = cipherText;
   }
 
-  Encrypted(Encryption encryptor, String cypherText) {
-    this.cypherText = cypherText;
+  CipherText(Encryption encryptor, String cipherText) {
+    this.ciphertext = cipherText;
     this.encryptedBy = encryptor;
   }
 
-  public static Encrypted fromCipherText(String cyphertext) {
-    return new Encrypted(cyphertext);
+  public static CipherText fromCipherText(String cipherText) {
+    return new CipherText(cipherText);
   }
 
-  public static Encrypted fromCipherText(byte[] cypherChars) {
-    return new Encrypted(new String(cypherChars, StandardCharsets.UTF_8));
+  public static CipherText fromCipherText(byte[] cipherChars) {
+    return new CipherText(new String(cipherChars, StandardCharsets.UTF_8));
   }
 
-  public static Encrypted of(String cypherText) {
-    return fromCipherText(cypherText);
+  public static CipherText of(String cipherText) {
+    return fromCipherText(cipherText);
   }
 
-  static Encrypted of(Encryption encryptor, String cypherText) {
-    return new Encrypted(encryptor, cypherText);
+  static CipherText of(Encryption encryptor, String cipherText) {
+    return new CipherText(encryptor, cipherText);
   }
 
-  public static Encrypted encrypt(Passphrase passPhrase, String plainText) throws CannotEncryptInputException {
+  public static CipherText encrypt(Passphrase passPhrase, String plainText) throws CannotEncryptInputException {
     for (Encryption encryption : KNOWN_ENCRYPTIONS) {
       try {
-        Encrypted encrypted = encryption.encrypt(passPhrase, plainText);
+        CipherText encrypted = encryption.encrypt(passPhrase, plainText);
         return encrypted;
       } catch (CannotEncryptInputException cannot) {
       }
@@ -103,25 +111,25 @@ public class Encrypted {
   }
 
   public boolean isEmpty() {
-    return cypherText.isEmpty();
+    return ciphertext.isEmpty();
   }
 
   @Override
   public String toString() {
-    return cypherText;
+    return ciphertext;
   }
 
-  public String getCypherText() {
-    return cypherText;
+  public String getCipherText() {
+    return ciphertext;
   }
 
   public byte[] getBytes() {
-    return cypherText.getBytes(StandardCharsets.UTF_8);
+    return ciphertext.getBytes(StandardCharsets.UTF_8);
   }
 
   @Override
   public boolean equals(Object obj) {
-    if (obj instanceof Encrypted) {
+    if (obj instanceof CipherText) {
       return this.toString().equals(obj.toString());
     }
     return super.equals(obj);
@@ -130,7 +138,7 @@ public class Encrypted {
   @Override
   public int hashCode() {
     int hash = 3;
-    hash = 59 * hash + Objects.hashCode(this.cypherText);
+    hash = 59 * hash + Objects.hashCode(this.ciphertext);
     return hash;
   }
 

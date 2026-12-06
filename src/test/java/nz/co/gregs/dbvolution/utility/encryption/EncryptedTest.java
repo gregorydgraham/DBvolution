@@ -49,9 +49,9 @@ public class EncryptedTest {
 	public void testEncryption_Internal() {
 		String original = "really long and awkward sentence to test that the encryption and decryption works";
 		try {
-			Encrypted encrypt = EncryptionInternal.get().encrypt(original);
-			assertThat(encrypt.getCypherText(), not(original));
-			assertThat(encrypt.getCypherText(), is("BASE64_AES:7OGfgSiNNz4Jd2B3oJBXEkF3odydPiW3fKAkUdx5Xq/6fXFAs7Tip6SMaObseLzQAQFn63yp+XKqjMOXujxc3f/SISVbMfDYn0Ak1KTxyTJJmH4HYnc7Xiemj9h8bA3O"));
+			CipherText encrypt = EncryptionInternal.get().encrypt(original);
+			assertThat(encrypt.getCipherText(), not(original));
+			assertThat(encrypt.getCipherText(), is("BASE64_AES:7OGfgSiNNz4Jd2B3oJBXEkF3odydPiW3fKAkUdx5Xq/6fXFAs7Tip6SMaObseLzQAQFn63yp+XKqjMOXujxc3f/SISVbMfDYn0Ak1KTxyTJJmH4HYnc7Xiemj9h8bA3O"));
 
 			String decrypt = EncryptionInternal.get().decrypt(encrypt);
 			assertThat(decrypt, is(original));
@@ -66,9 +66,9 @@ public class EncryptedTest {
 		String original = "really long and awkward sentence to test that the encryption and decryption works";
 		Passphrase password = Passphrase.of("The really good password no one can guess");
 		try {
-			Encrypted encrypt = EncryptionInternal.get().encrypt(original);
-			assertThat(encrypt.getCypherText(), not(original));
-			assertThat(encrypt.getCypherText(), is("BASE64_AES:7OGfgSiNNz4Jd2B3oJBXEkF3odydPiW3fKAkUdx5Xq/6fXFAs7Tip6SMaObseLzQAQFn63yp+XKqjMOXujxc3f/SISVbMfDYn0Ak1KTxyTJJmH4HYnc7Xiemj9h8bA3O"));
+			CipherText encrypt = EncryptionInternal.get().encrypt(original);
+			assertThat(encrypt.getCipherText(), not(original));
+			assertThat(encrypt.getCipherText(), is("BASE64_AES:7OGfgSiNNz4Jd2B3oJBXEkF3odydPiW3fKAkUdx5Xq/6fXFAs7Tip6SMaObseLzQAQFn63yp+XKqjMOXujxc3f/SISVbMfDYn0Ak1KTxyTJJmH4HYnc7Xiemj9h8bA3O"));
 
 			String decrypt = encrypt.decrypt(password);
 			assertThat(decrypt, is(original));
@@ -83,8 +83,8 @@ public class EncryptedTest {
 		String original = "really long and awkward sentence to test that the encryption and decryption works";
 		Passphrase password = Passphrase.of("The really good password no one can guess");
 		try {
-			Encrypted encrypt = new Encryption_BASE64_AES_CBC_PKCS5Padding().encrypt(password, original);
-			assertThat(encrypt.getCypherText(), not(original));
+			CipherText encrypt = new Encryption_BASE64_AES_CBC_PKCS5Padding().encrypt(password, original);
+			assertThat(encrypt.getCipherText(), not(original));
 
 			String decrypt = encrypt.decrypt(password);
 			assertThat(decrypt, is(original));
@@ -100,8 +100,8 @@ public class EncryptedTest {
 		String original = "really long and awkward sentence to test that the encryption and decryption works";
 		Passphrase password = Passphrase.of("The really good password no one can guess");
 		try {
-			Encrypted encrypt = new Encryption_BASE64_AES_GCM_NoPadding().encrypt(password, original);
-			assertThat(encrypt.getCypherText(), not(original));
+			CipherText encrypt = new Encryption_BASE64_AES_GCM_NoPadding().encrypt(password, original);
+			assertThat(encrypt.getCipherText(), not(original));
 
 			String decrypt = encrypt.decrypt(password);
 			assertThat(decrypt, is(original));
@@ -117,8 +117,8 @@ public class EncryptedTest {
 		String original = "really long and awkward sentence to test that the encryption and decryption works";
 		Passphrase password = Passphrase.of("The really good password no one can guess");
 		try {
-			Encrypted encrypt = Encrypted.encrypt(password, original);
-			assertThat(encrypt.getCypherText(), not(original));
+			CipherText encrypt = CipherText.encrypt(password, original);
+			assertThat(encrypt.getCipherText(), not(original));
 
 			String decrypt = encrypt.decrypt(password);
 			assertThat(decrypt, is(original));

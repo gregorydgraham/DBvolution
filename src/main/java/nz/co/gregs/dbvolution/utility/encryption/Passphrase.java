@@ -51,7 +51,7 @@ public class Passphrase {
   }
 
   private String passphrase = null;
-  private Encrypted encrypted = null;
+  private CipherText encrypted = null;
 
   public Passphrase(String passphrase) {
     try {
