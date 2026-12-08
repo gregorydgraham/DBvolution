@@ -855,7 +855,7 @@ public class ClusterDetails implements Serializable {
 			if (clusterContains(primary)) {
 				synchronizeActions(primary);
 			} else {
-				LOG.log(Level.INFO, "SYNCHRONISING - STOPPING {0} {1}", new Object[]{primary.getLabel(), primary.getJdbcURL()});
+				LOG.log(Level.FINEST, "SYNCHRONISING - STOPPING {0} {1}", new Object[]{primary.getLabel(), primary.getJdbcURL()});
 				primary.stop();
 			}
 		}
