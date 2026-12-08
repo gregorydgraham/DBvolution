@@ -311,7 +311,7 @@ public class DBDatabaseClusterTest extends AbstractTest {
                 = new DBDatabaseCluster(
                         DBDatabaseClusterSettingsBuilder.blank()
                                 .setLabel(nameOfCluster)
-                                .setConfiguration(DBDatabaseCluster.Configuration.autoStart())
+                                .setConfiguration(DBDatabaseCluster.Configuration.autoRebuild())
                                 .setClusterHosts(database));
         boolean dismantleCluster = true;
         H2MemoryDB soloDB2 = H2MemoryDB.createANewRandomDatabase();
