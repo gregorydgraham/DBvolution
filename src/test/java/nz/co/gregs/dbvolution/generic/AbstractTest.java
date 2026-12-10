@@ -226,11 +226,11 @@ public abstract class AbstractTest {
       final DatabaseConnectionSettings settings = DatabaseConnectionSettings.getSettingsfromSystemUsingPrefix("h2file");
       final H2FileDB h2FileDB = new H2FileDB(
               new H2FileSettingsBuilder()
+                      .setLabel(settings.getLabel())
                       .setFilename(settings.getFilename())
                       .setUsername(settings.getUsername())
                       .setPassword(settings.getUsername())
       );
-      h2FileDB.setLabel("H2FileDB");
       databases.add(new Object[]{h2FileDB.getLabel(), h2FileDB}
       );
     }
@@ -291,6 +291,7 @@ public abstract class AbstractTest {
     h2DataSource.setPassword(password);
     h2DataSource.setURL(url);
     final H2DB h2DB = new H2DB(h2DataSource);
+    h2DB.setLabel(StringCheck.check(System.getProperty(prefix+".label"), "Unlabelled H2 Datasource"));
     return h2DB;
   }
 
@@ -491,8 +492,6 @@ public abstract class AbstractTest {
 
   private static class MSSQLServerLocalTestDB {
 
-    private final static long serialVersionUID = 1l;
-
     public static MSSQLServerDB getFromSettings(String prefix) throws SQLException {
       MSSQLServerSettingsBuilder builder = new MSSQLServerSettingsBuilder().fromSystemUsingPrefix(prefix);
       return new MSSQLServerDB(builder);
@@ -524,7 +523,9 @@ public abstract class AbstractTest {
     }
 
     public static H2MemoryDB blankDB() throws SQLException {
-      return new H2MemoryDB();
+      final H2MemoryDB h2MemoryDB = new H2MemoryDB();
+      h2MemoryDB.setLabel("Blank H2DB");
+      return h2MemoryDB;
     }
 
     private H2MemoryTestDB() {
