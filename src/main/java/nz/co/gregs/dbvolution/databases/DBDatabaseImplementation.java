@@ -90,7 +90,11 @@ import nz.co.gregs.dbvolution.utility.StringCheck;
 public abstract class DBDatabaseImplementation implements DBDatabase, Serializable, Cloneable, AutoCloseable {
 
 	private static final long serialVersionUID = 1l;
-	static final private Log LOG = LogFactory.getLog(DBDatabaseImplementation.class);
+	private static final transient Map<String, List<DBConnection>> BUSY_CONNECTIONS = new HashMap<>();
+	private static final transient Map<String, List<DBConnection>> FREE_CONNECTIONS = new HashMap<>();
+  private static final ScheduledExecutorService REGULAR_THREAD_POOL = Executors.newSingleThreadScheduledExecutor();
+	
+  static final private Log LOG = LogFactory.getLog(DBDatabaseImplementation.class);
 
 	private String driverName = "";
 	private boolean printSQLBeforeExecuting = false;
@@ -103,13 +107,10 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	private transient final Object getStatementSynchronizeObject = new Object();
 	private transient final Object getConnectionSynchronizeObject = new Object();
 	transient DBConnection transactionConnection;
-	private static final transient Map<String, List<DBConnection>> BUSY_CONNECTIONS = new HashMap<>();
-	private static final transient Map<String, List<DBConnection>> FREE_CONNECTIONS = new HashMap<>();
 	private Boolean needToAddDatabaseSpecificFeatures = true;
 	private final DatabaseConnectionSettings settings = new DatabaseConnectionSettings();
 	private boolean terminated = false;
 	private transient final List<RegularProcess> REGULAR_PROCESSORS = new ArrayList<>();
-	private static final ScheduledExecutorService REGULAR_THREAD_POOL = Executors.newSingleThreadScheduledExecutor();
 	private Throwable exception = null;
 	private transient ScheduledFuture<?> regularThreadPoolFuture;
 	private boolean hasCreatedRequiredTables = false;
@@ -395,11 +396,13 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 			DBConnection conn = null;
 			while (conn == null) {
 				if (supportsPooledConnections()) {
-					if (FREE_CONNECTIONS.isEmpty() || getFreeConnections().isEmpty()) {
-						conn = getRawConnection();
-					} else {
-						conn = getFreeConnections().get(0);
+					if (getFreeConnections().isEmpty()) {
+            final int target = Math.max(5,getBusyConnections().size());
+            for (int i = 0; i <target; i++) {
+              getRawConnection();
+            }
 					}
+          conn = getFreeConnections().get(0);
 				} else {
 					conn = getRawConnection();
 				}
@@ -1929,7 +1932,7 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	 * @param jdbcURL the jdbcURL to set
 	 */
 	final protected synchronized void setJdbcURL(String jdbcURL) {
-		if (FREE_CONNECTIONS.isEmpty()) {
+		if (getFreeConnections().isEmpty()) {
 			settings.setUrl(jdbcURL);
 		}
 	}
@@ -1938,7 +1941,7 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	 * @param username the username to set
 	 */
 	final protected synchronized void setUsername(String username) {
-		if (FREE_CONNECTIONS.isEmpty()) {
+		if (getFreeConnections().isEmpty()) {
 			getSettings().setUsername(username);
 		}
 	}
@@ -1947,7 +1950,7 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	 * @param password the password to set
 	 */
 	final protected synchronized void setPassword(String password) {
-		if (FREE_CONNECTIONS.isEmpty()) {
+		if (getFreeConnections().isEmpty()) {
 			getSettings().setPassword(password);
 		}
 	}
@@ -1998,7 +2001,8 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	}
 
 	private List<DBConnection> getFreeConnections() {
-		return getConnectionList(FREE_CONNECTIONS);
+		var got = getConnectionList(FREE_CONNECTIONS);
+    return got;
 	}
 
 	/**
