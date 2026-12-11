@@ -52,6 +52,7 @@ public class TestingDatabase extends H2MemoryDB {
 	private boolean failOnInsert = false;
 	private boolean failOnUpdate = false;
 	private boolean failOnCreateTable=false;
+	private boolean failOnDropTable=false;
 	private boolean failOnDelete = false;
 
 	public void setFailOnUpdate(boolean failOnUpdate) {
@@ -128,6 +129,10 @@ public class TestingDatabase extends H2MemoryDB {
 		this.failOnCreateTable = failOnCreateTable;
 	}
 
+	public void setFailOnDropTable(boolean failOnDropTable) {
+		this.failOnDropTable = failOnDropTable;
+	}
+
 	public void setFailOnDelete(boolean failOnDelete) {
 		this.failOnDelete = failOnDelete;
 	}
@@ -142,6 +147,10 @@ public class TestingDatabase extends H2MemoryDB {
 		}
 		if (failOnCreateTable && (action instanceof DBCreateTable)){
 			throw new SQLException("DELIBERATELY FAILING DURING CREATE TABLE");
+		}
+		if (failOnDropTable && (action instanceof DBDropTable)){
+      final SQLException exception = new SQLException("DELIBERATELY FAILING DURING DROP TABLE");
+			throw exception;
 		}
 		if (failOnDelete && (action instanceof DBDelete)){
 			throw new SQLException("DELIBERATELY FAILING DURING DELETE");
