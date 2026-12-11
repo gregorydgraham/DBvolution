@@ -96,7 +96,7 @@ public class DBAddMissingColumnsToTable extends DBAction {
 			if (columnPropertyWrapper != null && !columnPropertyWrapper.hasColumnExpression()) {
 				String columnName = columnPropertyWrapper.columnName();
 				DBDefinition definition = database.getDefinition();
-				String formattedColumnName = definition.formatColumnName(columnName);
+				String formattedColumnName = definition.formatNameForDatabase(columnName);
 				ColumnStructure got = existingColumns.get(formattedColumnName);
 				if (got == null) {
 					newColumns.add(columnPropertyWrapper);
