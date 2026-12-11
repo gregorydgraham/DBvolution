@@ -509,7 +509,7 @@ public abstract class DBDefinition implements Serializable {
 	 *
 	 * @return the object name formatted for use with this database
 	 */
-	protected String formatNameForDatabase(final String sqlObjectName) {
+	public String formatNameForDatabase(final String sqlObjectName) {
 		return sqlObjectName;
 	}
 

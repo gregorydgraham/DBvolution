@@ -182,7 +182,7 @@ class DBDefinitionWrapper extends DBDefinition {
 	}
 
 	@Override
-	protected String formatNameForDatabase(String sqlObjectName) {
+	public String formatNameForDatabase(String sqlObjectName) {
 		return base.formatNameForDatabase(sqlObjectName);
 	}
 

@@ -188,7 +188,7 @@ public class MSSQLServerDBDefinition extends DBDefinition {
 	}
 
 	@Override
-	protected String formatNameForDatabase(final String sqlObjectName) {
+	public String formatNameForDatabase(final String sqlObjectName) {
     String returnStr = sqlObjectName;
 		if (RESERVED_WORDS.contains(returnStr.toUpperCase())) {
 			returnStr =  ("O" + returnStr.hashCode()).replaceAll("^[_-]", "O").replaceAll("-", "_");

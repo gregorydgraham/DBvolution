@@ -73,7 +73,7 @@ public class PostgresDBDefinition extends DBDefinition {
 	}
 
 	@Override
-	protected String formatNameForDatabase(final String sqlObjectName) {
+	public String formatNameForDatabase(final String sqlObjectName) {
 		if (!(RESERVED_WORD_LIST.contains(sqlObjectName.toUpperCase()))) {
 			return sqlObjectName.toLowerCase();
 		} else {

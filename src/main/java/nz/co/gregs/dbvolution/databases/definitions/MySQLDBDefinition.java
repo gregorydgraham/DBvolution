@@ -141,7 +141,6 @@ public class MySQLDBDefinition extends DBDefinition {
 	}
 
 	@Override
-
 	public String formatColumnName(String columnName) {
 		return "`" + columnName + "`";
 	}

@@ -147,7 +147,7 @@ public class SQLiteDefinition extends DBDefinition implements SupportsPolygonDat
 	}
 
 	@Override
-	protected String formatNameForDatabase(final String sqlObjectName) {
+	public String formatNameForDatabase(final String sqlObjectName) {
 		if (!(RESERVED_WORDS_LIST.contains(sqlObjectName.toUpperCase()))) {
 			return sqlObjectName.replaceAll("^[_-]", "O").replaceAll("-", "_");
 		} else {

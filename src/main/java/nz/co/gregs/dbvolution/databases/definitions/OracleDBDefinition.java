@@ -107,7 +107,7 @@ public class OracleDBDefinition extends DBDefinition {
 	private final RegexReplacer REMOVE_DOTS = Regex.empty().literal(".").once().replaceWith().literal("__").getReplacer();
 
 	@Override
-	protected String formatNameForDatabase(final String sqlObjectName) {
+	public String formatNameForDatabase(final String sqlObjectName) {
 
 		final boolean shorterThan30 = sqlObjectName.length() < 30;
 		final boolean hasNoReservedWords = !(RESERVED_WORDS_LIST.contains(sqlObjectName.toUpperCase()));

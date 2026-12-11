@@ -84,28 +84,29 @@ public class JavaDBDefinition extends DBDefinition {
 	public String formatTableName(DBRow table
 	) {
 		final String sqlObjectName = table.getTableName();
-		return formatNameForJavaDB(sqlObjectName);
+		return formatNameForDatabase(sqlObjectName);
 	}
 
 	@Override
 	public String getPrimaryKeySequenceName(String table, String column
 	) {
-		return formatNameForJavaDB(super.getPrimaryKeySequenceName(table, column));
+		return formatNameForDatabase(super.getPrimaryKeySequenceName(table, column));
 	}
 
 	@Override
 	public String getPrimaryKeyTriggerName(String table, String column
 	) {
-		return formatNameForJavaDB(super.getPrimaryKeyTriggerName(table, column));
+		return formatNameForDatabase(super.getPrimaryKeyTriggerName(table, column));
 	}
 
 	@Override
 	public String formatColumnName(String column
 	) {
-		return formatNameForJavaDB(super.formatColumnName(column));
+		return formatNameForDatabase(super.formatColumnName(column));
 	}
 
-	private static String formatNameForJavaDB(final String sqlObjectName) {
+  @Override
+	public String formatNameForDatabase(final String sqlObjectName) {
 		if (sqlObjectName.length() < 30 && !(RESERVED_WORDS.contains(sqlObjectName.toUpperCase()))) {
 			return sqlObjectName.replaceAll("^[_-]", "O").replaceAll("-", "_");
 		} else {

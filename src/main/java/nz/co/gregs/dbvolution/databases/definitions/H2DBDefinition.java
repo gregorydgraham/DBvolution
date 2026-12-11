@@ -101,8 +101,13 @@ public class H2DBDefinition extends DBDefinition implements SupportsPolygonDatat
 
 	@Override
 	public String formatColumnName(String columnName) {
-		return "\"" + columnName.toUpperCase().replaceAll("\"", "\"\"") + "\"";
+		return "\"" + formatNameForDatabase(columnName) + "\"";
 	}
+
+  @Override
+  public String formatNameForDatabase(String columnName) {
+    return columnName.toUpperCase().replaceAll("\"", "\"\"");
+  }
 
 	@Override
 	protected String getDatabaseDataTypeOfQueryableDatatype(QueryableDatatype<?> qdt) {
