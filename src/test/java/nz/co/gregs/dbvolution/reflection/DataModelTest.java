@@ -475,7 +475,10 @@ public class DataModelTest extends AbstractTest {
 		knownKeys.add("class nz.co.gregs.dbvolution.DBDatabaseClusterTest$DBDatabaseClusterTestTrackedTable");
 		knownKeys.add("class nz.co.gregs.dbvolution.DBMigrationTest$MigrateHeroesAndSelectedVilliansToFight");
 		knownKeys.add("class nz.co.gregs.dbvolution.actions.DBInsertTest$testDefaultValuesAreConsistentInCluster");
-		knownKeys.add("class nz.co.gregs.dbvolution.databases.metadata.MySQLDBDatabaseMetaData$STGeometryColumns");
+		knownKeys.add("class nz.co.gregs.dbvolution.databases.metadata.MySQLDBDatabaseMetaData$STGeometryColumns");  
+    knownKeys.add("class nz.co.gregs.dbvolution.actions.DBDeleteTest$TestDeleteAllFails");
+    knownKeys.add("class nz.co.gregs.dbvolution.actions.DBDeleteTest$TestSneakyDeleteAllFails");
+
 
 		// Store the number found for use later
 		final int numberOfClassesFound = foundKeys.size();
@@ -642,6 +645,8 @@ public class DataModelTest extends AbstractTest {
 		knownKeys.add("nz.co.gregs.dbvolution.DBDatabaseTest.RequiredTableShouldBeCreatedAutomatically");
 		knownKeys.add("nz.co.gregs.dbvolution.actions.DBInsertTest.testDefaultValuesAreConsistentInCluster");
 		knownKeys.add("nz.co.gregs.dbvolution.databases.metadata.MySQLDBDatabaseMetaData.STGeometryColumns");
+    knownKeys.add("nz.co.gregs.dbvolution.actions.DBDeleteTest.TestDeleteAllFails");
+    knownKeys.add("nz.co.gregs.dbvolution.actions.DBDeleteTest.TestSneakyDeleteAllFails");
 
 		// Store the number found for use later
 		final int numberOfFoundClasses = foundClasses.size();
