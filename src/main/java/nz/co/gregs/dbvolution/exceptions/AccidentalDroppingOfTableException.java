@@ -16,22 +16,24 @@
 package nz.co.gregs.dbvolution.exceptions;
 
 /**
+ * Accidental Dropping Of Table Exception.
  *
- * <p style="color: #F90;">Support DBvolution at
- * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
+ * <p>
+ * Accidental Dropping Of Table Detected: Dropping a table is virtually never the solution to your problem. If, however,
+ * you really want to do this, enable dropping of tables with the 
+ * {@link nz.co.gregs.dbvolution.databases.DBDatabase#preventDroppingOfTables(boolean) } method.</p>
  *
  * @author Gregory Graham
  */
 public class AccidentalDroppingOfTableException extends DBRuntimeException {
 
-	private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-	/**
-	 * Thrown when attempting to drop a table without first explicitly allowing
-	 * it.
-	 *
-	 */
-	public AccidentalDroppingOfTableException() {
-		super("Accidental Dropping Of Table Detected: Dropping a table is virtually never the solution to your problem.  If, however, you really want to do this, enable dropping of tables with the DBDatabase.preventDroppingOfTables(bool) method.");
-	}
+  /**
+   * Thrown when attempting to drop a table without first explicitly allowing it.
+   *
+   */
+  public AccidentalDroppingOfTableException() {
+    super("Accidental Dropping Of Table Detected: Dropping a table is virtually never the solution to your problem.  If, however, you really want to do this, enable dropping of tables with the DBDatabase.preventDroppingOfTables(bool) method.");
+  }
 }
