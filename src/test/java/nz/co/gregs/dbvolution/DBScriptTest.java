@@ -108,23 +108,13 @@ public class DBScriptTest extends AbstractTest {
 		assertThat(
 				allMarques2.size(),
 				is(allMarques.size()));
-	}
+}
 
 	@Test
 	public void testExceptionThrowing() throws Exception {
 		DBScript script = new ScriptThatThrowsAnException();
 		ExceptionThrownDuringTransaction assertThrows = Assert.assertThrows(ExceptionThrownDuringTransaction.class, ()->script.test(database));
 		assertThat(assertThrows.getCause(), is(instanceOf(IndexOutOfBoundsException.class)));
-		
-//		List<Marque> allMarques = database.getDBTable(new Marque()).setBlankQueryAllowed(true).getAllRows();
-//
-//		thrown.expect(ExceptionThrownDuringTransaction.class);
-//		DBScript script = new ScriptThatThrowsAnException();
-//		DBActionList result = script.test(database);
-//		List<Marque> allMarques2 = database.getDBTable(new Marque()).setBlankQueryAllowed(true).getAllRows();
-//		assertThat(
-//				allMarques2.size(),
-//				is(allMarques.size()));
 	}
 
 	/**
