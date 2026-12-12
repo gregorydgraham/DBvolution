@@ -34,6 +34,8 @@ import nz.co.gregs.dbvolution.utility.TableSet;
 import java.io.Serializable;
 import java.lang.reflect.InvocationTargetException;
 import java.sql.SQLException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import nz.co.gregs.dbvolution.exceptions.NoAvailableDatabaseException;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -76,6 +78,7 @@ public class ClusterDetails implements Serializable {
 	private transient final Set<DBRow> requiredTables;
 	private transient final Set<DBRow> trackedTables = Collections.synchronizedSet(new HashSet<DBRow>());
 	private transient final Map<DBDatabase, Queue<DBAction>> queuedActions = Collections.synchronizedMap(new HashMap<DBDatabase, Queue<DBAction>>(0));
+  private transient final Map<String, Instant> SYNCHRONISATION_TIMES = Collections.synchronizedMap(new HashMap<String, Instant>(2));
 
 	private transient final PreferencesImproved prefs = PreferencesImproved.userNodeForPackage(this.getClass());
 	private String clusterLabel = "NotDefined";
@@ -720,16 +723,27 @@ public class ClusterDetails implements Serializable {
 
 	public void waitUntilDatabaseHasSynchronised(DBDatabase database, long timeoutInMilliseconds) {
 		synchronisingLock.lock();
+    Instant start = Instant.now();
 		try {
-			if (isEligibleForSynchronizing(database) && getStatusOf(database) != DBDatabaseCluster.Status.READY) {
-				if (timeoutInMilliseconds > 0) {
-					aDatabaseHasBeenSynchronised.await(timeoutInMilliseconds, TimeUnit.MILLISECONDS);
-				} else {
-					while (clusterContains(database) && getStatusOf(database) != DBDatabaseCluster.Status.READY && stillRunning) {
-						aDatabaseHasBeenSynchronised.await(100, TimeUnit.MILLISECONDS);
-					}
-				}
-			}
+      if (isEligibleForSynchronizing(database) && getStatusOf(database) != DBDatabaseCluster.Status.READY) {
+        if (timeoutInMilliseconds > 0) {
+          do {
+            aDatabaseHasBeenSynchronised.await(100, TimeUnit.MILLISECONDS);
+          } while (stillRunning
+                  && clusterContains(database)
+                  && getStatusOf(database) != DBDatabaseCluster.Status.READY
+                  && isCurrentlySynchronising(database) // sanity check
+                  && Duration.between(start, Instant.now()).toMillis() < timeoutInMilliseconds);
+        } else {
+          do {
+            aDatabaseHasBeenSynchronised.await(100, TimeUnit.MILLISECONDS);
+          } while (clusterContains(database)
+                  && getStatusOf(database) != DBDatabaseCluster.Status.READY
+                  && stillRunning
+                  && isCurrentlySynchronising(database) // sanity check
+                  );
+        }
+      }
 		} catch (InterruptedException ex) {
 			Logger.getLogger(ClusterDetails.class.getName()).log(Level.SEVERE, null, ex);
 		} finally {
@@ -749,6 +763,8 @@ public class ClusterDetails implements Serializable {
 			addedDBs = members.getDatabases(DBDatabaseCluster.Status.UNSYNCHRONISED);
 			for (DBDatabase db : addedDBs) {
 				if (stillRunning) {
+          // note that we've started synchronising
+          updateSynchronisationProgress(db);
 					//Do The Synchronising...
 					synchronizeSecondaryDatabase(db);
 				}
@@ -782,9 +798,14 @@ public class ClusterDetails implements Serializable {
 									LOG.log(Level.FINEST, "{0} INCLUDES TABLE: {1}", new Object[]{clusterLabel, tableName});
 									// Make sure it exists in the new database
 									if (secondary.tableExists(table) == true) {
+										LOG.log(Level.FINEST, "{0} UPDATING TABLE STRUCTURE FROM {1}: {2}", new Object[]{clusterLabel, secondaryLabel, tableName});
+										secondary.updateTableToMatchDBRow(table);
+										LOG.log(Level.FINEST, "{0} UPDATING TABLE STRUCTURE FROM {1}: {2}", new Object[]{clusterLabel, secondaryLabel, tableName});
+                    // there should be an if(tableStructureCorrect) check here but that method doesn't exist and would
+                    // be slow whereas updateTableToMatchRow() **should** have already done all the checking
 										LOG.log(Level.FINEST, "{0} REMOVING DATA FROM {1}: {2}", new Object[]{clusterLabel, secondaryLabel, tableName});
-										secondary.preventDroppingOfTables(false);
-										secondary.dropTable(table);
+                    secondary.setPreventAccidentalDeletingAllRowsFromTable(false);
+                    secondary.deleteAllRowsFromTable(table);
 										LOG.log(Level.FINEST, "{0} REMOVED DATA FROM {1}: {2}", new Object[]{clusterLabel, secondaryLabel, tableName});
 									}
 									LOG.log(Level.FINEST, "{0} CREATING ON {1}: {2}", new Object[]{clusterLabel, secondaryLabel, tableName});
@@ -804,6 +825,7 @@ public class ClusterDetails implements Serializable {
 												final DBTable<DBRow> secondaryTable = secondary.getDBTable(table);
 												try {
 													secondaryTable.insert(allRows);
+                          updateSynchronisationProgress(secondary);
 													LOG.log(Level.FINEST, "{0} FILLED TABLE ON {1}:{2}", new Object[]{clusterLabel, secondaryLabel, tableName});
 												} catch (SQLException ex) {
 													proceedWithSynchronization = false;
@@ -875,6 +897,7 @@ public class ClusterDetails implements Serializable {
 				while (queue != null && !queue.isEmpty()) {
 					DBAction action = queue.remove();
 					db.executeDBAction(action);
+          updateSynchronisationProgress(db);
 				}
 				try {
 					if (hasReadyDatabases()) {
@@ -962,4 +985,17 @@ public class ClusterDetails implements Serializable {
 	public boolean isShuttingDown() {
 		return !stillRunning;
 	}
+
+  private void updateSynchronisationProgress(DBDatabase db) {
+    SYNCHRONISATION_TIMES.put(db.getSettings().encode(), Instant.now());
+  }
+
+  private boolean isCurrentlySynchronising(DBDatabase database) {
+    Instant then = SYNCHRONISATION_TIMES.get(database.getSettings().encode());
+    if (then == null) {
+      return false;
+    }
+    final long duration = Duration.between(then, Instant.now()).toMinutes();
+    return duration < 10;
+  }
 }
