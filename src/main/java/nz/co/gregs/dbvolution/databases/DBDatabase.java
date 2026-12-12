@@ -149,7 +149,7 @@ public interface DBDatabase extends Serializable {
 
 	public void handleErrorDuringExecutingSQL(DBDatabase suspectDatabase, Throwable sqlException, String sqlString);
 
-	void deleteAllRowsFromTable(DBRow table) throws SQLException;
+	void deleteAllRowsFromTable(DBRow table) throws SQLException, AccidentalDeletingAllRowsFromTableException;
 
 	boolean supportsGeometryTypesFullyInSchema();
 
@@ -697,7 +697,8 @@ public interface DBDatabase extends Serializable {
 	 * @return a DBActionList of all the actions performed
 	 * @throws SQLException database exceptions
 	 */
-	DBActionList delete(DBRow... rows) throws SQLException;
+	DBActionList delete(DBRow... rows) 
+          throws SQLException, AccidentalBlankQueryException, AccidentalDeletingAllRowsFromTableException;
 
 	DBDatabase copy();
 
