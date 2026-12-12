@@ -116,7 +116,7 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	private boolean hasCreatedRequiredTables = false;
 	private boolean quietExceptionsPreference = false;
 	private boolean preventAccidentalDeletingAllRowFromTable = true;
-  private DataModel dataModel = null;
+  private transient DataModel dataModel = null;
 
 	{
 		Runtime.getRuntime().addShutdownHook(new StopDatabase(this));
@@ -528,9 +528,6 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	 */
 	public DBActionList save(DBRow row) throws SQLException {
 		return insertOrUpdate(row);
-//		DBActionList changes = new DBActionList();
-//		changes.addAll(insertOrUpdate(row));
-//		return changes;
 	}
 
 	/**
@@ -543,8 +540,6 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	 */
 	public DBActionList save(DBRow... rows) throws SQLException {
 		return insertOrUpdate(rows);
-//		final DBActionList save = save(Arrays.asList(rows));
-//		return save;
 	}
 
 	/**
@@ -557,11 +552,6 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	 */
 	public DBActionList save(Collection<DBRow> rows) throws SQLException {
 		return insertOrUpdate(rows);
-//		DBActionList actions = new DBActionList();
-//		for (DBRow row : rows) {
-//			actions.addAll(save(row));
-//		}
-//		return actions;
 	}
 
 	/**
@@ -665,9 +655,13 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	 * @param rows a list of DBRows
 	 * @return a DBActionList of all the actions performed
 	 * @throws SQLException database exceptions
+   * @throws AccidentalBlankQueryException
+   * @throws AccidentalDeletingAllRowsFromTableException
 	 */
 	@Override
-	public final DBActionList delete(DBRow... rows) throws SQLException {
+	public final DBActionList delete(DBRow... rows) 
+          throws SQLException, AccidentalBlankQueryException, AccidentalDeletingAllRowsFromTableException 
+  {
 		DBActionList changes = new DBActionList();
 		for (DBRow row : rows) {
 			changes.addAll(getDBTable(row).delete(row));
@@ -1895,6 +1889,7 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	 * @param examples DBRow subclasses that provide extra criteria
 	 * @return A list of the DBreports generated
 	 * @throws SQLException database exceptions
+   * @throws nz.co.gregs.dbvolution.exceptions.UnableToInstantiateDBReportSubclassException
 	 */
 	@Override
 	public <A extends DBReport> List<A> getAllRows(A report, DBRow... examples) 
@@ -2209,13 +2204,14 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 		}
 	}
 
-	protected synchronized void preventAccidentalDeletingAllRowsFromTable(DBAction action) throws AccidentalDroppingOfTableException {
-		if (preventAccidentalDeletingAllRowFromTable && action.getIntent().isDeleteAllRows()) {
-			throw new AccidentalDeletingAllRowsFromTableException();
-		} else {
-			preventAccidentalDeletingAllRowFromTable = true;
-		}
-	}
+  protected synchronized void preventAccidentalDeletingAllRowsFromTable(DBAction action)
+          throws AccidentalDeletingAllRowsFromTableException {
+    if (preventAccidentalDeletingAllRowFromTable && action.getIntent().isDeleteAllRows()) {
+      throw new AccidentalDeletingAllRowsFromTableException();
+    } else {
+      preventAccidentalDeletingAllRowFromTable = true;
+    }
+  }
 
 	@Override
 	public void setPreventAccidentalDeletingAllRowsFromTable(boolean b) {
@@ -2223,7 +2219,8 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 	}
 
 	@Override
-	public void deleteAllRowsFromTable(DBRow table) throws SQLException {
+	public void deleteAllRowsFromTable(DBRow table) 
+          throws SQLException, AccidentalDeletingAllRowsFromTableException {
 		executeDBAction(new DBDeleteAll(table));
 	}
 
