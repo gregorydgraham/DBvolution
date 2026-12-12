@@ -16,18 +16,24 @@
 package nz.co.gregs.dbvolution.exceptions;
 
 /**
+ * Accidental Deleting Of All Rows In Table Exception.
+ *
+ * <p>
+ * Deleting the contents of a table is virtually never the solution to your problem. If, however, you really want to do
+ * this, enable dropping of tables with the
+ * {@link nz.co.gregs.dbvolution.databases.DBDatabase#setPreventAccidentalDeletingAllRowsFromTable(boolean)} method.
+ *
  * @author Gregory Graham
  */
 public class AccidentalDeletingAllRowsFromTableException extends DBRuntimeException {
 
-	private static final long serialVersionUID = 1L;
+  private static final long serialVersionUID = 1L;
 
-	/**
-	 * Thrown when attempting to drop a table without first explicitly allowing
-	 * it.
-	 *
-	 */
-	public AccidentalDeletingAllRowsFromTableException() {
-		super("Accidental Deleting Of All Rows In Table Detected: Deleting the contents of a table is virtually never the solution to your problem.  If, however, you really want to do this, enable dropping of tables with the DBDatabase.preventDroppingOfTables(bool) method.");
-	}
+  /**
+   * Thrown when attempting to drop a table without first explicitly allowing it.
+   *
+   */
+  public AccidentalDeletingAllRowsFromTableException() {
+    super("Accidental Deleting Of All Rows In Table Detected: Deleting the contents of a table is virtually never the solution to your problem.  If, however, you really want to do this, enable dropping of tables with the DBDatabase.preventDroppingOfTables(bool) method.");
+  }
 }
