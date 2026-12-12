@@ -286,7 +286,9 @@ public class DBDatabaseHandle implements DBDatabase {
 	}
 
 	@Override
-	public DBActionList delete(DBRow... rows) throws SQLException {
+	public DBActionList delete(DBRow... rows) 
+          throws SQLException, AccidentalBlankQueryException, AccidentalDeletingAllRowsFromTableException 
+  {
 		return wrappedDatabase.delete(rows);
 	}
 
@@ -669,7 +671,7 @@ public class DBDatabaseHandle implements DBDatabase {
 	}
 
 	@Override
-	public void deleteAllRowsFromTable(DBRow table) throws SQLException {
+	public void deleteAllRowsFromTable(DBRow table) throws SQLException, AccidentalDeletingAllRowsFromTableException {
 		wrappedDatabase.deleteAllRowsFromTable(table);
 	}
 
