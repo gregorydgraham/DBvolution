@@ -22,6 +22,7 @@ import nz.co.gregs.dbvolution.databases.DBDatabase;
 import nz.co.gregs.dbvolution.DBRow;
 import nz.co.gregs.dbvolution.databases.QueryIntention;
 import nz.co.gregs.dbvolution.datatypes.QueryableDatatype;
+import nz.co.gregs.dbvolution.exceptions.NoAvailableDatabaseException;
 
 /**
  * Provides support for the abstract concept of deleting rows.
@@ -109,23 +110,7 @@ public abstract class DBDelete extends DBAction {
 	 * @throws SQLException Database actions can throw SQLException
 	 */
 	public static DBActionList getDeletes(DBDatabase db, DBRow... rows) throws SQLException {
-		DBActionList actions = new DBActionList();
-		for (DBRow row : rows) {
-			if (row.getDefined()) {
-				final List<QueryableDatatype<?>> primaryKeys = row.getPrimaryKeys();
-				if (primaryKeys == null || primaryKeys.isEmpty()) {
-					DBDeleteUsingAllColumns allCols = new DBDeleteUsingAllColumns(row);
-					actions.addAll(allCols.getActions(db, row));
-				} else {
-					DBDeleteByPrimaryKey pk = new DBDeleteByPrimaryKey(row);
-					actions.addAll(pk.getActions(db, row));
-				}
-			} else {
-				DBDeleteByExample example = new DBDeleteByExample(row);
-				actions.addAll(example.getActions(db, row));
-			}
-		}
-		return actions;
+		return getDeletesInternal(db, List.of(rows));
 	}
 
 	/**
@@ -147,24 +132,33 @@ public abstract class DBDelete extends DBAction {
 	 * @throws SQLException Database actions can throw SQLException
 	 */
 	public static DBActionList getDeletes(DBDatabase db, Collection<? extends DBRow> rows) throws SQLException {
-		DBActionList actions = new DBActionList();
-		for (DBRow row : rows) {
-			if (row.getDefined()) {
-				final List<QueryableDatatype<?>> primaryKeys = row.getPrimaryKeys();
-				if (primaryKeys == null || primaryKeys.isEmpty()) {
-					DBDeleteUsingAllColumns allCols = new DBDeleteUsingAllColumns(row);
-					actions.addAll(allCols.getActions(db, row));
-				} else {
-					DBDeleteByPrimaryKey pk = new DBDeleteByPrimaryKey(row);
-					actions.addAll(pk.getActions(db, row));
-				}
-			} else {
-				DBDeleteByExample example = new DBDeleteByExample(row);
-				actions.addAll(example.getActions(db, row));
-			}
-		}
-		return actions;
+		return getDeletesInternal(db, rows);
 	}
+
+  private static DBActionList getDeletesInternal(DBDatabase db, Collection<? extends DBRow> rows) throws SQLException, NoAvailableDatabaseException {
+    DBActionList actions = new DBActionList();
+    for (DBRow row : rows) {
+      if (row.willCreateBlankQuery(db.getDefinition())) {
+        var deleteAll = new DBDeleteAll(row);
+        actions.addAll(deleteAll.getActions(db, row));
+      } else {
+        if (row.getDefined()) {
+          final List<QueryableDatatype<?>> primaryKeys = row.getPrimaryKeys();
+          if (primaryKeys == null || primaryKeys.isEmpty()) {
+            DBDeleteUsingAllColumns allCols = new DBDeleteUsingAllColumns(row);
+            actions.addAll(allCols.getActions(db, row));
+          } else {
+            DBDeleteByPrimaryKey pk = new DBDeleteByPrimaryKey(row);
+            actions.addAll(pk.getActions(db, row));
+          }
+        } else {
+          DBDeleteByExample example = new DBDeleteByExample(row);
+          actions.addAll(example.getActions(db, row));
+        }
+      }
+    }
+    return actions;
+  }
 
 	/**
 	 * Returns the list of actions required to delete the row supplied on the
