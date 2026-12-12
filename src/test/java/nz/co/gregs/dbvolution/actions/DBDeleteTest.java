@@ -19,6 +19,7 @@ import nz.co.gregs.dbvolution.DBRow;
 import nz.co.gregs.dbvolution.annotations.*;
 import nz.co.gregs.dbvolution.datatypes.*;
 import nz.co.gregs.dbvolution.exceptions.AccidentalBlankQueryException;
+import nz.co.gregs.dbvolution.exceptions.AccidentalDeletingAllRowsFromTableException;
 import nz.co.gregs.dbvolution.generic.AbstractTest;
 import static org.hamcrest.Matchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -63,14 +64,25 @@ public class DBDeleteTest extends AbstractTest {
 		try {
 			database.delete(new TestDeleteThrowsExceptionOnBlankRow());
 			Assert.fail("Should have thrown an AccidentalBlankQueryException");
-		} catch (AccidentalBlankQueryException abq) {
-			// successfully threw an exception
-		} catch (Exception exp) {
-			Assert.fail("Should have thrown an AccidentalBlankQueryException");
-		} finally {
-			database.preventDroppingOfTables(false);
-			database.dropTableNoExceptions(row);
-		}
+    } catch (AccidentalBlankQueryException | AccidentalDeletingAllRowsFromTableException abq) {
+      // successfully threw an exception
+    } catch (Exception exp) {
+      Assert.fail("Should have thrown an AccidentalDeletingAllRowsFromTableException");
+    }
+
+    // setting the appropriate permission should allow it to work
+    try {
+      database.setPreventAccidentalDeletingAllRowsFromTable(false);
+      database.delete(new TestDeleteThrowsExceptionOnBlankRow());
+    } catch (AccidentalBlankQueryException | AccidentalDeletingAllRowsFromTableException abq) {
+      Assert.fail("Should NOT have thrown an AccidentalBlankQueryException");
+    }
+    catch (Exception exp) {
+      Assert.fail("Should NOT have thrown an exception");
+    }
+
+		database.preventDroppingOfTables(false);
+		database.dropTableNoExceptions(row);
 
 	}
 
@@ -103,6 +115,71 @@ public class DBDeleteTest extends AbstractTest {
 		database.dropTableNoExceptions(row);
 	}
 
+	@Test
+	public void testDeleteAllWithoutPermissionFails() throws Exception {
+		TestDeleteAllFails row = new TestDeleteAllFails();
+		TestDeleteAllFails row2 = new TestDeleteAllFails();
+
+		database.preventDroppingOfTables(false);
+		database.dropTableNoExceptions(row);
+
+		database.createTable(row);
+
+		row.name.setValue("First Row");
+		row2.name.setValue("Second Row");
+		database.insert(row);
+		assertThat(row.pk_uid.getValue(), is(1L));
+		database.insert(row2);
+		assertThat(row2.pk_uid.getValue(), is(2L));
+		final Long pkValue = row2.pk_uid.getValue();
+		TestDeleteAllFails gotRow2 = database.getDBTable(row2).getRowsByPrimaryKey(pkValue).get(0);
+		assertThat(gotRow2.pk_uid.getValue(), is(2L));
+    
+    final TestDeleteAllFails testDeleteAllFails = new TestDeleteAllFails();
+    assertThat(database.getCount(testDeleteAllFails), is(2l));
+    try {
+      database.deleteAllRowsFromTable(testDeleteAllFails);
+      Assert.fail("SHOULD HAVE THROWN AN AccidentalDeletingAllRowsFromTableException");
+    } catch (AccidentalDeletingAllRowsFromTableException ex) {
+      // success
+    }
+    database.preventDroppingOfTables(false);
+    database.dropTableNoExceptions(row);
+  }
+
+	@Test
+	public void testSneakyDeleteAllWithoutPermissionFails() throws Exception {
+		TestSneakyDeleteAllFails row = new TestSneakyDeleteAllFails();
+		TestSneakyDeleteAllFails row2 = new TestSneakyDeleteAllFails();
+
+		database.preventDroppingOfTables(false);
+		database.dropTableNoExceptions(row);
+
+		database.createTable(row);
+
+		row.name.setValue("First Row");
+		row2.name.setValue("Second Row");
+		database.insert(row);
+		assertThat(row.pk_uid.getValue(), is(1L));
+		database.insert(row2);
+		assertThat(row2.pk_uid.getValue(), is(2L));
+		final Long pkValue = row2.pk_uid.getValue();
+		var gotRow2 = database.getDBTable(row2).getRowsByPrimaryKey(pkValue).get(0);
+		assertThat(gotRow2.pk_uid.getValue(), is(2L));
+    
+    final TestSneakyDeleteAllFails testDeleteAllFails = new TestSneakyDeleteAllFails();
+    assertThat(database.getCount(testDeleteAllFails), is(2l));
+    try {
+      database.delete(testDeleteAllFails);
+      Assert.fail("SHOULD HAVE THROWN AN AccidentalDeletingAllRowsFromTableException");
+    } catch (AccidentalDeletingAllRowsFromTableException ex) {
+      // success
+    }
+    
+    database.preventDroppingOfTables(false);
+    database.dropTableNoExceptions(row);
+  }
+
 	public static class TestDeleteThrowsExceptionOnBlankRow extends DBRow {
 
 		private static final long serialVersionUID = 1L;
@@ -117,6 +194,34 @@ public class DBDeleteTest extends AbstractTest {
 	}
 
 	public static class TestDeleteAll extends DBRow {
+
+		private static final long serialVersionUID = 1L;
+
+		@DBPrimaryKey
+		@DBColumn
+		@DBAutoIncrement
+		public DBInteger pk_uid = new DBInteger();
+
+		@DBColumn
+		public DBString name = new DBString();
+
+	}
+
+	public static class TestDeleteAllFails extends DBRow {
+
+		private static final long serialVersionUID = 1L;
+
+		@DBPrimaryKey
+		@DBColumn
+		@DBAutoIncrement
+		public DBInteger pk_uid = new DBInteger();
+
+		@DBColumn
+		public DBString name = new DBString();
+
+	}
+
+	public static class TestSneakyDeleteAllFails extends DBRow {
 
 		private static final long serialVersionUID = 1L;
 
