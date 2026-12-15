@@ -28,7 +28,7 @@ import nz.co.gregs.dbvolution.exceptions.IncorrectRowProviderInstanceSuppliedExc
 import nz.co.gregs.dbvolution.exceptions.UnexpectedNumberOfRowsException;
 import nz.co.gregs.dbvolution.expressions.SortProvider;
 import nz.co.gregs.dbvolution.internal.query.QueryOptions;
-import nz.co.gregs.separatedstring.util.MapList;
+import nz.co.gregs.dbvolution.utility.MapList;
 
 /**
  * DBTable provides features for making simple queries on the database.
