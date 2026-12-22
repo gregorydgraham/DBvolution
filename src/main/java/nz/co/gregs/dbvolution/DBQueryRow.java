@@ -22,6 +22,7 @@ import java.util.*;
 import nz.co.gregs.dbvolution.internal.query.QueryDetails;
 import nz.co.gregs.separatedstring.Builder;
 import nz.co.gregs.separatedstring.Encoder;
+import nz.co.gregs.separatedstring.KeyValue;
 
 /**
  * Contains all the instances of DBRow that are associated with one line of a
@@ -333,7 +334,12 @@ public class DBQueryRow extends HashMap<Class<? extends DBRow>, DBRow> {
 			return original.getKey().getCanonicalName().compareTo(other.getKey().getCanonicalName());
 		});
 		for (Entry<Class<? extends DBRow>, DBRow> entry : entryList) {
-			encoder.add(entry.getKey().toString(),entry.getValue().toString());
+      encoder.add(
+              KeyValue.of(
+                      entry.getKey().toString(),
+                      entry.getValue().toString()
+              )
+      );
 		}
 
 		var entrySet2 = expressionColumnValues.entrySet();
@@ -342,7 +348,12 @@ public class DBQueryRow extends HashMap<Class<? extends DBRow>, DBRow> {
 			return original.getKey().toString().compareTo(other.getKey().toString());
 		});
 		for (Entry<Object, QueryableDatatype<?>> entry2 : entryList2) {
-			encoder.add(entry2.getKey().toString(),entry2.getValue().toString());
+      encoder.add(
+              KeyValue.of(
+                      entry2.getKey().toString(),
+                      entry2.getValue().toString()
+              )
+      );
 		}
 
 
