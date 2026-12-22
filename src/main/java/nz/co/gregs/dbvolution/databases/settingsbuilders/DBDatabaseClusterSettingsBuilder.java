@@ -30,6 +30,7 @@
  */
 package nz.co.gregs.dbvolution.databases.settingsbuilders;
 
+import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -112,6 +113,10 @@ public class DBDatabaseClusterSettingsBuilder extends AbstractSettingsBuilder<DB
 				+ settings.getDatabaseName()
 				+ encodeExtras(settings, "?", "=", "&", "");
 	}
+  
+  public DBDatabaseCluster buildCluster() throws SQLException{
+    return new DBDatabaseCluster(this);
+  }
 
 	@Override
 	public DBDatabaseCluster getDBDatabase() throws Exception {
