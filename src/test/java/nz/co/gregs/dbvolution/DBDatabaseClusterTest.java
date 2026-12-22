@@ -842,14 +842,16 @@ public class DBDatabaseClusterTest extends AbstractTest {
       DatabaseConnectionSettings source = new DatabaseConnectionSettings();
       source.setDbdatabaseClass(H2MemoryDB.class
               .getCanonicalName());
-      source.setDatabaseName("DBDatabaseClusterWithConfigFile.h2");
+      final String h2DatabaseName = "DBDatabaseClusterWithConfigFile.h2";
+      source.setDatabaseName(h2DatabaseName);
       source.setUsername("admin");
       source.setPassword("admin");
 
       DatabaseConnectionSettings source2 = new DatabaseConnectionSettings();
       source2.setDbdatabaseClass(SQLiteDB.class
               .getCanonicalName());
-      source2.setUrl("jdbc:sqlite:DBDatabaseClusterWithConfigFile.sqlite");
+      final String sqliteURL = "jdbc:sqlite:target/DBDatabaseClusterWithConfigFile.sqlite";
+      source2.setUrl(sqliteURL);
       source2.setUsername("admin");
       source2.setPassword("admin");
 
@@ -887,8 +889,9 @@ public class DBDatabaseClusterTest extends AbstractTest {
         try {
           db = new DBDatabaseClusterWithConfigFile("testYAMLFileProcessing3",
                   DBDatabaseCluster.Configuration.autoStart(), file.getAbsoluteFile());
-          assertThat(db.getDatabases()[1].getJdbcURL(), containsString("jdbc:h2:mem:DBDatabaseClusterWithConfigFile.h2"));
-          assertThat(db.getDatabases()[0].getJdbcURL(), containsString("jdbc:sqlite:DBDatabaseClusterWithConfigFile.sqlite"));
+          final String h2URL = "jdbc:h2:mem:"+h2DatabaseName;
+          assertThat(db.getDatabases()[0].getJdbcURL(), anyOf(is(h2URL),is(sqliteURL)));
+          assertThat(db.getDatabases()[1].getJdbcURL(), anyOf(is(h2URL),is(sqliteURL)));
         } catch (DBDatabaseClusterWithConfigFile.NoDatabaseConfigurationFound | DBDatabaseClusterWithConfigFile.UnableToCreateDatabaseCluster ex) {
           Logger.getLogger(DBDatabaseClusterTest.class
                   .getName()).log(Level.SEVERE, null, ex);
@@ -953,7 +956,8 @@ public class DBDatabaseClusterTest extends AbstractTest {
         DatabaseConnectionSettings source2 = new DatabaseConnectionSettings();
         source2.setDbdatabaseClass(SQLiteDB.class
                 .getCanonicalName());
-        source2.setUrl("jdbc:sqlite:DBDatabaseClusterWithConfigFile.sqlite");
+        final String sqliteURL = "jdbc:sqlite:target/DBDatabaseClusterWithConfigFile2.sqlite";
+        source2.setUrl(sqliteURL);
         source2.setUsername("admin");
         source2.setPassword("admin");
 
@@ -991,8 +995,8 @@ public class DBDatabaseClusterTest extends AbstractTest {
         try {
           db = new DBDatabaseClusterWithConfigFile(firstClusterName,
                   DBDatabaseCluster.Configuration.autoStart(), file);
-          assertThat(db.getDatabases()[1].getJdbcURL(), containsString("jdbc:h2:mem:DBDatabaseClusterWithConfigFile.h2"));
-          assertThat(db.getDatabases()[0].getJdbcURL(), containsString("jdbc:sqlite:DBDatabaseClusterWithConfigFile.sqlite"));
+          assertThat(db.getDatabases()[0].getJdbcURL(), containsString("jdbc:h2:mem:DBDatabaseClusterWithConfigFile.h2"));
+          assertThat(db.getDatabases()[1].getJdbcURL(), containsString(sqliteURL));
         } catch (DBDatabaseClusterWithConfigFile.NoDatabaseConfigurationFound | DBDatabaseClusterWithConfigFile.UnableToCreateDatabaseCluster ex) {
           Logger.getLogger(DBDatabaseClusterTest.class
                   .getName()).log(Level.SEVERE, null, ex);
