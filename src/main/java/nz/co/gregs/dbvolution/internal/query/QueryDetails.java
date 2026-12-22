@@ -729,12 +729,12 @@ public class QueryDetails implements DBQueryable, Serializable {
 	}
 
 	protected String assembleSQLQuery(DBDefinition defn, StringBuilder selectClause, StringBuilder fromClause, StringBuilder whereClause, String rawSQLClauseFinal, String groupByClauseSQL, String havingClause, String orderByClauseFinal, QueryOptions options1, QueryState queryState) {
-		return defn.doWrapQueryForPaging(
-				Builder
-						.lineSeparated()
-						.withBlanksTrimmed()
-            .encoder()
-						.add(selectClause.toString())
+    final Encoder encoder = Builder
+            .lineSeparated()
+            .withBlanksTrimmed()
+            .withSkippingBlanks()
+            .encoder();
+    encoder.add(selectClause.toString())
 						.add(fromClause.toString())
 						.add(whereClause.toString())
 						.add(rawSQLClauseFinal)
@@ -742,8 +742,10 @@ public class QueryDetails implements DBQueryable, Serializable {
 						.add(havingClause)
 						.add(orderByClauseFinal)
 						.add(options1.getRowLimit() > 0 ? defn.getLimitRowsSubClauseAfterWhereClause(queryState, options1) : "")
-						.add(defn.endSQLStatement()).encode(),
-				options1);
+						.add(defn.endSQLStatement());
+    final String encoded = encoder.encode();
+    final String wrapped = defn.doWrapQueryForPaging(encoded, options1);
+		return wrapped;
 	}
 
 	private synchronized void initialiseQueryGraph() {
