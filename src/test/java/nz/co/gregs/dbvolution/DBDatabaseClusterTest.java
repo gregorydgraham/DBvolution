@@ -83,7 +83,7 @@ public class DBDatabaseClusterTest extends AbstractTest {
   }
 
   @Test
-  public synchronized void testAutomaticDataCreation() throws SQLException, InterruptedException {
+  public synchronized void testAutomaticDataCreation() throws SQLException {
     final DBDatabaseClusterTestTable testTable = new DBDatabaseClusterTestTable();
 
     try (DBDatabaseCluster cluster = DBDatabaseCluster.randomManualCluster(database)) {
@@ -163,7 +163,7 @@ public class DBDatabaseClusterTest extends AbstractTest {
   }
 
   @Test
-  public synchronized void testAutomaticDataUpdating() throws SQLException, InterruptedException, UnexpectedNumberOfRowsException {
+  public synchronized void testAutomaticDataUpdating() throws SQLException, UnexpectedNumberOfRowsException {
     final DBDatabaseClusterTestTable2 testTable = new DBDatabaseClusterTestTable2();
 
     try (DBDatabaseCluster cluster = DBDatabaseCluster.randomManualCluster(database)) {
