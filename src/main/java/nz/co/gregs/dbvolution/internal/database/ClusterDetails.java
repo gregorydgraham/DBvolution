@@ -384,6 +384,7 @@ public class ClusterDetails implements Serializable {
 		try {
 			readyDatabaseIsAvailable.await(100, TimeUnit.MILLISECONDS);
 		} catch (InterruptedException ex) {
+      Thread.currentThread().interrupt();
 			Logger.getLogger(ClusterDetails.class.getName()).log(Level.SEVERE, null, ex);
 		} finally {
 			synchronisingLock.unlock();
@@ -711,6 +712,7 @@ public class ClusterDetails implements Serializable {
 				allDatabasesAreSynchronised.await(1, TimeUnit.SECONDS);
 			}
 		} catch (InterruptedException ex) {
+      Thread.currentThread().interrupt();
 			Logger.getLogger(ClusterDetails.class.getName()).log(Level.SEVERE, null, ex);
 		} finally {
 			synchronisingLock.unlock();
@@ -745,6 +747,7 @@ public class ClusterDetails implements Serializable {
         }
       }
 		} catch (InterruptedException ex) {
+      Thread.currentThread().interrupt();
 			Logger.getLogger(ClusterDetails.class.getName()).log(Level.SEVERE, null, ex);
 		} finally {
 			synchronisingLock.unlock();

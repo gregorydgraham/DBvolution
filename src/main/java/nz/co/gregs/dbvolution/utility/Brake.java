@@ -109,6 +109,7 @@ public class Brake implements Serializable {
 						monitor.wait(100);
 					}
 				} catch (InterruptedException ex) {
+          Thread.currentThread().interrupt();
 					Logger.getLogger(Brake.class.getName()).log(Level.SEVERE, null, ex);
 				}
 			}

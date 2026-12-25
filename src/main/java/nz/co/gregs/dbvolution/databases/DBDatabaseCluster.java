@@ -1103,6 +1103,7 @@ public class DBDatabaseCluster extends DBDatabaseImplementation {
 				throw firstException;
 			}
 		} catch (InterruptedException ex) {
+      Thread.currentThread().interrupt();
 			Logger.getLogger(DBDatabaseCluster.class.getName()).log(Level.SEVERE, null, ex);
 			throw new DBRuntimeException("Unable To Execute " + action.getIntent(), ex);
 		}

@@ -455,6 +455,7 @@ public abstract class DBDatabaseImplementation implements DBDatabase, Serializab
 								try {
 									getConnectionSynchronizeObject.wait(SLEEP_BETWEEN_CONNECTION_RETRIES_MILLIS);
 								} catch (InterruptedException ex) {
+                  Thread.currentThread().interrupt();
 									Logger.getLogger(DBDatabase.class.getName()).log(Level.SEVERE, null, ex);
 								}
 							} else {
