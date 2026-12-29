@@ -103,10 +103,9 @@ public class EncryptionInternal implements Encryption{
 			ByteBuffer outBuffer;
 			int outBufferSize = bufferSize;
 			int updateBytes;
-			LoopVariable successfullyCallUpdate = new LoopVariable();
-			while (successfullyCallUpdate.hasNotHappened()) {
+			LoopVariable successfullyCallUpdate = LoopVariable.get();
+			while (successfullyCallUpdate.attempt()) {
 				try {
-					successfullyCallUpdate.attempt();
 					outBuffer = ByteBuffer.allocateDirect(outBufferSize);
 					// Continues a multiple-part encryption/decryption operation for byte buffer.
 					updateBytes = encipher.update(inBuffer, outBuffer);
@@ -162,8 +161,8 @@ public class EncryptionInternal implements Encryption{
 			try (CryptoCipher decipher = Utils.getCipherInstance(TRANSFORM, properties)) {
 				decipher.init(Cipher.DECRYPT_MODE, KEY, IV);
 				int outBufferSize = bufferSize;
-				LoopVariable update = new LoopVariable();
-				LoopVariable doFinal = new LoopVariable();
+				LoopVariable update = LoopVariable.get();
+				LoopVariable doFinal = LoopVariable.get();
 				while (update.isNeeded() || doFinal.isNeeded()) {
 					ByteBuffer outBuffer = ByteBuffer.allocateDirect(outBufferSize);
 					try {

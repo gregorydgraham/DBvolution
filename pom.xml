@@ -1370,7 +1370,7 @@
     <dependency>
       <groupId>nz.co.gregs</groupId>
       <artifactId>separatedstring</artifactId>
-      <version>3.6-SNAPSHOT</version>
+      <version>3.7</version>
       <type>jar</type>
     </dependency>
     <dependency>
@@ -1382,7 +1382,7 @@
     <dependency>
       <groupId>nz.co.gregs</groupId>
       <artifactId>looper</artifactId>
-      <version>1.4-SNAPSHOT</version>
+      <version>1.4</version>
       <type>jar</type>
     </dependency>
   </dependencies>

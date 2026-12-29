@@ -125,7 +125,7 @@ public class PreferencesImproved {
 		try {
 			prefs.remove(key);
 		} catch (Exception tooLong) {
-			LoopVariable loop = new LoopVariable();
+			LoopVariable loop = LoopVariable.get();
 			while (loop.isNeeded()) {
 				final String node = key + "[" + loop.attempts() + "]";
 				try {

@@ -125,21 +125,22 @@ public class DBDatabaseClusterTest extends AbstractTest {
           cluster.addDatabase(slowSynchingDB);
           assertThat(cluster.getDatabaseStatus(slowSynchingDB), not(DBDatabaseCluster.Status.READY));
           assertThat(slowSynchingDB.getDBTable(testTable).count(), is(0l));
+          final Looper.Action waitFor100 = (index) -> cluster.waitUntilDatabaseIsSynchronised(slowSynchingDB, 100);
+          final Looper.Test checkForReadyStatus = (index) -> cluster.getDatabaseStatus(slowSynchingDB) == DBDatabaseCluster.Status.READY;
+          final Looper.Action complainAboutSynchronising = (input) -> {
+            System.out.println("" + input.attempts() + "> SYNCHRONISED: elapsed time " + input.elapsedTime());
+            System.out.println("-----THIS SHOULD NOT HAVE HAPPENED-----");
+          };
+          final Looper.Action doNothing = (index) -> {
+            /* failing to synchronise is the correct behaviour */
+          };
 
-          Looper looper = Looper.loopUntilSuccessOrLimit(5);
-          looper.loop(
-                  (index) -> {
-                    cluster.waitUntilDatabaseIsSynchronised(slowSynchingDB, 100);
-                  },
-                  (index) -> cluster.getDatabaseStatus(slowSynchingDB) == DBDatabaseCluster.Status.READY,
-                  (index) -> {
-                    System.out.println("" + looper.attempts() + "> SYNCHRONISED: elapsed time " + looper.elapsedTime());
-                    System.out.println("-----THIS SHOULD NOT HAVE HAPPENED-----");
-                  },
-                  (index) -> {
-                    // failing to synchronise is the correct behaviour
-                  }
-          );
+          Looper looper = Looper.loopUntilSuccessOrLimit(5)
+                  .withAction(waitFor100)
+                  .withTest(checkForReadyStatus)
+                  .withSomeTestsSuccessfulAction(complainAboutSynchronising)
+                  .withSomeTestsFailedAction(doNothing);
+          looper.loop();
 
           brake.release();
           cluster.waitUntilSynchronised();
@@ -484,7 +485,7 @@ public class DBDatabaseClusterTest extends AbstractTest {
                         .setConfiguration(DBDatabaseCluster.Configuration.autoRebuild())
                         .setClusterHosts(database)
                         .buildCluster();
-        
+
         boolean dismantleCluster = true;
         H2MemoryDB soloDB2 = H2MemoryDB.createANewRandomDatabase();
         try {
@@ -508,8 +509,8 @@ public class DBDatabaseClusterTest extends AbstractTest {
         }
       }
       {
-        DBDatabaseCluster cluster = 
-                DBDatabaseClusterSettingsBuilder
+        DBDatabaseCluster cluster
+                = DBDatabaseClusterSettingsBuilder
                         .blank()
                         .setLabel(nameOfCluster)
                         .setConfiguration(DBDatabaseCluster.Configuration.autoRebuild())
@@ -828,7 +829,7 @@ public class DBDatabaseClusterTest extends AbstractTest {
                       .setLabel("testYAMLFileProcessing")
                       .setAutoStart(true)
                       .buildCluster();
-      
+
       try {
         db = new DBDatabaseClusterWithConfigFile("testYAMLFileProcessing2",
                 DBDatabaseCluster.Configuration.autoStart(), yamlConfigFilename);
@@ -890,9 +891,9 @@ public class DBDatabaseClusterTest extends AbstractTest {
         try {
           db = new DBDatabaseClusterWithConfigFile("testYAMLFileProcessing3",
                   DBDatabaseCluster.Configuration.autoStart(), file.getAbsoluteFile());
-          final String h2URL = "jdbc:h2:mem:"+h2DatabaseName;
-          assertThat(db.getDatabases()[0].getJdbcURL(), anyOf(is(h2URL),is(sqliteURL)));
-          assertThat(db.getDatabases()[1].getJdbcURL(), anyOf(is(h2URL),is(sqliteURL)));
+          final String h2URL = "jdbc:h2:mem:" + h2DatabaseName;
+          assertThat(db.getDatabases()[0].getJdbcURL(), anyOf(is(h2URL), is(sqliteURL)));
+          assertThat(db.getDatabases()[1].getJdbcURL(), anyOf(is(h2URL), is(sqliteURL)));
         } catch (DBDatabaseClusterWithConfigFile.NoDatabaseConfigurationFound | DBDatabaseClusterWithConfigFile.UnableToCreateDatabaseCluster ex) {
           Logger.getLogger(DBDatabaseClusterTest.class
                   .getName()).log(Level.SEVERE, null, ex);
@@ -997,8 +998,8 @@ public class DBDatabaseClusterTest extends AbstractTest {
           db = new DBDatabaseClusterWithConfigFile(firstClusterName,
                   DBDatabaseCluster.Configuration.autoStart(), file);
           final String h2URL = "jdbc:h2:mem:DBDatabaseClusterWithConfigFile.h2";
-          assertThat(db.getDatabases()[0].getJdbcURL(), anyOf(is(h2URL),is(sqliteURL)));
-          assertThat(db.getDatabases()[1].getJdbcURL(), anyOf(is(h2URL),is(sqliteURL)));
+          assertThat(db.getDatabases()[0].getJdbcURL(), anyOf(is(h2URL), is(sqliteURL)));
+          assertThat(db.getDatabases()[1].getJdbcURL(), anyOf(is(h2URL), is(sqliteURL)));
         } catch (DBDatabaseClusterWithConfigFile.NoDatabaseConfigurationFound | DBDatabaseClusterWithConfigFile.UnableToCreateDatabaseCluster ex) {
           Logger.getLogger(DBDatabaseClusterTest.class
                   .getName()).log(Level.SEVERE, null, ex);
@@ -1103,7 +1104,7 @@ public class DBDatabaseClusterTest extends AbstractTest {
                       .setAutoStart(true)
                       .setClusterHosts(database)
                       .buildCluster();
-      
+
       cluster.waitUntilSynchronised();
       H2MemoryDB soloDB2 = H2MemoryDB.createDatabase("soloDB2");
       soloDB2Settings = soloDB2.getSettings().toString();
