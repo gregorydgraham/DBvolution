@@ -110,7 +110,7 @@ public class DBMigrationTest extends AbstractTest {
 
 		for (Professional prof : rows) {
 			assertThat(prof.title.stringValue(), is("Dr"));
-			assertThat(prof.surname.stringValue(), isOneOf("Nonono", "Karma", "Dark"));
+			assertThat(prof.surname.stringValue(), is(oneOf("Nonono", "Karma", "Dark")));
 		}
 
 		database.preventDroppingOfTables(false);
@@ -125,7 +125,7 @@ public class DBMigrationTest extends AbstractTest {
 		assertThat(allRows.size(), is(3));
 		for (Professional prof : allRows) {
 			assertThat(prof.title.stringValue(), is("Dr"));
-			assertThat(prof.surname.stringValue(), isOneOf("Nonono", "Karma", "Dark"));
+			assertThat(prof.surname.stringValue(), is(oneOf("Nonono", "Karma", "Dark")));
 		}
 	}
 
@@ -165,12 +165,12 @@ public class DBMigrationTest extends AbstractTest {
 		List<MigrateHeroAndVillianToFight> fights = migration.getAllRows();
 
 		assertThat(fights.size(), is(9));
-		assertThat(fights.get(0).villain.stringValue(), isOneOf("Dr Nonono", "Dr Karma", "Dr Dark"));
-		assertThat(fights.get(0).hero.stringValue(), isOneOf("James Security", "Straw Richards", "Lightwing"));
+		assertThat(fights.get(0).villain.stringValue(), is(oneOf("Dr Nonono", "Dr Karma", "Dr Dark")));
+		assertThat(fights.get(0).hero.stringValue(), is(oneOf("James Security", "Straw Richards", "Lightwing")));
 
 		for (Fight fight : fights) {
-			assertThat(fight.villain.stringValue(), isOneOf("Dr Nonono", "Dr Karma", "Dr Dark"));
-			assertThat(fight.hero.stringValue(), isOneOf("James Security", "Straw Richards", "Lightwing"));
+			assertThat(fight.villain.stringValue(), is(oneOf("Dr Nonono", "Dr Karma", "Dr Dark")));
+			assertThat(fight.hero.stringValue(), is(oneOf("James Security", "Straw Richards", "Lightwing")));
 		}
 
 		database.preventDroppingOfTables(false);
@@ -184,8 +184,8 @@ public class DBMigrationTest extends AbstractTest {
 		List<Fight> allRows = query.setBlankQueryAllowed(true).getAllRows();
 		assertThat(allRows.size(), is(9));
 		for (Fight newFight : allRows) {
-			assertThat(newFight.villain.stringValue(), isOneOf("Dr Nonono", "Dr Karma", "Dr Dark"));
-			assertThat(newFight.hero.stringValue(), isOneOf("James Security", "Straw Richards", "Lightwing"));
+			assertThat(newFight.villain.stringValue(), is(oneOf("Dr Nonono", "Dr Karma", "Dr Dark")));
+			assertThat(newFight.hero.stringValue(), is(oneOf("James Security", "Straw Richards", "Lightwing")));
 		}
 
 	}
@@ -204,12 +204,12 @@ public class DBMigrationTest extends AbstractTest {
 		List<MigrateHeroAndVillianToFight> fights = migration.getAllRows();
 
 		assertThat(fights.size(), is(9));
-		assertThat(fights.get(0).villain.stringValue(), isOneOf("Dr Nonono", "Dr Karma", "Dr Dark"));
-		assertThat(fights.get(0).hero.stringValue(), isOneOf("James Security", "Straw Richards", "Lightwing"));
+		assertThat(fights.get(0).villain.stringValue(), is(oneOf("Dr Nonono", "Dr Karma", "Dr Dark")));
+		assertThat(fights.get(0).hero.stringValue(), is(oneOf("James Security", "Straw Richards", "Lightwing")));
 
 		for (Fight fight : fights) {
-			assertThat(fight.villain.stringValue(), isOneOf("Dr Nonono", "Dr Karma", "Dr Dark"));
-			assertThat(fight.hero.stringValue(), isOneOf("James Security", "Straw Richards", "Lightwing"));
+			assertThat(fight.villain.stringValue(), is(oneOf("Dr Nonono", "Dr Karma", "Dr Dark")));
+			assertThat(fight.hero.stringValue(), is(oneOf("James Security", "Straw Richards", "Lightwing")));
 		}
 
 		database.preventDroppingOfTables(false);
@@ -268,12 +268,12 @@ public class DBMigrationTest extends AbstractTest {
 		var fights = migration.getAllRows();
 
 		assertThat(fights.size(), is(6));
-		assertThat(fights.get(0).villain.stringValue(), isOneOf("Dr Karma", "Dr Dark"));
-		assertThat(fights.get(0).hero.stringValue(), isOneOf("James Security", "Straw Richards", "Lightwing"));
+		assertThat(fights.get(0).villain.stringValue(), is(oneOf("Dr Karma", "Dr Dark")));
+		assertThat(fights.get(0).hero.stringValue(), is(oneOf("James Security", "Straw Richards", "Lightwing")));
 
 		for (Fight fight : fights) {
-			assertThat(fight.villain.stringValue(), isOneOf("Dr Nonono", "Dr Karma", "Dr Dark"));
-			assertThat(fight.hero.stringValue(), isOneOf("James Security", "Straw Richards", "Lightwing"));
+			assertThat(fight.villain.stringValue(), is(oneOf("Dr Nonono", "Dr Karma", "Dr Dark")));
+			assertThat(fight.hero.stringValue(), is(oneOf("James Security", "Straw Richards", "Lightwing")));
 		}
 
 		database.preventDroppingOfTables(false);

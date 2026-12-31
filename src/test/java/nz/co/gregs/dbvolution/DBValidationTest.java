@@ -130,7 +130,7 @@ public class DBValidationTest extends AbstractTest {
 					String key = entry.getKey();
 					String value = entry.getValue();
 
-					assertThat(value, isOneOf("success", "NO DATA"));
+					assertThat(value, is(oneOf("success", "NO DATA")));
 					if (key.equals("villian")) {
 						if (value.equals("success")) {
 							assertThat(valid.getRow(new DBQueryInsertTest.Villain()).name.stringValue(), not("Dr Nonono"));

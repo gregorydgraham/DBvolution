@@ -279,8 +279,8 @@ public class SortingTest extends AbstractTest {
 			assertThat(allRows.get(17).individualAllocationsAllowed.getValue(), is(""));
 			assertThat(allRows.get(18).individualAllocationsAllowed.getValue(), is(""));
 			assertThat(allRows.get(19).individualAllocationsAllowed.getValue(), is(""));
-			assertThat(allRows.get(20).individualAllocationsAllowed.getValue(), isEmptyString());
-			assertThat(allRows.get(21).individualAllocationsAllowed.getValue(), isEmptyString());
+			assertThat(allRows.get(20).individualAllocationsAllowed.getValue(), is(emptyString()));
+			assertThat(allRows.get(21).individualAllocationsAllowed.getValue(), is(emptyString()));
 		} else {
 			assertThat(allRows.get(0).individualAllocationsAllowed.getValue(), is(""));
 			assertThat(allRows.get(1).individualAllocationsAllowed.getValue(), is(""));
@@ -340,7 +340,7 @@ public class SortingTest extends AbstractTest {
 			assertThat(allRows.get(17).individualAllocationsAllowed.getValue(), is(""));
 			assertThat(allRows.get(18).individualAllocationsAllowed.getValue(), is(""));
 			assertThat(allRows.get(19).individualAllocationsAllowed.getValue(), is(""));
-			assertThat(allRows.get(20).individualAllocationsAllowed.getValue(), isEmptyString());
+			assertThat(allRows.get(20).individualAllocationsAllowed.getValue(), is(emptyString()));
 			assertThat(allRows.get(21).individualAllocationsAllowed.getValue(), is("Y"));
 		} else {
 			assertThat(allRows.get(0).individualAllocationsAllowed.getValue(), is(""));

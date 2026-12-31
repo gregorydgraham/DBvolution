@@ -236,7 +236,7 @@ public class MultiPoint2DExpressionTest extends AbstractTest {
 		List<MultiPoint2DTestTable> allRows = dbQuery.getAllInstancesOf(multiPointRow);
 
 		assertThat(allRows.size(), is(2));
-		assertThat(allRows.get(0).line_id.intValue(), isOneOf(2, 3));
+		assertThat(allRows.get(0).line_id.intValue(), is(oneOf(2, 3)));
 	}
 
 	@Test
@@ -248,7 +248,7 @@ public class MultiPoint2DExpressionTest extends AbstractTest {
 		List<MultiPoint2DTestTable> allRows = dbQuery.getAllInstancesOf(multiPointRow);
 
 		assertThat(allRows.size(), is(2));
-		assertThat(allRows.get(0).line_id.intValue(), isOneOf(2, 3));
+		assertThat(allRows.get(0).line_id.intValue(), is(oneOf(2, 3)));
 	}
 
 	@Test
@@ -284,7 +284,7 @@ public class MultiPoint2DExpressionTest extends AbstractTest {
 		List<MultiPoint2DTestTable> allRows = dbQuery.getAllInstancesOf(multiPointRow);
 
 		assertThat(allRows.size(), is(2));
-		assertThat(allRows.get(0).line_id.intValue(), isOneOf(1, 2));
+		assertThat(allRows.get(0).line_id.intValue(), is(oneOf(1, 2)));
 	}
 
 	@Test
@@ -295,7 +295,7 @@ public class MultiPoint2DExpressionTest extends AbstractTest {
 		List<MultiPoint2DTestTable> allRows = dbQuery.getAllInstancesOf(multiPointRow);
 
 		assertThat(allRows.size(), is(3));
-		assertThat(allRows.get(0).line_id.intValue(), isOneOf(1, 2, 3));
+		assertThat(allRows.get(0).line_id.intValue(), is(oneOf(1, 2, 3)));
 	}
 
 	@Test
@@ -306,7 +306,7 @@ public class MultiPoint2DExpressionTest extends AbstractTest {
 		List<MultiPoint2DTestTable> allRows = dbQuery.getAllInstancesOf(multiPointRow);
 
 		assertThat(allRows.size(), is(3));
-		assertThat(allRows.get(0).line_id.intValue(), isOneOf(1, 2, 3));
+		assertThat(allRows.get(0).line_id.intValue(), is(oneOf(1, 2, 3)));
 	}
 
 	@Test
@@ -317,7 +317,7 @@ public class MultiPoint2DExpressionTest extends AbstractTest {
 		List<MultiPoint2DTestTable> allRows = dbQuery.getAllInstancesOf(multiPointRow);
 
 		assertThat(allRows.size(), is(3));
-		assertThat(allRows.get(0).line_id.intValue(), isOneOf(1, 2, 3));
+		assertThat(allRows.get(0).line_id.intValue(), is(oneOf(1, 2, 3)));
 	}
 
 	@Test

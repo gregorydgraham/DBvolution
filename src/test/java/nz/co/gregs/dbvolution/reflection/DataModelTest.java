@@ -701,8 +701,8 @@ public class DataModelTest extends AbstractTest {
 		List<DBQueryRow> allRows = query.getAllRows();
 		assertThat(allRows.size(), is(2));
 		assertThat(allRows.get(0).get(new CarCompany()).name.stringValue(), is("TOYOTA"));
-		assertThat(allRows.get(0).get(new Marque()).name.stringValue(), isOneOf("TOYOTA", "HYUNDAI"));
-		assertThat(allRows.get(1).get(new Marque()).name.stringValue(), isOneOf("TOYOTA", "HYUNDAI"));
+		assertThat(allRows.get(0).get(new Marque()).name.stringValue(), is(oneOf("TOYOTA", "HYUNDAI")));
+		assertThat(allRows.get(1).get(new Marque()).name.stringValue(), is(oneOf("TOYOTA", "HYUNDAI")));
 
 	}
 
@@ -828,7 +828,7 @@ public class DataModelTest extends AbstractTest {
 		List<DBQueryRow> allRows = query.getAllRows();
 
 		assertThat(allRows.size(), is(22));
-		assertThat(allRows.get(0).get(new Marque()).statusClassID.intValue(), isOneOf(1246974, 1246972));
+		assertThat(allRows.get(0).get(new Marque()).statusClassID.intValue(), is(oneOf(1246974, 1246972)));
 	}
 
 	@Test
@@ -844,7 +844,7 @@ public class DataModelTest extends AbstractTest {
 
 		assertThat(allRows.size(), is(1));
 		assertThat(allRows.get(0).get(new CarCompany()).name.stringValue(), is("TOYOTA"));
-		assertThat(allRows.get(0).get(marque).name.stringValue(), isOneOf("TOYOTA"));
+		assertThat(allRows.get(0).get(marque).name.stringValue(), is(oneOf("TOYOTA")));
 
 		final ExampleEncodingInterpreter encoder = new ExampleEncodingInterpreter();
 
@@ -882,8 +882,8 @@ public class DataModelTest extends AbstractTest {
 
 		assertThat(allRows.size(), is(2));
 		assertThat(allRows.get(0).get(new CarCompany()).name.stringValue(), is("TOYOTA"));
-		assertThat(allRows.get(0).get(marque).name.stringValue(), isOneOf("TOYOTA", "HYUNDAI"));
-		assertThat(allRows.get(1).get(marque).name.stringValue(), isOneOf("TOYOTA", "HYUNDAI"));
+		assertThat(allRows.get(0).get(marque).name.stringValue(), is(oneOf("TOYOTA", "HYUNDAI")));
+		assertThat(allRows.get(1).get(marque).name.stringValue(), is(oneOf("TOYOTA", "HYUNDAI")));
 
 	}
 

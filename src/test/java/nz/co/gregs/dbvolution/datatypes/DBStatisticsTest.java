@@ -342,7 +342,7 @@ public class DBStatisticsTest extends AbstractTest {
 
 		// Check that the uniqueRanking is 2
 		QueryableDatatype<?> mode = onlyRow.getExpressionColumnValue("mode");
-		assertThat(mode.stringValue(), isOneOf("1", "3"));
+		assertThat(mode.stringValue(), is(oneOf("1", "3")));
 
 		// Check that the uniqueRanking was found 9 times
 		QueryableDatatype<?> counted = onlyRow.getExpressionColumnValue("mode count");
@@ -352,7 +352,7 @@ public class DBStatisticsTest extends AbstractTest {
 
 		// Check that the second uniqueRanking is 0
 		mode = onlyRow.getExpressionColumnValue("mode");
-		assertThat(mode.stringValue(), isOneOf("1", "3"));
+		assertThat(mode.stringValue(), is(oneOf("1", "3")));
 
 		// Check that the uniqueRanking was found 9 times
 		counted = onlyRow.getExpressionColumnValue("mode count");

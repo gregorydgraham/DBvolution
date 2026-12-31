@@ -69,16 +69,16 @@ public class DBLocalDateTimeTest extends AbstractTest {
 		Matcher<LocalDateTime> matchExactValue = is(then);
 		Matcher<LocalTime> matchExactTime = is(then.toLocalTime());
 		if (!database.supportsNanosecondPrecision() || !database.supportsMicrosecondPrecision()) {
-			matchExactValue = isOneOf(
+			matchExactValue = is(oneOf(
 					then,
 					then.truncatedTo(ChronoUnit.MILLIS),
 					then.truncatedTo(ChronoUnit.MICROS)
-			);
-			matchExactTime = isOneOf(
+			));
+			matchExactTime = is(oneOf(
 					then.toLocalTime(),
 					then.truncatedTo(ChronoUnit.MILLIS).toLocalTime(),
 					then.truncatedTo(ChronoUnit.MICROS).toLocalTime()
-			);
+			));
 		}
 
 		assertThat(then.plusMonths(1).isAfter(allRows.get(0).dateOnly.getValue()), is(true));

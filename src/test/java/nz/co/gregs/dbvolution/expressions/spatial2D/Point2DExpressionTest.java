@@ -228,7 +228,7 @@ public class Point2DExpressionTest extends AbstractTest {
 		dbQuery.addCondition(pointTestTable.column(pointTestTable.point).isNot(point));
 		List<PointTestTable> allRows = dbQuery.getAllInstancesOf(pointTestTable);
 		assertThat(allRows.size(), is(2));
-		assertThat(allRows.get(0).point_id.intValue(), isOneOf(2, 3));
+		assertThat(allRows.get(0).point_id.intValue(), is(oneOf(2, 3)));
 	}
 	
 	@Test
@@ -403,7 +403,7 @@ public class Point2DExpressionTest extends AbstractTest {
 		int numbersTested = 0;
 		for (String split : splits) {
 			if (split.length() > 0) {
-				assertThat(Math.round(Double.parseDouble(split) * 1000) / 1000.0, isOneOf(2.0, 3.0));
+				assertThat(Math.round(Double.parseDouble(split) * 1000) / 1000.0, is(oneOf(2.0, 3.0)));
 				numbersTested++;
 			}
 		}

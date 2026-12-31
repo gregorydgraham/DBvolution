@@ -59,10 +59,10 @@ public class DBTableUpdateTest extends AbstractTest {
 
 		if (!(database instanceof DBDatabaseCluster)) {
 			assertThat(testableSQL(updateList.get(0).getSQLStatements(database).get(0)),
-					isIn(new String[]{
+					is(in(new String[]{
 				testableSQL("UPDATE MARQUE SET NAME = 'NOTOYOTA' WHERE (UID_MARQUE = 99999);"),
 				testableSQL("UPDATE DBO.MARQUE SET NAME = N'NOTOYOTA' WHERE (UID_MARQUE = 99999);"), //SQLSERVER syntax
-				testableSQL("UPDATE MARQUE SET NAME = N'NOTOYOTA' WHERE (UID_MARQUE = 99999);"),}));
+				testableSQL("UPDATE MARQUE SET NAME = N'NOTOYOTA' WHERE (UID_MARQUE = 99999);"),})));
 		}
 		marqueExample = new Marque();
 		marqueExample.uidMarque.permittedValues(99999);
@@ -86,13 +86,13 @@ public class DBTableUpdateTest extends AbstractTest {
 
 		if (!(database instanceof DBDatabaseCluster)) {
 			assertThat(testableSQL(sqlForUpdate),
-					isIn(
+					is(in(
 							new String[]{
 								testableSQL("UPDATE MARQUE SET NAME = 'NOTTOYOTA' WHERE (UID_MARQUE = 1);"),
 								testableSQL("UPDATE DBO.MARQUE SET NAME = N'NOTTOYOTA' WHERE (UID_MARQUE = 1);"),// SQLServer syntax
 								testableSQL("UPDATE MARQUE SET NAME = N'NOTTOYOTA' WHERE (UID_MARQUE = 1);")
 							}
-					));
+					)));
 		}
 		marquesTable.update(toyota);
 

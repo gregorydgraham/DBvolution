@@ -1,6 +1,5 @@
 package nz.co.gregs.dbvolution.internal.properties;
 
-import static nz.co.gregs.dbvolution.internal.properties.PropertyMatchers.*;
 import static org.hamcrest.Matchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 
@@ -63,7 +62,7 @@ public class TypeAdaptorTest {
 			db.preventDroppingOfDatabases(false);
 			db.dropDatabase(true);
 		} catch (UnsupportedOperationException ex) {
-			;
+      // no problem, moving right along
 		}
 	}
 
@@ -177,7 +176,7 @@ public class TypeAdaptorTest {
 
 			@Override
 			public Long toDatabaseValue(String objectValue) {
-				return (objectValue == null) ? null : ("".equals(objectValue)) ? null : Long.parseLong(objectValue);
+				return (objectValue == null) ? null : ("".equals(objectValue)) ? null : Long.valueOf(objectValue);
 			}
 		}
 
@@ -202,7 +201,7 @@ public class TypeAdaptorTest {
 
 			@Override
 			public Long toDatabaseValue(String objectValue) {
-				return (objectValue == null) ? null : Long.parseLong(objectValue);
+				return (objectValue == null) ? null : Long.valueOf(objectValue);
 			}
 		}
 

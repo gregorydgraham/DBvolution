@@ -48,7 +48,7 @@ public class UpdateTest extends AbstractTest {
 		};
 
 		assertThat(testableSQL(sqlForUpdate),
-				isOneOf(possibleStrings));
+				is(oneOf(possibleStrings)));
 //        marquesTable.update(insertedRow);
 		insertedRow = marquesTable.getRowsByPrimaryKey(4).get(0);
 		assertThat(insertedRow.individualAllocationsAllowed.toString(), is("Y"));
@@ -66,7 +66,7 @@ public class UpdateTest extends AbstractTest {
 		String sqlForUpdate = marquesTable.update(peugeot).get(0).getSQLStatements(database).get(0);
 		
 		assertThat(testableSQL(sqlForUpdate),
-				isOneOf(
+				is(oneOf(
 						testableSQL("UPDATE MARQUE SET INTINDALLOCALLOWED = 'Y' WHERE (UID_MARQUE = 4893059);"),
 						testableSQL("UPDATE MARQUE SET INTINDALLOCALLOWED = N'Y' WHERE (UID_MARQUE = 4893059);"),
 						testableSQL("update [marque] set intindallocallowed = n'y' where (uid_marque = 4893059);"),
@@ -74,7 +74,7 @@ public class UpdateTest extends AbstractTest {
 						testableSQL("update marque set \"intindallocallowed\" = 'y' where (uid_marque = 4893059);"),
 						testableSQL("update marque set \"intindallocallowed\" = 'y' where (\"uid_marque\" = 4893059);"),
 						testableSQL("update marque set intindallocallowed = 'y' where (\"uid_marque\" = 4893059);")
-				));
+				)));
 		marquesTable.update(peugeot);
 		Marque updatePeugeot = marquesTable.getRowsByExample(marque).get(0);
 		assertThat(updatePeugeot.individualAllocationsAllowed.toString(), is("Y"));

@@ -201,7 +201,7 @@ public class DBEnumTest extends AbstractTest {
 			assertThat(rows.size(), is(3));
 
 			for (IntegerEnumTable row : rows) {
-				assertThat(row.recordType.enumValue(), isOneOf(IntEnum.SHIPPING_MANIFEST_RECORD, IntEnum.MOVEMENT_REQUEST_RECORD));
+				assertThat(row.recordType.enumValue(), is(oneOf(IntEnum.SHIPPING_MANIFEST_RECORD, IntEnum.MOVEMENT_REQUEST_RECORD)));
 			}
 
 			integerTableExemplar.recordType.permittedRangeExclusive(
@@ -308,7 +308,7 @@ public class DBEnumTest extends AbstractTest {
 			assertThat(rows.size(), is(3));
 
 			for (StringEnumTable row : rows) {
-				assertThat(row.recordType.enumValue(), isOneOf(StringEnumType.SHIPPING_MANIFEST_RECORD, StringEnumType.MOVEMENT_REQUEST_RECORD));
+				assertThat(row.recordType.enumValue(), is(oneOf(StringEnumType.SHIPPING_MANIFEST_RECORD, StringEnumType.MOVEMENT_REQUEST_RECORD)));
 			}
 
 			stringTableExemplar.recordType.permittedRangeExclusive(
@@ -433,7 +433,7 @@ public class DBEnumTest extends AbstractTest {
 			assertThat(rows.size(), is(3));
 
 			for (IntegerEnumTable row : rows) {
-				assertThat(row.recordType.enumValue(), isOneOf(IntEnum.SHIPPING_MANIFEST_RECORD, IntEnum.MOVEMENT_REQUEST_RECORD));
+				assertThat(row.recordType.enumValue(), is(oneOf(IntEnum.SHIPPING_MANIFEST_RECORD, IntEnum.MOVEMENT_REQUEST_RECORD)));
 			}
 
 			integerTableExemplar.recordType.permittedRangeExclusive(
@@ -540,7 +540,7 @@ public class DBEnumTest extends AbstractTest {
 			assertThat(rows.size(), is(3));
 
 			for (IntegerEnumTable row : rows) {
-				assertThat(row.recordType.enumValue(), isOneOf(IntEnum.SHIPPING_MANIFEST_RECORD, IntEnum.MOVEMENT_REQUEST_RECORD));
+				assertThat(row.recordType.enumValue(), is(oneOf(IntEnum.SHIPPING_MANIFEST_RECORD, IntEnum.MOVEMENT_REQUEST_RECORD)));
 			}
 
 			integerTableExemplar.recordType.permittedRangeExclusive(

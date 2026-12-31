@@ -44,10 +44,10 @@ public class DBReportTest extends AbstractTest {
 		List<SimpleReport> simpleReportRows = DBReport.getAllRows(database, reportExample);
 		assertThat(simpleReportRows.size(), is(21));
 		for (SimpleReport simp : simpleReportRows) {
-			assertThat(simp.marqueUID.stringValue(), not(isEmptyOrNullString()));
-			assertThat(simp.marqueName.stringValue(), not(isEmptyOrNullString()));
-			assertThat(simp.carCompanyName.stringValue(), not(isEmptyOrNullString()));
-			assertThat(simp.carCompanyAndMarque.stringValue(), not(isEmptyOrNullString()));
+			assertThat(simp.marqueUID.stringValue(), not(emptyOrNullString()));
+			assertThat(simp.marqueName.stringValue(), not(emptyOrNullString()));
+			assertThat(simp.carCompanyName.stringValue(), not(emptyOrNullString()));
+			assertThat(simp.carCompanyAndMarque.stringValue(), not(emptyOrNullString()));
 		}
 	}
 
@@ -59,8 +59,8 @@ public class DBReportTest extends AbstractTest {
 		List<SimpleReport> simpleReportRows = DBReport.getRows(database, reportExample, toyota);
 		assertThat(simpleReportRows.size(), is(1));
 		for (SimpleReport simp : simpleReportRows) {
-			assertThat(simp.marqueUID.stringValue(), not(isEmptyOrNullString()));
-			assertThat(simp.carCompanyAndMarque.stringValue(), not(isEmptyOrNullString()));
+			assertThat(simp.marqueUID.stringValue(), not(emptyOrNullString()));
+			assertThat(simp.carCompanyAndMarque.stringValue(), not(emptyOrNullString()));
 			assertThat(simp.marqueName.stringValue(), is("TOYOTA"));
 			assertThat(simp.carCompanyName.stringValue(), is("TOYOTA"));
 			assertThat(simp.carCompanyAndMarque.stringValue(), is("TOYOTA: TOYOTA"));

@@ -303,7 +303,7 @@ public class NumberExpressionTest extends AbstractTest {
 		assertThat(allRows.size(), is(3));
 		for (DBQueryRow allRow : allRows) {
 			marque = allRow.get(marq);
-			assertThat(marque.uidMarque.getValue(), isOneOf(7659280l, 7681544l, 7730022l));
+			assertThat(marque.uidMarque.getValue(), is(oneOf(7659280l, 7681544l, 7730022l)));
 		}
 	}
 
@@ -1322,7 +1322,7 @@ public class NumberExpressionTest extends AbstractTest {
 		assertThat(allRows.size(), is(4));
 		for (ExtendedCarCompany carCompany : dbQuery.getAllInstancesOf(carCo)) {
 			assertThat(carCompany.locationOfORD.getValue().intValue(),
-					is(Matchers.isOneOf(0, carCompany.name.stringValue().indexOf("ord") + 1)));
+					is(Matchers.is(oneOf(0, carCompany.name.stringValue().indexOf("ord") + 1))));
 		}
 	}
 
@@ -1355,7 +1355,7 @@ public class NumberExpressionTest extends AbstractTest {
 			} else if (carCompany.uidCarCompany.intValue() == 3) {
 				assertThat(carCompany.chooseOnID.getValue(), is("too high"));
 			} else {
-				assertThat(carCompany.chooseOnID.getValue(), isEmptyOrNullString());
+				assertThat(carCompany.chooseOnID.getValue(), is(emptyOrNullString()));
 			}
 		}
 	}

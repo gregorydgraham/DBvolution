@@ -432,11 +432,11 @@ public class DBInsertTest extends AbstractTest {
 		if (then == null) {
 			return is(then);
 		} else {
-			return isOneOf(
+			return is(oneOf(
 					then,
 					then.truncatedTo(ChronoUnit.MILLIS),
 					then.truncatedTo(ChronoUnit.MICROS)
-			);
+			));
 		}
 	}
 

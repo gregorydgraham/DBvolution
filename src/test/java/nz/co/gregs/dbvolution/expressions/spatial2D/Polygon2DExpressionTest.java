@@ -206,7 +206,7 @@ public class Polygon2DExpressionTest extends AbstractTest {
 
 		assertThat(allRows.size(), is(2));
 		for (PolygonTestTable row : allRows) {
-			assertThat(row.poly_id.intValue(), isOneOf(1, 3));
+			assertThat(row.poly_id.intValue(), is(oneOf(1, 3)));
 		}
 	}
 
@@ -224,7 +224,7 @@ public class Polygon2DExpressionTest extends AbstractTest {
 
 		assertThat(allRows.size(), is(2));
 		for (PolygonTestTable row : allRows) {
-			assertThat(row.poly_id.intValue(), isOneOf(1, 3));
+			assertThat(row.poly_id.intValue(), is(oneOf(1, 3)));
 		}
 	}
 
@@ -248,7 +248,7 @@ public class Polygon2DExpressionTest extends AbstractTest {
 
 		assertThat(allRows.size(), is(2));
 		for (PolygonTestTable row : allRows) {
-			assertThat(row.poly_id.intValue(), isOneOf(1, 3));
+			assertThat(row.poly_id.intValue(), is(oneOf(1, 3)));
 		}
 		dbQuery = database.getDBQuery(testTable);
 		dbQuery.addCondition(
@@ -261,7 +261,7 @@ public class Polygon2DExpressionTest extends AbstractTest {
 
 		assertThat(allRows.size(), is(2));
 		for (PolygonTestTable row : allRows) {
-			assertThat(row.poly_id.intValue(), isOneOf(1, 3));
+			assertThat(row.poly_id.intValue(), is(oneOf(1, 3)));
 		}
 	}
 
@@ -282,7 +282,7 @@ public class Polygon2DExpressionTest extends AbstractTest {
 
 		assertThat(allRows.size(), is(1));
 		for (PolygonTestTable row : allRows) {
-			assertThat(row.poly_id.intValue(), isOneOf(1));
+			assertThat(row.poly_id.intValue(), is(1));
 		}
 	}
 
@@ -304,7 +304,7 @@ public class Polygon2DExpressionTest extends AbstractTest {
 		assertThat(allRows.size(), is(1));
 
 		for (PolygonTestTable row : allRows) {
-			assertThat(row.poly_id.intValue(), isOneOf(1));
+			assertThat(row.poly_id.intValue(), is(1));
 		}
 	}
 

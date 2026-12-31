@@ -44,7 +44,7 @@ public class DBNumberStatisticsTest extends AbstractTest {
 		BigDecimal bd = new BigDecimal(row.stats.average().doubleValue());
 		bd = bd.round(new MathContext(7 + 5));
 		double rounded = bd.doubleValue();
-		assertThat(rounded, isOneOf(5846602.68182));
+		assertThat(rounded, is(oneOf(5846602.68182)));
 	}
 
 	public static class DBNumberStatisticsTestDBRowClass extends Marque {

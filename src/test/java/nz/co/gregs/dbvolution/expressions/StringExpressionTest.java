@@ -694,7 +694,7 @@ public class StringExpressionTest extends AbstractTest {
 		assertThat(got.size(), is(1));
 		assertThat(
 				got.get(0).getExpressionColumnValue(this).stringValue(),
-				isOneOf("TOYOTA, VOLVO", "VOLVO, TOYOTA"));
+				is(oneOf("TOYOTA, VOLVO", "VOLVO, TOYOTA")));
 	}
 
 	@Test

@@ -112,14 +112,14 @@ public class JoinTest extends AbstractTest {
 
 		assertThat(dbQuery.isUseANSISyntax(), is(true));
 		assertThat(testableSQLWithoutColumnAliases(generateSQLString),
-				isOneOf(
-						testableSQLWithoutColumnAliases(expectedResult1),
-						testableSQLWithoutColumnAliases(expectedResult2),
-						testableSQLWithoutColumnAliases(expectedResult3),
-						testableSQLWithoutColumnAliases(expectedResult4),
-						testableSQLWithoutColumnAliases(expectedResult5)
-				)
-		);
+            is(oneOf(
+                    testableSQLWithoutColumnAliases(expectedResult1),
+                    testableSQLWithoutColumnAliases(expectedResult2),
+                    testableSQLWithoutColumnAliases(expectedResult3),
+                    testableSQLWithoutColumnAliases(expectedResult4),
+                    testableSQLWithoutColumnAliases(expectedResult5))
+            )
+    );
 	}
 
 	@Test
@@ -150,10 +150,10 @@ public class JoinTest extends AbstractTest {
 				= "select __1641109531.\"uidcompany\",__1641109531.\"fkstatistic2\",__77293264.\"uidstatistic\",__77293264.\"stat2id\" from company,statistic where (1=1) and (__1641109531.\"uidcompany\" = 234) and (__1641109531.\"fkstatistic2\" = __77293264.\"stat2id\") ;";
 		String expectedResultOracle = "select \"_1641109531\".uidcompany, \"_1641109531\".fkstatistic2, \"_77293264\".uidstatistic, \"_77293264\".stat2id from company, statistic where (1=1) and (\"_1641109531\".uidcompany = 234) and (\"_1641109531\".fkstatistic2 = \"_77293264\".stat2id)";
     assertThat(testableSQLWithoutColumnAliases(generateSQLString),
-				isOneOf(testableSQLWithoutColumnAliases(expectedResult),
+				is(oneOf(testableSQLWithoutColumnAliases(expectedResult),
 						testableSQLWithoutColumnAliases(expectedResult2),
 						testableSQLWithoutColumnAliases(expectedResult3),
-						testableSQLWithoutColumnAliases(expectedResultOracle)));
+						testableSQLWithoutColumnAliases(expectedResultOracle))));
 	}
 
 	@DBTableName("Company")

@@ -74,11 +74,11 @@ public class QueryGraphDepthFirstTest extends AbstractTest {
 
 		List<DBRow> result = graph.toList();
 
-		assertThat(result.get(0).getClass(), isOneOf(TableA.class, TableB.class, TableC.class));
-		assertThat(result.get(1).getClass(), isOneOf(TableA.class, TableB.class, TableC.class));
-		assertThat(result.get(2).getClass(), isOneOf(TableA.class, TableB.class, TableC.class));
-		assertThat(result.get(3).getClass(), isOneOf(TableD.class, TableE.class));
-		assertThat(result.get(4).getClass(), isOneOf(TableD.class, TableE.class));
+		assertThat(result.get(0).getClass(), is(oneOf(TableA.class, TableB.class, TableC.class)));
+		assertThat(result.get(1).getClass(), is(oneOf(TableA.class, TableB.class, TableC.class)));
+		assertThat(result.get(2).getClass(), is(oneOf(TableA.class, TableB.class, TableC.class)));
+		assertThat(result.get(3).getClass(), is(oneOf(TableD.class, TableE.class)));
+		assertThat(result.get(4).getClass(), is(oneOf(TableD.class, TableE.class)));
 	}
 
 	@SuppressWarnings("unchecked")
@@ -100,7 +100,7 @@ public class QueryGraphDepthFirstTest extends AbstractTest {
 		List<DBRow> result = graph.toList();
 
 		assertThat(result.size(), is(5));
-		assertThat(result.get(0).getClass(), isOneOf(TableA.class, TableB.class, TableC.class, TableD.class, TableE.class));
+		assertThat(result.get(0).getClass(), is(oneOf(TableA.class, TableB.class, TableC.class, TableD.class, TableE.class)));
 	}
 
 	@SuppressWarnings("unchecked")
@@ -121,11 +121,11 @@ public class QueryGraphDepthFirstTest extends AbstractTest {
 
 		List<? extends DBRow> result = graph.toList();
 
-		assertThat(result.get(0).getClass(), isOneOf(TableD.class, TableE.class));
-		assertThat(result.get(1).getClass(), isOneOf(TableD.class, TableE.class));
-		assertThat(result.get(2).getClass(), isOneOf(TableA.class, TableB.class, TableC.class));
-		assertThat(result.get(3).getClass(), isOneOf(TableA.class, TableB.class, TableC.class));
-		assertThat(result.get(4).getClass(), isOneOf(TableA.class, TableB.class, TableC.class));
+		assertThat(result.get(0).getClass(), is(oneOf(TableD.class, TableE.class)));
+		assertThat(result.get(1).getClass(), is(oneOf(TableD.class, TableE.class)));
+		assertThat(result.get(2).getClass(), is(oneOf(TableA.class, TableB.class, TableC.class)));
+		assertThat(result.get(3).getClass(), is(oneOf(TableA.class, TableB.class, TableC.class)));
+		assertThat(result.get(4).getClass(), is(oneOf(TableA.class, TableB.class, TableC.class)));
 	}
 
 	@SuppressWarnings("unchecked")
@@ -156,11 +156,11 @@ public class QueryGraphDepthFirstTest extends AbstractTest {
 
 		List<DBRow> result = graph.toList();
 
-		assertThat(result.get(0).getClass(), isOneOf(TableD.class, TableE.class));
-		assertThat(result.get(1).getClass(), isOneOf(TableC.class, TableD.class, TableE.class));
-		assertThat(result.get(2).getClass(), isOneOf(TableC.class, TableD.class, TableE.class));
-		assertThat(result.get(3).getClass(), isOneOf(TableA.class, TableB.class));
-		assertThat(result.get(4).getClass(), isOneOf(TableA.class, TableB.class));
+		assertThat(result.get(0).getClass(), is(oneOf(TableD.class, TableE.class)));
+		assertThat(result.get(1).getClass(), is(oneOf(TableC.class, TableD.class, TableE.class)));
+		assertThat(result.get(2).getClass(), is(oneOf(TableC.class, TableD.class, TableE.class)));
+		assertThat(result.get(3).getClass(), is(oneOf(TableA.class, TableB.class)));
+		assertThat(result.get(4).getClass(), is(oneOf(TableA.class, TableB.class)));
 	}
 
 	@SuppressWarnings("unchecked")
@@ -189,11 +189,11 @@ public class QueryGraphDepthFirstTest extends AbstractTest {
 
 		List<DBRow> result = graph.toList();
 
-		assertThat(result.get(0).getClass(), isOneOf(TableC.class, TableD.class, TableE.class));
-		assertThat(result.get(1).getClass(), isOneOf(TableC.class, TableD.class, TableE.class));
-		assertThat(result.get(2).getClass(), isOneOf(TableC.class, TableD.class, TableE.class));
-		assertThat(result.get(3).getClass(), isOneOf(TableA.class, TableB.class));
-		assertThat(result.get(4).getClass(), isOneOf(TableA.class, TableB.class));
+		assertThat(result.get(0).getClass(), is(oneOf(TableC.class, TableD.class, TableE.class)));
+		assertThat(result.get(1).getClass(), is(oneOf(TableC.class, TableD.class, TableE.class)));
+		assertThat(result.get(2).getClass(), is(oneOf(TableC.class, TableD.class, TableE.class)));
+		assertThat(result.get(3).getClass(), is(oneOf(TableA.class, TableB.class)));
+		assertThat(result.get(4).getClass(), is(oneOf(TableA.class, TableB.class)));
 	}
 
 	public static class TableA extends DBRow {

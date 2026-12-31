@@ -55,7 +55,7 @@ public class DBLocalDateTest extends AbstractTest {
 		assertThat(allRows.size(), is(1));
 		assertThat(allRows.get(0).dateOnly.getValue(), is(then));
 		assertThat(allRows.get(0).dateOnly.localDateValue(), is(then));
-		assertThat(allRows.get(0).dateOnly.getValue().compareTo(LocalDate.now()), isOneOf(-1, 0));
+		assertThat(allRows.get(0).dateOnly.getValue().compareTo(LocalDate.now()), is(oneOf(-1, 0)));
 		database.preventDroppingOfTables(false);
 		database.dropTableNoExceptions(dateOnlyTest);
 	}
