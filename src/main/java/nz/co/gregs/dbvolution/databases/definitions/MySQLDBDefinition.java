@@ -193,9 +193,14 @@ public class MySQLDBDefinition extends DBDefinition {
 	}
 
 	@Override
-	public String doModulusTransform(String firstNumber, String secondNumber) {
-		return getTruncFunctionName() + "(" + super.doModulusTransform(firstNumber, secondNumber) + ",0)";
-	}
+  public String doModulusTransform(String firstNumber, String secondNumber) {
+    return getTruncFunctionName() + "(" + super.doModulusTransform(firstNumber, secondNumber) + ",0)";
+  }
+
+  @Override
+  public String doIntegerToNumberTransform(String toSQLString) {
+    return "("+toSQLString+" + 0.0)";
+  }
 
 	/**
 	 * Provides the function of the function that provides the standard deviation
@@ -439,22 +444,22 @@ public class MySQLDBDefinition extends DBDefinition {
 		return "ST_Y(ST_PointN(ST_ExteriorRing(ST_Envelope(" + toSQLString + ")),1))";
 	}
 
-	/**
-	 * Generate the SQL to apply rounding to the Number expressions with the
-	 * specified number of decimal places.
-	 *
-	 * <p>
-	 * MySQL 8.0.22 ROUND doesn't support more than 4 decimal places so use the
-	 * alternative method. </p>
-	 *
-	 * @param number the number value
-	 * @param decimalPlaces the number value of the decimal places required.
-	 * @return SQL
-	 */
-	@Override
-	public String doRoundWithDecimalPlacesTransform(String number, String decimalPlaces) {
-		throw new UnsupportedOperationException();
-	}
+//	/**
+//	 * Generate the SQL to apply rounding to the Number expressions with the
+//	 * specified number of decimal places.
+//	 *
+//	 * <p>
+//	 * MySQL 8.0.22 ROUND doesn't support more than 4 decimal places so use the
+//	 * alternative method. </p>
+//	 *
+//	 * @param number the number value
+//	 * @param decimalPlaces the number value of the decimal places required.
+//	 * @return SQL
+//	 */
+//	@Override
+//	public String doRoundWithDecimalPlacesTransform(String number, String decimalPlaces) {
+//    return super.doRoundWithDecimalPlacesTransform(number, decimalPlaces);
+//	}
 
 	@Override
 	public boolean supportsHyperbolicFunctionsNatively() {

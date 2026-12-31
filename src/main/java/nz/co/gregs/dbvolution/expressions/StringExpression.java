@@ -2330,7 +2330,7 @@ public class StringExpression extends RangeExpression<String, StringResult, DBSt
 	 * @return a StringExpression
 	 */
 	public StringExpression substring(Long startingIndex0Based) {
-		return substring(NumberExpression.value(startingIndex0Based));
+		return substring(IntegerExpression.value(startingIndex0Based));
 	}
 
 	/**

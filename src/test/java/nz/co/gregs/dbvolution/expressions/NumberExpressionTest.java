@@ -324,7 +324,7 @@ public class NumberExpressionTest extends AbstractTest {
 				marq.column(marq.uidMarque).numberResult().dividedBy(335)
 						.round(NumberExpression.value(5))
 						.is(23074.69254));
-		allRows = dbQuery.getAllRows();
+ 		allRows = dbQuery.getAllRows();
 
 		assertThat(allRows.size(), is(1));
 		marque = allRows.get(0).get(marq);
@@ -955,7 +955,7 @@ public class NumberExpressionTest extends AbstractTest {
 		Marque marq = new Marque();
 		DBQuery dbQuery = database.getDBQuery(marq);
 		dbQuery.addCondition(
-				marq.column(marq.uidMarque).numberResult()
+				marq.column(marq.uidMarque).integerResult()
 						.append("$")
 						.isLike("%2$")
 		);
@@ -965,7 +965,7 @@ public class NumberExpressionTest extends AbstractTest {
 
 		dbQuery = database.getDBQuery(marq);
 		dbQuery.addCondition(
-				marq.column(marq.uidMarque).numberResult()
+				marq.column(marq.uidMarque).integerResult()
 						.append(StringExpression.value("$"))
 						.isLike("%2$")
 		);

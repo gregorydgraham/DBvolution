@@ -137,11 +137,11 @@ public class Point2DExpression extends Spatial2DExpression<Point, Point2DResult,
 	 * @return a Point2DExpression of the x and y values provided.
 	 */
 	public Point2DExpression expression(Integer xValue, Integer yValue) {
-		return value(NumberExpression.value(xValue), NumberExpression.value(yValue));
+		return value(xValue.longValue(), yValue.longValue());
 	}
 
 	public static Point2DExpression value(Integer xValue, Integer yValue) {
-		return value(NumberExpression.value(xValue), NumberExpression.value(yValue));
+		return value(xValue.longValue(), yValue.longValue());
 	}
 
 	/**
@@ -154,11 +154,11 @@ public class Point2DExpression extends Spatial2DExpression<Point, Point2DResult,
 	 * @return a Point2DExpression of the x and y values provided.
 	 */
 	public Point2DExpression expression(Long xValue, Long yValue) {
-		return value(NumberExpression.value(xValue), NumberExpression.value(yValue));
+		return value(xValue, yValue);
 	}
 
 	public static Point2DExpression value(Long xValue, Long yValue) {
-		return value(NumberExpression.value(xValue), NumberExpression.value(yValue));
+		return value(xValue.doubleValue(), yValue.doubleValue());
 	}
 
 	/**

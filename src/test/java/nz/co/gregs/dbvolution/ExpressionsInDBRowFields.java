@@ -25,6 +25,7 @@ import nz.co.gregs.dbvolution.databases.DBDatabaseCluster;
 import nz.co.gregs.dbvolution.datatypes.*;
 import nz.co.gregs.dbvolution.example.Marque;
 import nz.co.gregs.dbvolution.expressions.DateExpression;
+import nz.co.gregs.dbvolution.expressions.IntegerExpression;
 import nz.co.gregs.dbvolution.expressions.NumberExpression;
 import nz.co.gregs.dbvolution.expressions.StringExpression;
 import nz.co.gregs.dbvolution.generic.AbstractTest;
@@ -327,7 +328,7 @@ public class ExpressionsInDBRowFields extends AbstractTest {
 							+ row.name.stringValue() + "-"
 							+ year));
 					assertThat(row.uidNameAndNVLYear.stringValue(), is(
-							row.uidMarque.stringValue() + "-"
+							row.uidMarque.intValue() + "-"
 							+ row.name.stringValue() + "-"
 							+ year));
 				} else {
@@ -339,12 +340,12 @@ public class ExpressionsInDBRowFields extends AbstractTest {
 						String year = new SimpleDateFormat("yyyy").format(new Date());
 						assertThat(
 								row.uidNameAndNVLYear.stringValue(),
-								is(row.uidMarque.stringValue() + "-" + row.name.stringValue() + "-" + year)
+								is(row.uidMarque.intValue() + "-" + row.name.stringValue() + "-" + year)
 						);
 					} else {
 						assertThat(
 								row.uidNameAndYear.stringValue(),
-								is(row.uidMarque.stringValue() + "-" + row.name.stringValue() + "-")
+								is(row.uidMarque.intValue() + "-" + row.name.stringValue() + "-")
 						);
 						String year = new SimpleDateFormat("yyyy").format(new Date());
 						assertThat(
@@ -398,10 +399,10 @@ public class ExpressionsInDBRowFields extends AbstractTest {
 		DBString uidNameAndYear = new DBString(this.column(this.uidMarque).append("-").append(this.column(this.name)).append("-").append(this.column(this.creationDate).year()));
 
 		@DBColumn
-		DBString uidNameAndNVLYear = new DBString(this.column(this.uidMarque).ifDBNull(NumberExpression.value(-1).times(NumberExpression.value(2))).append("-").append(this.column(this.name).ifDBNull("UNKNOWN")).append("-").append(this.column(this.creationDate).ifDBNull(DateExpression.currentDateOnly()).year().ifDBNull(2000)));
+		DBString uidNameAndNVLYear = new DBString(this.column(this.uidMarque).integerResult().ifDBNull(IntegerExpression.value(-1).times(IntegerExpression.value(2))).append("-").append(this.column(this.name).ifDBNull("UNKNOWN")).append("-").append(this.column(this.creationDate).ifDBNull(DateExpression.currentDateOnly()).year().ifDBNull(2000)));
 
 		@DBColumn
-		DBString uidNameAndNVLYearWithDate = new DBString(this.column(this.uidMarque).ifDBNull(NumberExpression.value(-1).times(NumberExpression.value(2))).append("-").append(this.column(this.name).ifDBNull("UNKNOWN")).append("-").append(this.column(this.creationDate).ifDBNull(april2nd2011).year().ifDBNull(2000)));
+		DBString uidNameAndNVLYearWithDate = new DBString(this.column(this.uidMarque).integerResult().ifDBNull(IntegerExpression.value(-1).times(IntegerExpression.value(2))).append("-").append(this.column(this.name).ifDBNull("UNKNOWN")).append("-").append(this.column(this.creationDate).ifDBNull(april2nd2011).year().ifDBNull(2000)));
 
 	}
 }

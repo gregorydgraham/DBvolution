@@ -527,8 +527,8 @@ public class IntegerExpression extends SimpleNumericExpression<Long, IntegerResu
 	@Override
 	public BooleanExpression isBetween(IntegerResult lowerBound, IntegerResult upperBound) {
 		return BooleanExpression.allOf(
-				this.numberResult().isGreaterThan(lowerBound),
-				this.numberResult().isLessThanOrEqual(upperBound)
+				this.isGreaterThan(lowerBound),
+				this.isLessThanOrEqual(upperBound)
 		);
 	}
 
@@ -1955,12 +1955,12 @@ public class IntegerExpression extends SimpleNumericExpression<Long, IntegerResu
 
 	@Override
 	public NumberExpression numberResult() {
-		return new NumberExpression(new NumberResultFunction(this));
+		return new NumberResultFunction(this);
 	}
 
 	@Override
 	public IntegerResult expression(DBInteger value) {
-		return new IntegerExpression(value);
+		return value;
 	}
 
 	@Override
@@ -1968,7 +1968,7 @@ public class IntegerExpression extends SimpleNumericExpression<Long, IntegerResu
 		return this;
 	}
 
-	BooleanExpression isBetweenInclusive(Number lowerbound, Number upperbound) {
+	public BooleanExpression isBetweenInclusive(Number lowerbound, Number upperbound) {
 		return this.isBetweenInclusive(value(lowerbound), value(upperbound));
 	}
 
@@ -2216,8 +2216,7 @@ public class IntegerExpression extends SimpleNumericExpression<Long, IntegerResu
 	 *
 	 *
 	 *
-	 * @return a IntegerExpression representing the inverse tangent of the current
-	 * number expression.
+	 * @return a IntegerExpression representing the a number of radians.
 	 */
 	public NumberExpression degrees() {
 		return this.numberResult().degrees();
@@ -2377,7 +2376,7 @@ public class IntegerExpression extends SimpleNumericExpression<Long, IntegerResu
 	 *
 	 * @return the equation rounded to the nearest integer.
 	 */
-	public IntegerExpression round(Number decimalPlaces) {
+	public IntegerExpression round(Integer decimalPlaces) {
 		return round(expression(decimalPlaces));
 	}
 
@@ -2414,7 +2413,7 @@ public class IntegerExpression extends SimpleNumericExpression<Long, IntegerResu
 	 * @return the equation rounded to the nearest integer.
 	 */
 	public IntegerExpression round(IntegerExpression decimalPlaces) {
-		return new IntegerExpression(new RoundToNumberOfDecimalPlacesFunction(this, decimalPlaces));
+		return new RoundToNumberOfDecimalPlacesFunction(this, decimalPlaces);
 	}
 
 	/**
@@ -2429,7 +2428,7 @@ public class IntegerExpression extends SimpleNumericExpression<Long, IntegerResu
 	 * @return a IntegerExpression
 	 */
 	public IntegerExpression minus(IntegerExpression number) {
-		return new IntegerExpression(new MinusBinaryArithmetic(this, number));
+		return new MinusBinaryArithmetic(this, number);
 	}
 
 	/**
@@ -2581,7 +2580,7 @@ public class IntegerExpression extends SimpleNumericExpression<Long, IntegerResu
 	 * @return a IntegerExpression
 	 */
 	public IntegerExpression times(IntegerResult number) {
-		return new IntegerExpression(new TimesFunction(this, new IntegerExpression(number)));
+		return new TimesFunction(this, new IntegerExpression(number));
 	}
 
 	/**
@@ -2650,13 +2649,30 @@ public class IntegerExpression extends SimpleNumericExpression<Long, IntegerResu
 	 * <p>
 	 * For a IntegerExpression x: x.dividedBy(y) =&gt; x / y.
 	 *
+	 * @param integer	number
+	 *
+	 *
+	 * @return a NumberExpression
+	 */
+	public NumberExpression dividedBy(IntegerResult integer) {
+    NumberExpression upgraded = promoteParameterToNumberForDivision();
+		return upgraded.dividedBy(integer);
+	}
+  
+	/**
+	 * Provides access to the basic arithmetic operation divide.
+	 *
+	 * <p>
+	 * For a IntegerExpression x: x.dividedBy(y) =&gt; x / y.
+	 *
 	 * @param number	number
 	 *
 	 *
-	 * @return a IntegerExpression
+	 * @return a NumberExpression
 	 */
-	public NumberExpression dividedBy(IntegerResult number) {
-		return new NumberExpression(this).dividedBy(number);
+	public NumberExpression dividedBy(NumberResult number) {
+    NumberExpression upgraded = promoteParameterToNumberForDivision();
+		return upgraded.dividedBy(number);
 	}
 
 	/**
@@ -2671,8 +2687,19 @@ public class IntegerExpression extends SimpleNumericExpression<Long, IntegerResu
 	 * @return a IntegerExpression of a division operation.
 	 */
 	public NumberExpression dividedBy(Number num) {
-		return this.numberResult().dividedBy(num);
-	}
+    NumberExpression upgradedAsReqd = promoteParameterToNumberForDivision();
+    return upgradedAsReqd.dividedBy(num);
+  }
+
+  private NumberExpression promoteParameterToNumberForDivision() {
+    if (this instanceof DBBinaryArithmetic) {
+      var maths = (DBBinaryArithmetic) this;
+      maths.second = new IntegerExpression(new IntegerExpression(maths.second).numberResult());
+      return new NumberExpression(this);
+    } else {
+      return this.numberResult();
+    }
+  }
 
 	/**
 	 * MOD returns the remainder from integer division.
