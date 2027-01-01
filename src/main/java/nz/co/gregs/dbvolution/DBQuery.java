@@ -18,19 +18,10 @@ package nz.co.gregs.dbvolution;
 import nz.co.gregs.dbvolution.columns.QueryColumn;
 import nz.co.gregs.dbvolution.internal.query.*;
 import nz.co.gregs.dbvolution.databases.DBDatabase;
-import edu.uci.ics.jung.algorithms.layout.*;
-import edu.uci.ics.jung.graph.Graph;
-import edu.uci.ics.jung.visualization.*;
-import edu.uci.ics.jung.visualization.control.*;
-import edu.uci.ics.jung.visualization.decorators.ToStringLabeller;
-import edu.uci.ics.jung.visualization.renderers.DefaultEdgeLabelRenderer;
-import java.awt.Color;
-import java.awt.Dimension;
 import java.io.PrintStream;
 import java.io.Serializable;
 import java.sql.*;
 import java.util.*;
-import javax.swing.JFrame;
 
 import nz.co.gregs.dbvolution.annotations.DBForeignKey;
 import nz.co.gregs.dbvolution.columns.AbstractColumn;
@@ -41,11 +32,9 @@ import nz.co.gregs.dbvolution.exceptions.*;
 import nz.co.gregs.dbvolution.columns.ColumnProvider;
 import nz.co.gregs.dbvolution.expressions.search.HasComparisonExpression;
 import nz.co.gregs.dbvolution.expressions.search.HasRankingExpression;
-import nz.co.gregs.dbvolution.internal.querygraph.*;
 import nz.co.gregs.dbvolution.internal.properties.*;
 import nz.co.gregs.dbvolution.results.ExpressionHasStandardStringResult;
 import nz.co.gregs.dbvolution.expressions.search.SearchAcross;
-import nz.co.gregs.dbvolution.utility.StringCheck;
 
 /**
  * The Definition of a Query on a Database
@@ -88,8 +77,6 @@ public class DBQuery implements Serializable {
 
 	private final DBDatabase database;
 	private final QueryDetails details = new QueryDetails();
-	private transient QueryGraph queryGraph;
-	private transient JFrame queryGraphFrame = null;
 
 	public QueryDetails getQueryDetails() {
 		return details;
@@ -1866,109 +1853,14 @@ public class DBQuery implements Serializable {
 	 */
 	public DBQuery addExtraExamples(DBRow... extraExamples) {
 		details.addExtraExamples(extraExamples);
-//		final List<DBRow> extras = this.details.getExtraExamples();
-//		for (DBRow extraExample : extraExamples) {
-//			if (extraExample != null) {
-//				extras.add(extraExample);
-//			}
-//		}
 		blankResults();
 		return this;
 	}
 
 	private void blankResults() {
-		details.blankResults();
-		details.setResultSQL(null);
-		queryGraph = null;
-	}
-
-	/**
-	 * Show the Graph window of the current QueryGraph.
-	 *
-	 * <p>
-	 * A pictorial representation to help you with diagnosing the issues with
-	 * queries and to visualize what is actually being used by DBvolution.
-	 *
-	 * <p>
-	 * Internally DBvolution uses a graph to design the query that will be used.
-	 * This graph is helpful for visualizing the underlying query, more so than an
-	 * SQL query dump. So this method will display the query graph of this query
-	 * at this time. The graph cannot be altered through the window but it can be
-	 * moved to help show the parts of the graph. You can manipulate the query
-	 * graph by
-	 * {@link DBQuery#add(nz.co.gregs.dbvolution.DBRow[])  adding tables}, {@link DBQuery#addCondition(nz.co.gregs.dbvolution.expressions.BooleanExpression) using expressions that connect tables},
-	 * or
-	 * {@link DBRow#ignoreForeignKey(java.lang.Object) ignoring inappropriate foreign keys}.
-	 *
-	 */
-	public void displayQueryGraph() {
-		initialiseQueryGraph();
-
-		Graph<QueryGraphNode, DBExpression> jungGraph = queryGraph.getJungGraph();
-
-		FRLayout<QueryGraphNode, DBExpression> layout = new FRLayout<>(jungGraph);
-		layout.setSize(new Dimension(550, 400));
-
-		VisualizationViewer<QueryGraphNode, DBExpression> vv = new VisualizationViewer<>(layout);
-		vv.setPreferredSize(new Dimension(600, 480));
-
-		DefaultModalGraphMouse<QueryGraphNode, String> gm = new DefaultModalGraphMouse<>();
-		gm.setMode(ModalGraphMouse.Mode.PICKING);
-		vv.setGraphMouse(gm);
-
-		RenderContext<QueryGraphNode, DBExpression> renderContext = vv.getRenderContext();
-		renderContext.setEdgeLabelTransformer(new QueryGraphEdgeLabelTransformer(this));
-		renderContext.setVertexLabelTransformer(new ToStringLabeller<>());
-		renderContext.setEdgeLabelRenderer(new DefaultEdgeLabelRenderer(Color.BLUE, false));
-		renderContext.setVertexFillPaintTransformer(new QueryGraphVertexFillPaintTransformer());
-		renderContext.setEdgeStrokeTransformer(new QueryGraphEdgeStrokeTransformer(this));
-
-		queryGraphFrame = new JFrame("DBQuery Graph");
-		queryGraphFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-		queryGraphFrame.setResizable(true);
-		queryGraphFrame.getContentPane().add(vv);
-		queryGraphFrame.pack();
-		queryGraphFrame.setVisible(true);
-	}
-
-	private void initialiseQueryGraph() {
-		if (queryGraph == null) {
-			queryGraph = new QueryGraph(details.getRequiredQueryTables(), getConditions());
-			queryGraph.addOptionalAndConnectToRelevant(details.getOptionalQueryTables(), getConditions());
-		} else {
-			queryGraph.clear();
-			queryGraph.addAndConnectToRelevant(details.getRequiredQueryTables(), getConditions());
-			queryGraph.addOptionalAndConnectToRelevant(details.getOptionalQueryTables(), getConditions());
-		}
-	}
-
-	/**
-	 * Hides and disposes of the QueryGraph window.
-	 *
-	 * <p>
-	 * After calling {@link #displayQueryGraph() }, you should call this method to
-	 * close the window automatically.
-	 *
-	 * <p>
-	 * If the window has closed already, this method has no effect.
-	 *
-	 */
-	public void closeQueryGraph() {
-		if (queryGraphFrame != null) {
-			queryGraphFrame.setVisible(false);
-			queryGraphFrame.dispose();
-		}
-	}
-
-	/**
-	 * <p style="color: #F90;">Support DBvolution at
-	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
-	 *
-	 * @return the conditions
-	 */
-	private List<BooleanExpression> getConditions() {
-		return details.getConditions();
-	}
+    details.blankResults();
+    details.setResultSQL(null);
+  }
 
 	/**
 	 * Returns the unique values for the column in the database.

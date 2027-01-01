@@ -93,21 +93,21 @@ public class DBNumberStatistics extends DBNumber {
     super.copy(valueQDT);
     if (valueQDT instanceof DBNumberStatistics){
       DBNumberStatistics old = (DBNumberStatistics)valueQDT;
-      this.averageExpression = NullCheck.of(old.averageExpression, NumberExpression::copy);
+      this.averageExpression = NullCheck.ifNotNull(old.averageExpression).get(NumberExpression::copy);
       this.averageNumber = old.averageNumber;
-      this.countExpr  = NullCheck.of(old.countExpr, IntegerExpression::copy);
+      this.countExpr  = NullCheck.ifNotNull(old.countExpr).get(IntegerExpression::copy);
       this.countOfRows = old.countOfRows;
       this.firstQuartileNumber = old.firstQuartileNumber;
-      this.maxExpr = NullCheck.of(old.maxExpr, NumberExpression::copy);
+      this.maxExpr = NullCheck.ifNotNull(old.maxExpr).get(NumberExpression::copy);
       this.maxNumber = old.maxNumber;
       this.medianNumber = old.medianNumber;
-      this.minExpr = NullCheck.of(old.minExpr, NumberExpression::copy);
+      this.minExpr = NullCheck.ifNotNull(old.minExpr).get(NumberExpression::copy);
       this.minNumber = old.minNumber;
-      this.numberProxy = NullCheck.of(old.numberProxy, DBNumber::copy);
-      this.originalExpression = NullCheck.of(old.originalExpression, NumberExpression::copy);
+      this.numberProxy = NullCheck.ifNotNull(old.numberProxy).get(DBNumber::copy);
+      this.originalExpression = NullCheck.ifNotNull(old.originalExpression).get(NumberExpression::copy);
       this.stdDev = old.stdDev;
-      this.stdDevExpression = NullCheck.of(old.stdDevExpression, NumberExpression::copy);
-      this.sumExpr = NullCheck.of(old.sumExpr, NumberExpression::copy);
+      this.stdDevExpression = NullCheck.ifNotNull(old.stdDevExpression).get(NumberExpression::copy);
+      this.sumExpr = NullCheck.ifNotNull(old.sumExpr).get(NumberExpression::copy);
       this.sumNumber = old.sumNumber;
       this.thirdQuartileNumber = old.thirdQuartileNumber;
     }
