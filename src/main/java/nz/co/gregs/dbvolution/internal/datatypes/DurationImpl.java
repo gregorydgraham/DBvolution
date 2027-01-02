@@ -16,11 +16,9 @@
 package nz.co.gregs.dbvolution.internal.datatypes;
 
 import java.time.Duration;
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.util.HashMap;
 import nz.co.gregs.regexi.Regex;
-import nz.co.gregs.regexi.RegexSplitter;
 import nz.co.gregs.regexi.RegexValueFinder;
 
 /**
@@ -34,15 +32,64 @@ public class DurationImpl {
 	private static final String HOURS_CAPTURE = "hours";
 	private static final String MINUTES_CAPTURE = "minutes";
 	private static final String SECONDS_CAPTURE = "seconds";
-	private static final Regex REGEX = Regex.empty()
+	private static final String INTERVAL_VALUES_1 = "intervalValues1";
+	private static final String INTERVAL_VALUES_2 = "intervalValues2";
+	private static final String INTERVAL_VALUES_3 = "intervalValues3";
+	private static final String INTERVAL_VALUES_4 = "intervalValues4";
+	private static final String INTERVAL_SPAN_FIRST = "intervalSpanStart";
+	private static final String INTERVAL_SPAN_SECOND = "intervalSpanEnd";
+  //  INTERVAL 0 1:0:0.0 DAY TO SECOND
+  //  INTERVAL 1:0:0.0 HOUR TO SECOND ????
+	private static final Regex INTERVAL_FORMAT_REGEX = Regex.empty()
+          .literalCaseInsensitive("interval").once()
+          .whitespace().oneOrMoreGreedy()
+          .beginGroup() // every value is optional so group them and they're dividers
+          .beginNamedCapture(INTERVAL_VALUES_1).anyCharacterIn("0123456789.").oneOrMoreGreedy().endNamedCapture()
+          .anyCharacterIn(" :").once()
+          .endGroup().onceOrNotAtAllGreedy() // they're optional so we want them once or never
+          .beginGroup()
+          .beginNamedCapture(INTERVAL_VALUES_2).anyCharacterIn("0123456789.").oneOrMoreGreedy().endNamedCapture()
+          .anyCharacterIn(" :").once()
+          .endGroup().onceOrNotAtAllGreedy()
+          .beginGroup()
+          .beginNamedCapture(INTERVAL_VALUES_3).anyCharacterIn("0123456789.").oneOrMoreGreedy().endNamedCapture()
+          .anyCharacterIn(" :").once()
+          .endGroup().onceOrNotAtAllGreedy()
+          .beginGroup()
+          .beginNamedCapture(INTERVAL_VALUES_4).anyCharacterIn("0123456789.").oneOrMoreGreedy().endNamedCapture()
+          .endGroup().onceOrNotAtAllGreedy()
+          .whitespace().zeroOrMoreGreedy()
+          .beginNamedCapture(INTERVAL_SPAN_FIRST)
+          .beginOrGroup() // the first span specification is required
+          .literalCaseInsensitive("DAY")
+          .or().literalCaseInsensitive("HOUR")
+          .or().literalCaseInsensitive("MINUTE")
+          .or().literalCaseInsensitive("SECOND") // ALL types can be in the first span field
+          .endOrGroup().exactlyThisManyTimesGreedy(1)
+          .endNamedCapture()
+          .whitespace().zeroOrMoreGreedy()
+          .literalCaseInsensitive("to").onceOrNotAtAllGreedy()
+          .whitespace().zeroOrMoreGreedy()
+          .beginNamedCapture(INTERVAL_SPAN_SECOND)
+          .beginOrGroup()
+          // the second span field can't DAY so start with HOUR
+          .or().literalCaseInsensitive("HOUR")
+          .or().literalCaseInsensitive("MINUTE")
+          .or().literalCaseInsensitive("SECOND")
+          .endOrGroup().onceOrNotAtAllGreedy()
+          .endNamedCapture()
+          .whitespace().zeroOrMoreGreedy()
+          .toRegex();
+	private static final Regex DURATION_FORMAT_REGEX = Regex.empty()
 			.literal("PT").beginNamedCapture(HOURS_CAPTURE).numberLike().endNamedCapture()
 			.literal("H").beginNamedCapture(MINUTES_CAPTURE).numberLike().endNamedCapture()
 			.literal("M").beginNamedCapture(SECONDS_CAPTURE).numberLike().endNamedCapture()
 			.literal("S").toRegex();
-	private static final RegexValueFinder GET_HOURS = REGEX.returnValueFrom(HOURS_CAPTURE);
-	private static final RegexValueFinder GET_MINUTES = REGEX.returnValueFrom(MINUTES_CAPTURE);
-	private static final RegexValueFinder GET_SECONDS = REGEX.returnValueFrom(SECONDS_CAPTURE);
+	private static final RegexValueFinder GET_HOURS = DURATION_FORMAT_REGEX.returnValueFrom(HOURS_CAPTURE);
+	private static final RegexValueFinder GET_MINUTES = DURATION_FORMAT_REGEX.returnValueFrom(MINUTES_CAPTURE);
+	private static final RegexValueFinder GET_SECONDS = DURATION_FORMAT_REGEX.returnValueFrom(SECONDS_CAPTURE);
 
+  
 	/**
 	 * Default constructor
 	 *
@@ -66,30 +113,14 @@ public class DurationImpl {
 	 *
 	 * @return the DateRepeat the represents the difference between these 2 dates
 	 */
-	public static String repeatFromTwoDates(LocalDateTime original, LocalDateTime compareTo) {
+	public static String durationFromTwoDates(LocalDateTime original, LocalDateTime compareTo) {
 		if (original == null || compareTo == null) {
 			return null;
 		}
-		final Instant originalInstant = original.toInstant(ZoneOffset.UTC);
-		double originalTime = 0.0d + originalInstant.getEpochSecond() + ((0.0d + originalInstant.getNano()) / 1000000000.0d);
-		final Instant compareInstant = compareTo.toInstant(ZoneOffset.UTC);
-		double compareTime = 0.0d + compareInstant.getEpochSecond() + ((0.0d + compareInstant.getNano()) / 1000000000.0d);
-		double differenceInSeconds = originalTime - compareTime;
-		int days = (int) (differenceInSeconds / (SECONDS_IN_A_DAY));
-		differenceInSeconds -= days * SECONDS_IN_A_DAY;
-		int hours = (int) (differenceInSeconds / (SECONDS_IN_AN_HOUR));
-		differenceInSeconds -= hours * SECONDS_IN_AN_HOUR;
-		int minutes = (int) (differenceInSeconds / (SECONDS_IN_A_MINUTE));
-		differenceInSeconds -= minutes * SECONDS_IN_A_MINUTE;
-		int seconds = (int) (differenceInSeconds);
-
-		String intervalString = "PT" + hours + "H" + minutes + "M" + seconds + "S";
-		return intervalString;
-	}
-	private static final int SECONDS_IN_A_MINUTE = 60;
-	private static final int SECONDS_IN_AN_HOUR = 60 * 60;
-	private static final int SECONDS_IN_A_DAY = 24 * 60 * 60;
-
+    Duration between = Duration.between(original, compareTo);
+    return between.toString();
+  }
+  
 	/**
 	 *
 	 * @param interval the Duration to convert to DBDuration's string format
@@ -144,8 +175,6 @@ public class DurationImpl {
 		return compareDurationStrings(original, compareTo) == -1;
 	}
 
-	private static final RegexSplitter SPLIT_ON_LETTERS = Regex.empty().beginSetIncluding().includeLetters().endSet().toSplitter();
-
 	/**
 	 *
 	 * @param original the first date
@@ -155,22 +184,9 @@ public class DurationImpl {
 	 * and 1 if the first is the largest.
 	 */
 	public static Integer compareDurationStrings(String original, String compareTo) {
-		if (original == null || compareTo == null) {
-			return null;
-		}
-		String[] splitOriginal = SPLIT_ON_LETTERS.split(original);
-		String[] splitCompareTo = SPLIT_ON_LETTERS.split(compareTo);
-		for (int i = 1; i < splitCompareTo.length; i++) { // Start at 1 because the first split is empty
-			double intOriginal = Double.parseDouble(splitOriginal[i]);
-			double intCompareTo = Double.parseDouble(splitCompareTo[i]);
-			if (intOriginal > intCompareTo) {
-				return 1;
-			}
-			if (intOriginal < intCompareTo) {
-				return -1;
-			}
-		}
-		return 0;
+    Duration orig = getDurationFromInterval(original);
+    Duration comp = getDurationFromInterval(compareTo);
+    return orig.compareTo(comp);
 	}
 
 	/**
@@ -181,20 +197,9 @@ public class DurationImpl {
 	 * @return the Date value offset by the DateRepeat value.
 	 */
 	public static LocalDateTime addDateAndDurationString(LocalDateTime original, String intervalStr) {
-		if (original == null || intervalStr == null || intervalStr.length() == 0 || original.toString().length() == 0) {
-			return null;
-		}
-		int hours = getHourPart(intervalStr);
-		int minutes = getMinutePart(intervalStr);
-		int seconds = getSecondPart(intervalStr);
+    Duration duration = getDurationFromInterval(intervalStr);
 
-		int nanos = getNanoPart(intervalStr);
-
-		LocalDateTime cal = LocalDateTime.from(original);
-		cal.plusHours(hours);
-		cal.plusMinutes(minutes);
-		cal.plusSeconds(seconds);
-		cal.plusNanos(nanos);
+		LocalDateTime cal = LocalDateTime.from(original).plus(duration);
 		return cal;
 	}
 
@@ -207,20 +212,9 @@ public class DurationImpl {
 	 * value.
 	 */
 	public static LocalDateTime subtractDateAndDurationString(LocalDateTime original, String intervalInput) {
-		if (original == null || intervalInput == null || intervalInput.length() == 0) {
-			return null;
-		}
+    Duration duration = getDurationFromInterval(intervalInput);
 
-		int hours = getHourPart(intervalInput);
-		int minutes = getMinutePart(intervalInput);
-		int seconds = getSecondPart(intervalInput);
-		int nanos = getNanoPart(intervalInput);
-
-		LocalDateTime cal = LocalDateTime.from(original);
-		cal.minusHours(hours);
-		cal.minusMinutes(minutes);
-		cal.minusSeconds(seconds);
-		cal.minusNanos(nanos);
+		LocalDateTime cal = LocalDateTime.from(original).minus(duration);
 		return cal;
 	}
 
@@ -231,12 +225,7 @@ public class DurationImpl {
 	 * @return the DateRepeat value represented by the String value
 	 */
 	public static Duration parseDurationFromGetString(String intervalStr) {
-		if (intervalStr == null || intervalStr.length() == 0) {
-			return Duration.ZERO;
-		}
-
-		Duration interval = Duration.parse(intervalStr);
-		return interval;
+    return getDurationFromInterval(intervalStr);
 	}
 
 	/**
@@ -247,18 +236,9 @@ public class DurationImpl {
 	 * @throws NumberFormatException it's possible that the numbers are malformed 
 	 */
 	public static Integer getNanoPart(String intervalStr) throws NumberFormatException {
-		if (intervalStr == null || intervalStr.length() == 0) {
-			return 0;
-		}
-		final String stringValue = GET_SECONDS.getValueFrom(intervalStr).orElse("");
-		if (stringValue.isEmpty()) {
-			return 0;
-		}
-		final Double secondsDouble = Double.valueOf(stringValue);
-		final int secondsInt = secondsDouble.intValue();
-		final Double nanoDouble = secondsDouble * 1000000000.0 - secondsInt * 1000000000;
-		final int nanos = nanoDouble.intValue();
-		return nanos;
+    Duration duration = getDurationFromInterval(intervalStr);
+    return duration.toNanosPart();
+
 	}
 
 	/**
@@ -269,15 +249,8 @@ public class DurationImpl {
 	 * @throws NumberFormatException it's possible that the numbers are malformed 
 	 */
 	public static Integer getSecondPart(String intervalStr) throws NumberFormatException {
-		if (intervalStr == null || intervalStr.length() == 0 || !REGEX.matchesEntireString(intervalStr)) {
-			return 0;
-		}
-		final String stringValue = GET_SECONDS.getValueFrom(intervalStr).orElse("");
-		if (stringValue.isEmpty()) {
-			return 0;
-		}
-		final Double valueOf = Double.valueOf(stringValue);
-		return valueOf.intValue();
+    Duration duration = getDurationFromInterval(intervalStr);
+    return duration.toSecondsPart();
 	}
 
 	/**
@@ -288,31 +261,102 @@ public class DurationImpl {
 	 * @throws NumberFormatException it's possible that the numbers are malformed 
 	 */
 	public static Integer getMinutePart(String intervalStr) throws NumberFormatException {
-		if (intervalStr == null || intervalStr.length() == 0 || !REGEX.matchesEntireString(intervalStr)) {
-			return 0;
-		}
-		final String stringValue = GET_MINUTES.getValueFrom(intervalStr).orElse("");
-		if (stringValue.isEmpty()) {
-			return 0;
-		}
-		return Integer.valueOf(stringValue);
+    Duration duration = getDurationFromInterval(intervalStr);
+    return duration.toMinutesPart();
+
 	}
 
 	/**
 	 *
-	 * @param intervalStr the DateRepeat
+	 * @param input the DateRepeat
 	 *
 	 * @return get the hour part of the DateRepeat value
 	 * @throws NumberFormatException it's possible that the numbers are malformed 
 	 */
-	public static Integer getHourPart(String intervalStr) throws NumberFormatException {
-		if (intervalStr == null || intervalStr.length() == 0 || !REGEX.matchesEntireString(intervalStr)) {
-			return 0;
-		}
-		final String stringValue = GET_HOURS.getValueFrom(intervalStr).orElse("");
-		if (stringValue.isEmpty()) {
-			return 0;
-		}
-		return Integer.valueOf(stringValue);
+	public static Integer getHourPart(String input) throws NumberFormatException {
+    Duration duration = getDurationFromInterval(input);
+    return duration.toHoursPart();
 	}
+  public static Duration getDurationFromInterval(String intervalStr) {
+
+    if (intervalStr == null || intervalStr.length() == 0) {
+      return Duration.ZERO;
+    }
+
+    if(DURATION_FORMAT_REGEX.matchesEntireString(intervalStr)){
+      return Duration.parse(intervalStr);
+    }
+
+    if(!INTERVAL_FORMAT_REGEX.matches(intervalStr)){
+      return Duration.ZERO;
+    }else{
+      HashMap<String, String> captures = INTERVAL_FORMAT_REGEX.getAllNamedCapturesOfFirstMatchWithinString(intervalStr);
+      var firstValue = captures.get(INTERVAL_VALUES_1);
+      var secondValue = captures.get(INTERVAL_VALUES_2);
+      var thirdValue = captures.get(INTERVAL_VALUES_3);
+      var fourthValue = captures.get(INTERVAL_VALUES_4);
+      var spanOne = captures.get(INTERVAL_SPAN_FIRST);
+      var spanTwo = captures.get(INTERVAL_SPAN_SECOND);
+      var days = 0l;
+      var hours = 0l;
+      var minutes = 0l;
+      var seconds = 0.0d;
+      
+      if(spanTwo.isEmpty()){
+        // dealing with a single value and time unit
+        String value = firstValue;
+        String span = spanOne;
+        switch (span.toUpperCase()) {
+          case "DAY":
+            days = Long.parseLong(value);
+            break;
+          case "HOUR":
+            hours = Long.parseLong(value);
+            break;
+          case "MINUTE":
+            minutes = Long.parseLong(value);
+            break;
+          case "SECOND":
+            seconds = Double.parseDouble(value);
+            break;
+          default:
+            throw new AssertionError();
+        }
+      }else{
+        // dealing with a 2 unit span
+        switch (spanOne.toUpperCase()) {
+          case "DAY":
+            days = Long.parseLong(firstValue);
+            hours = Long.parseLong(secondValue);
+            if (!spanTwo.toUpperCase().equals("HOUR")) {
+              minutes = Long.parseLong(thirdValue);
+              if (spanTwo.toUpperCase().equals("SECOND")) {
+                seconds = Double.parseDouble(fourthValue);
+              }
+            }
+            break;
+          case "HOUR":
+            hours = Long.parseLong(firstValue);
+            minutes = Long.parseLong(secondValue);
+            if (spanTwo.toUpperCase().equals("SECOND")) {
+              seconds = Double.parseDouble(thirdValue);
+            }
+            break;
+          case "MINUTE":
+            minutes = Long.parseLong(firstValue);
+            seconds = Double.parseDouble(secondValue);
+            break;
+          default:
+            throw new AssertionError();
+        }
+      }
+    Duration duration = Duration.ZERO
+            .plusDays(days)
+            .plusHours(hours)
+            .plusMinutes(minutes)
+            .plusMillis(Math.round(seconds*1000));
+    return duration;
+    }
+  }
+
 }
