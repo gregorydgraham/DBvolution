@@ -16,8 +16,10 @@
 package nz.co.gregs.dbvolution.expressions;
 
 import java.lang.reflect.InvocationTargetException;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.Month;
+import java.time.Period;
 import nz.co.gregs.dbvolution.expressions.windows.WindowFunctionFramable;
 import nz.co.gregs.dbvolution.expressions.windows.CanBeWindowingFunctionWithFrame;
 import nz.co.gregs.dbvolution.results.NumberResult;
@@ -36,9 +38,9 @@ import nz.co.gregs.dbvolution.expressions.windows.CanBeWindowingFunctionRequires
 import nz.co.gregs.dbvolution.expressions.windows.WindowFunctionRequiresOrderBy;
 import nz.co.gregs.dbvolution.results.AnyResult;
 import nz.co.gregs.dbvolution.results.DateRepeatResult;
+import nz.co.gregs.dbvolution.results.DurationResult;
 import nz.co.gregs.dbvolution.results.IntegerResult;
 import nz.co.gregs.dbvolution.results.InstantResult;
-import org.joda.time.Period;
 
 /**
  * InstantExpression implements standard functions that produce a Instant or
@@ -1315,6 +1317,19 @@ public class InstantExpression extends RangeExpression<Instant, InstantResult, D
 	 * Subtract the period/duration provided from this date expression to get an
 	 * offset date.
 	 *
+	 * @param interval the amount of time this date needs to be offset by.
+	 * <p style="color: #F90;">Support DBvolution at
+	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
+	 * @return a Instant expression
+	 */
+	public InstantExpression minus(Duration interval) {
+		return minus(DateRepeatExpression.value(interval));
+	}
+
+	/**
+	 * Subtract the period/duration provided from this date expression to get an
+	 * offset date.
+	 *
 	 * @param intervalExpression the amount of time this date needs to be offset
 	 * by.
 	 * <p style="color: #F90;">Support DBvolution at
@@ -1323,6 +1338,20 @@ public class InstantExpression extends RangeExpression<Instant, InstantResult, D
 	 */
 	public InstantExpression minus(DateRepeatResult intervalExpression) {
 		return new InstantExpression(new InstantMinusDateRepeatExpression(this, intervalExpression));
+	}
+
+	/**
+	 * Subtract the period/duration provided from this date expression to get an
+	 * offset date.
+	 *
+	 * @param intervalExpression the amount of time this date needs to be offset
+	 * by.
+	 * <p style="color: #F90;">Support DBvolution at
+	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
+	 * @return a Instant expression
+	 */
+	public InstantExpression minus(DurationResult intervalExpression) {
+		return new InstantExpression(new InstantMinusDurationExpression(this, intervalExpression));
 	}
 
 	/**
@@ -1350,6 +1379,33 @@ public class InstantExpression extends RangeExpression<Instant, InstantResult, D
 	 */
 	public InstantExpression plus(DateRepeatResult intervalExpression) {
 		return new InstantExpression(new InstantPlusDateRepeatExpression(this, intervalExpression));
+	}
+
+	/**
+	 * Add the period/duration provided from this date expression to get an offset
+	 * date.
+	 *
+	 * @param interval the amount of time this date needs to be offset by.
+	 * <p style="color: #F90;">Support DBvolution at
+	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
+	 * @return a Instant expression
+	 */
+	public InstantExpression plus(Duration interval) {
+		return plus(DurationExpression.value(interval));
+	}
+
+	/**
+	 * Add the period/duration provided from this date expression to get an offset
+	 * date.
+	 *
+	 * @param intervalExpression the amount of time this date needs to be offset
+	 * by.
+	 * <p style="color: #F90;">Support DBvolution at
+	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
+	 * @return a Instant expression
+	 */
+	public InstantExpression plus(DurationResult intervalExpression) {
+		return new InstantPlusDurationExpression(this, intervalExpression);
 	}
 
 	/**
@@ -3063,6 +3119,85 @@ public class InstantExpression extends RangeExpression<Instant, InstantResult, D
 		}
 	}
 
+	private static abstract class InstantDurationArithmeticInstantResult extends InstantExpression {
+
+		private static final long serialVersionUID = 1L;
+
+		protected InstantExpression first;
+		protected DurationExpression second;
+		private boolean requiresNullProtection = false;
+
+		InstantDurationArithmeticInstantResult(InstantExpression first, DurationResult second) {
+			this.first = first;
+			this.second = new DurationExpression(second);
+			if (second == null || second.getIncludesNull()) {
+				this.requiresNullProtection = true;
+			}
+		}
+
+		@Override
+		public String toSQLString(DBDefinition db) {
+			return this.doExpressionTransformation(db);
+		}
+
+		@Override
+		public InstantDurationArithmeticInstantResult copy() {
+			InstantDurationArithmeticInstantResult newInstance;
+			try {
+				newInstance = getClass().getDeclaredConstructor().newInstance();
+			} catch (IllegalAccessException | IllegalArgumentException | InstantiationException | NoSuchMethodException | SecurityException | InvocationTargetException ex) {
+				throw new RuntimeException(ex);
+			}
+			newInstance.first = getFirst().copy();
+			newInstance.second = getSecond().copy();
+			return newInstance;
+		}
+
+		@Override
+		public Set<DBRow> getTablesInvolved() {
+			HashSet<DBRow> hashSet = new HashSet<DBRow>();
+			if (getFirst() != null) {
+				hashSet.addAll(getFirst().getTablesInvolved());
+			}
+			if (getSecond() != null) {
+				hashSet.addAll(getSecond().getTablesInvolved());
+			}
+			return hashSet;
+		}
+
+		protected abstract String doExpressionTransformation(DBDefinition db);
+
+		@Override
+		public boolean isAggregator() {
+			return getFirst().isAggregator() || getSecond().isAggregator();
+		}
+
+		@Override
+		public boolean getIncludesNull() {
+			return requiresNullProtection;
+		}
+
+		/**
+		 * <p style="color: #F90;">Support DBvolution at
+		 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
+		 *
+		 * @return the first
+		 */
+		public InstantExpression getFirst() {
+			return first;
+		}
+
+		/**
+		 * <p style="color: #F90;">Support DBvolution at
+		 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
+		 *
+		 * @return the second
+		 */
+		public DurationExpression getSecond() {
+			return second;
+		}
+	}
+
 	private static abstract class InstantArrayFunctionWithInstantResult extends InstantExpression {
 
 		private static final long serialVersionUID = 1L;
@@ -3930,10 +4065,6 @@ public class InstantExpression extends RangeExpression<Instant, InstantResult, D
 								left.addYears(right.getYears().times(-1))
 										.addMonths(right.getMonths().times(-1))
 										.addDays(right.getDays().times(-1))
-										.addHours(right.getHours().times(-1))
-										.addMinutes(right.getMinutes().times(-1))
-										.addSeconds(right.getSeconds().times(-1))
-						//									.addMilliseconds(right.getMilliseconds().times(-1))
 						).toSQLString(db);
 			}
 		}
@@ -3947,6 +4078,77 @@ public class InstantExpression extends RangeExpression<Instant, InstantResult, D
 		public InstantMinusDateRepeatExpression copy() {
 			return new InstantMinusDateRepeatExpression(first.copy(), second.copy());
 		}
+	}
+
+	protected static class InstantMinusDurationExpression extends InstantDurationArithmeticInstantResult {
+
+		public InstantMinusDurationExpression(InstantExpression first, DurationResult second) {
+			super(first, second);
+		}
+		private final static long serialVersionUID = 1l;
+
+		@Override
+		protected String doExpressionTransformation(DBDefinition db) {
+			if (db.supportsDurationDatatypeFunctions()) {
+				return db.doDateMinusDurationTransform(getFirst().toSQLString(db), getSecond().toSQLString(db));
+			} else {
+				final InstantExpression left = getFirst();
+				final DurationExpression right = new DurationExpression(getSecond());
+				return BooleanExpression.anyOf(left.isNull(), right.isNull())
+						.ifThenElse(
+								nullInstant(),
+								left.addHours(right.getHours().times(-1))
+										.addMinutes(right.getMinutes().times(-1))
+										.addSeconds(right.getSeconds().times(-1))
+						).toSQLString(db);
+			}
+		}
+
+		@Override
+		public boolean getIncludesNull() {
+			return false;
+		}
+
+		@Override
+		public InstantMinusDurationExpression copy() {
+			return new InstantMinusDurationExpression(first.copy(), second.copy());
+		}
+	}
+
+	protected static class InstantPlusDurationExpression extends InstantDurationArithmeticInstantResult {
+
+		public InstantPlusDurationExpression(InstantExpression first, DurationResult second) {
+			super(first, second);
+		}
+		private final static long serialVersionUID = 1l;
+
+		@Override
+		protected String doExpressionTransformation(DBDefinition db) {
+			if (db.supportsDurationDatatypeFunctions()) {
+				return db.doDatePlusDurationTransform(getFirst().toSQLString(db), getSecond().toSQLString(db));
+			} else {
+				final InstantExpression left = getFirst();
+				final DurationExpression right = new DurationExpression(getSecond());
+				return BooleanExpression.anyOf(left.isNull(), right.isNull())
+						.ifThenElse(
+								nullInstant(),
+								left.addHours(right.getHours())
+										.addMinutes(right.getMinutes())
+										.addSeconds(right.getSeconds())
+						).toSQLString(db);
+			}
+		}
+
+		@Override
+		public boolean getIncludesNull() {
+			return false;
+		}
+
+		@Override
+		public InstantPlusDurationExpression copy() {
+			return new InstantPlusDurationExpression(getFirst().copy(), getSecond().copy());
+		}
+
 	}
 
 	protected static class InstantPlusDateRepeatExpression extends InstantDateRepeatArithmeticInstantResult {
@@ -3969,9 +4171,6 @@ public class InstantExpression extends RangeExpression<Instant, InstantResult, D
 								left.addYears(right.getYears())
 										.addMonths(right.getMonths())
 										.addDays(right.getDays())
-										.addHours(right.getHours())
-										.addMinutes(right.getMinutes())
-										.addSeconds(right.getSeconds())
 						).toSQLString(db);
 			}
 		}

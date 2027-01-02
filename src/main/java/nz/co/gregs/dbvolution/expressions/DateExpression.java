@@ -18,6 +18,7 @@ package nz.co.gregs.dbvolution.expressions;
 import java.lang.reflect.InvocationTargetException;
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.time.Period;
 import java.time.ZoneOffset;
 import nz.co.gregs.dbvolution.expressions.windows.WindowFunctionFramable;
 import nz.co.gregs.dbvolution.expressions.windows.CanBeWindowingFunctionWithFrame;
@@ -38,7 +39,6 @@ import nz.co.gregs.dbvolution.datatypes.*;
 import nz.co.gregs.dbvolution.results.AnyResult;
 import nz.co.gregs.dbvolution.results.DurationResult;
 import nz.co.gregs.dbvolution.results.IntegerResult;
-import org.joda.time.Period;
 
 /**
  * DateExpression implements standard functions that produce a Date or Time
@@ -4074,10 +4074,6 @@ public class DateExpression extends RangeExpression<Date, DateResult, DBDate> im
 								left.addYears(right.getYears().times(-1))
 										.addMonths(right.getMonths().times(-1))
 										.addDays(right.getDays().times(-1))
-										.addHours(right.getHours().times(-1))
-										.addMinutes(right.getMinutes().times(-1))
-										.addSeconds(right.getSeconds().times(-1))
-						//									.addMilliseconds(right.getMilliseconds().times(-1))
 						).toSQLString(db);
 			}
 		}
@@ -4110,8 +4106,7 @@ public class DateExpression extends RangeExpression<Date, DateResult, DBDate> im
 				return BooleanExpression.anyOf(left.isNull(), right.isNull())
 						.ifThenElse(
 								nullDate(),
-								left.addDays(right.getDays().times(-1))
-										.addHours(right.getHours().times(-1))
+								left.addHours(right.getHours().times(-1))
 										.addMinutes(right.getMinutes().times(-1))
 										.addSeconds(right.getSeconds().times(-1))
 						//									.addMilliseconds(right.getMilliseconds().times(-1))
@@ -4150,9 +4145,6 @@ public class DateExpression extends RangeExpression<Date, DateResult, DBDate> im
 								left.addYears(right.getYears())
 										.addMonths(right.getMonths())
 										.addDays(right.getDays())
-										.addHours(right.getHours())
-										.addMinutes(right.getMinutes())
-										.addSeconds(right.getSeconds())
 						).toSQLString(db);
 			}
 		}
@@ -4187,8 +4179,7 @@ public class DateExpression extends RangeExpression<Date, DateResult, DBDate> im
 				return BooleanExpression.anyOf(left.isNull(), right.isNull())
 						.ifThenElse(
 								nullDate(),
-								left.addDays(right.getDays())
-										.addHours(right.getHours())
+								left.addHours(right.getHours())
 										.addMinutes(right.getMinutes())
 										.addSeconds(right.getSeconds())
 						).toSQLString(db);

@@ -346,18 +346,28 @@ public class H2DBDefinition extends DBDefinition implements SupportsPolygonDatat
 	}
 
 	@Override
-	public String doDateRepeatGetHoursTransform(String intervalStr) {
-		return DateRepeatFunctions.HOUR_PART + "(" + intervalStr + ")";
+	public String doDurationGetHoursTransform(String intervalStr) {
+		return DurationFunctions.HOUR_PART + "(" + intervalStr + ")";
 	}
 
 	@Override
-	public String doDateRepeatGetMinutesTransform(String intervalStr) {
-		return DateRepeatFunctions.MINUTE_PART + "(" + intervalStr + ")";
+	public String doDurationGetMinutesTransform(String intervalStr) {
+		return DurationFunctions.MINUTE_PART + "(" + intervalStr + ")";
 	}
 
 	@Override
-	public String doDateRepeatGetSecondsTransform(String intervalStr) {
-		return DateRepeatFunctions.SECOND_PART + "(" + intervalStr + ")";
+	public String doDurationGetSecondsTransform(String intervalStr) {
+		return DurationFunctions.SECOND_PART + "(" + intervalStr + ")";
+	}
+
+	@Override
+	public String doDatePlusDurationTransform(String leftHandSide, String rightHandSide) {
+		return " " + DurationFunctions.DATEADDITION + "(" + leftHandSide + ", " + rightHandSide + ")";
+	}
+
+	@Override
+	public String doDateMinusDurationTransform(String leftHandSide, String rightHandSide) {
+		return " " + DurationFunctions.DATESUBTRACTION + "(" + leftHandSide + ", " + rightHandSide + ")";
 	}
 
 	@Override
@@ -728,6 +738,11 @@ public class H2DBDefinition extends DBDefinition implements SupportsPolygonDatat
 		return true;
 	}
 
+  @Override
+	public boolean supportsDurationDatatypeFunctions() {
+		return true;
+	}
+  
 	@Override
 	public GroupByClauseMethod[] preferredGroupByClauseMethod() {
 		return new GroupByClauseMethod[]{GroupByClauseMethod.GROUPBYEXPRESSION, GroupByClauseMethod.SELECTEXPRESSION, GroupByClauseMethod.ALIAS, GroupByClauseMethod.INDEX};

@@ -40,7 +40,7 @@ import nz.co.gregs.dbvolution.exceptions.IncorrectRowProviderInstanceSuppliedExc
 import nz.co.gregs.dbvolution.expressions.*;
 import nz.co.gregs.dbvolution.internal.properties.*;
 import nz.co.gregs.dbvolution.results.IntegerResult;
-import org.joda.time.Period;
+import java.time.Period;
 
 /**
  * Encapsulates the concept of a row that has fields/columns and is part of a
@@ -547,8 +547,8 @@ public class RowDefinition implements Serializable {
         ColumnProvider col = null;
         if (QueryableDatatype.class.isAssignableFrom(fieldOfThisInstance.getClass())) {
             col = this.column((QueryableDatatype) fieldOfThisInstance);
-        } else if (Period.class.isAssignableFrom(fieldOfThisInstance.getClass())) {
-            col = this.column((Period) fieldOfThisInstance);
+//        } else if (Period.class.isAssignableFrom(fieldOfThisInstance.getClass())) {
+//            col = this.column((Period) fieldOfThisInstance);
         } else if (Date.class.isAssignableFrom(fieldOfThisInstance.getClass())) {
             col = this.column((Date) fieldOfThisInstance);
         } else if (Boolean.class.isAssignableFrom(fieldOfThisInstance.getClass())) {

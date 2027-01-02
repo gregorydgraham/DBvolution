@@ -132,9 +132,6 @@ public class DateRepeatFunctions {
 		Function.create(connection, DATEREPEAT_YEAR_PART_FUNCTION, new DateRepeatFunctions.GetYear());
 		Function.create(connection, DATEREPEAT_MONTH_PART_FUNCTION, new DateRepeatFunctions.GetMonth());
 		Function.create(connection, DATEREPEAT_DAY_PART_FUNCTION, new DateRepeatFunctions.GetDay());
-		Function.create(connection, DATEREPEAT_HOUR_PART_FUNCTION, new DateRepeatFunctions.GetHour());
-		Function.create(connection, DATEREPEAT_MINUTE_PART_FUNCTION, new DateRepeatFunctions.GetMinute());
-		Function.create(connection, DATEREPEAT_SECOND_PART_FUNCTION, new DateRepeatFunctions.GetSecond());
 	}
 
 	/**
@@ -310,58 +307,6 @@ public class DateRepeatFunctions {
 	}
 
 	/**
-	 * Implements DateRepeat GETHOUR for SQLite
-	 *
-	 */
-	public static class GetHour extends Function {
-
-		/**
-		 * Implements DateRepeat GETHOUR for SQLite
-		 *
-		 */
-		public GetHour() {
-		}
-
-		@Override
-		protected void xFunc() throws SQLException {
-			final String intervalStr = value_text(0);
-			if (intervalStr == null || intervalStr.length() == 0) {
-				result((String) null);
-			} else {
-				int result = DateRepeatImpl.getHourPart(intervalStr);
-				result(result);
-			}
-		}
-
-	}
-
-	/**
-	 * Implements DateRepeat GETMINUTE for SQLite
-	 *
-	 */
-	public static class GetMinute extends Function {
-
-		/**
-		 * Implements DateRepeat GETMINUTE for SQLite
-		 *
-		 */
-		public GetMinute() {
-		}
-
-		@Override
-		protected void xFunc() throws SQLException {
-			final String intervalStr = value_text(0);
-			if (intervalStr == null || intervalStr.length() == 0) {
-				result((String) null);
-			} else {
-				int result = DateRepeatImpl.getMinutePart(intervalStr);
-				result(result);
-			}
-		}
-
-	}
-
-	/**
 	 * Implements DateRepeat GETMONTH for SQLite
 	 *
 	 */
@@ -381,32 +326,6 @@ public class DateRepeatFunctions {
 				result((String) null);
 			} else {
 				int result = DateRepeatImpl.getMonthPart(intervalStr);
-				result(result);
-			}
-		}
-
-	}
-
-	/**
-	 * Implements DateRepeat GETSECOND for SQLite
-	 *
-	 */
-	public static class GetSecond extends Function {
-
-		/**
-		 * Implements DateRepeat GETSECOND for SQLite
-		 *
-		 */
-		public GetSecond() {
-		}
-
-		@Override
-		protected void xFunc() throws SQLException {
-			final String intervalStr = value_text(0);
-			if (intervalStr == null || intervalStr.length() == 0) {
-				result((String) null);
-			} else {
-				int result = DateRepeatImpl.getSecondPart(intervalStr);
 				result(result);
 			}
 		}

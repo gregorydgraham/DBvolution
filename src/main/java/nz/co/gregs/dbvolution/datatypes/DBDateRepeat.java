@@ -19,14 +19,14 @@ import nz.co.gregs.dbvolution.utility.comparators.PeriodComparator;
 import nz.co.gregs.dbvolution.results.DateRepeatResult;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Period;
 import java.util.Comparator;
 import nz.co.gregs.dbvolution.columns.DateRepeatColumn;
 import nz.co.gregs.dbvolution.databases.definitions.DBDefinition;
 import nz.co.gregs.dbvolution.exceptions.IncorrectRowProviderInstanceSuppliedException;
 import nz.co.gregs.dbvolution.expressions.*;
+import nz.co.gregs.dbvolution.internal.datatypes.DateRepeatImpl;
 import nz.co.gregs.dbvolution.query.RowDefinition;
-import org.joda.time.Period;
-import org.joda.time.format.PeriodFormat;
 
 /**
  * Encapsulates database values that are differences between dates.
@@ -131,7 +131,7 @@ public class DBDateRepeat extends QueryableDatatype<Period> implements DateRepea
 		if (interval == null) {
 			return "NULL";
 		} else {
-			String str = db.transformPeriodIntoDateRepeat(interval);
+			String str = transformPeriodIntoDateRepeat(interval);
 			return str;
 		}
 	}
@@ -142,8 +142,26 @@ public class DBDateRepeat extends QueryableDatatype<Period> implements DateRepea
 		if (intervalStr == null || intervalStr.isEmpty()) {
 			return null;
 		} else {
-			return database.parseDateRepeatFromGetString(intervalStr);
+			return DateRepeatImpl.parseDateRepeatFromGetString(intervalStr);
 		}
+	}
+  
+	/**
+	 * Creates a string representation of a DateRepeat from the Period
+	 *
+	 * @param interval the interval to be transformed into a DateRepeat.
+	 *
+	 *
+	 * @return a DateRpeat as an SQL string
+	 */
+	public String transformPeriodIntoDateRepeat(Period interval) {
+		StringBuilder str = new StringBuilder();
+		str.append("'").append(DateRepeatExpression.INTERVAL_PREFIX);
+		str.append(interval.getYears()).append(DateRepeatExpression.YEAR_SUFFIX);
+		str.append(interval.getMonths()).append(DateRepeatExpression.MONTH_SUFFIX);
+		str.append(interval.getDays()).append(DateRepeatExpression.DAY_SUFFIX);
+		str.append("'");
+		return str.toString();
 	}
 
 	@Override
@@ -164,10 +182,10 @@ public class DBDateRepeat extends QueryableDatatype<Period> implements DateRepea
 	@Override
 	public String toString() {
 		if (getLiteralValue() == null) {
-			return super.toString(); //To change body of generated methods, choose Tools | Templates.
+			return super.toString(); 
 		} else {
 			Period period = getLiteralValue();
-			return PeriodFormat.getDefault().print(period);
+			return period.toString();
 		}
 	}
 
@@ -274,7 +292,8 @@ public class DBDateRepeat extends QueryableDatatype<Period> implements DateRepea
 
 	@Override
 	public Comparator<Period> getComparator() {
-		return PeriodComparator.getInstance();
+    var comparator = PeriodComparator.getInstance();
+    return comparator;
 	}
 
 }

@@ -40,24 +40,24 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 	private final static long serialVersionUID = 1l;
 
 	/**
-	 * DateRepeat values are often stored as Strings of the format
-	 * P2015Y12M30D23h59n59.0s
+	 * Duration values are often stored as Strings of the format
+	 * P30D23h59n59.0s
 	 */
 	public static final String INTERVAL_PREFIX = "P";
 	/**
-	 * DateRepeat values are often stored as Strings of the format P20D23h59n59.0s
+	 * Duration values are often stored as Strings of the format P20D23h59n59.0s
 	 */
 	public static final String DAY_SUFFIX = "DT";
 	/**
-	 * DateRepeat values are often stored as Strings of the format P20D23h59n59.0s
+	 * Duration values are often stored as Strings of the format P20D23h59n59.0s
 	 */
 	public static final String HOUR_SUFFIX = "H";
 	/**
-	 * DateRepeat values are often stored as Strings of the format P20D23h59n59.0s
+	 * Duration values are often stored as Strings of the format P20D23h59n59.0s
 	 */
 	public static final String MINUTE_SUFFIX = "M";
 	/**
-	 * DateRepeat values are often stored as Strings of the format P20D23h59n59.0s
+	 * Duration values are often stored as Strings of the format P20D23h59n59.0s
 	 */
 	public static final String SECOND_SUFFIX = "S";
 
@@ -70,7 +70,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 	}
 
 	/**
-	 * Creates a new DateRepeatExression that represents the value supplied.
+	 * Creates a new DurationExression that represents the value supplied.
 	 *
 	 * @param interval the value to use in the expression
 	 */
@@ -79,20 +79,20 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 	}
 
 	/**
-	 * Creates a new DateRepeatExression that represents the DateRepeat value
+	 * Creates a new DurationExression that represents the Duration value
 	 * supplied.
 	 *
-	 * @param interval the time period from which to create a DateRepeat value
+	 * @param interval the time period from which to create a Duration value
 	 */
 	public DurationExpression(DurationResult interval) {
 		super(interval);
 	}
 
 	/**
-	 * Creates a new DateRepeatExression that represents the DateRepeat value
+	 * Creates a new DurationExression that represents the Duration value
 	 * supplied.
 	 *
-	 * @param interval the time period from which to create a DateRepeat value
+	 * @param interval the time period from which to create a Duration value
 	 */
 	protected DurationExpression(AnyResult<?> interval) {
 		super(interval);
@@ -314,7 +314,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 	 *
 	 * @param period the time period that might be greater in duration than this
 	 * expression
-	 * @param fallBackWhenEqual the expression to be evaluated when the DateRepeat
+	 * @param fallBackWhenEqual the expression to be evaluated when the Duration
 	 * values are equal
 	 * <p style="color: #F90;">Support DBvolution at
 	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
@@ -385,7 +385,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 	/**
 	 * Returns TRUE if this expression and the provided value are the same.
 	 *
-	 * @param period the required value of the DateRepeat
+	 * @param period the required value of the Duration
 	 * <p style="color: #F90;">Support DBvolution at
 	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
 	 * @return a BooleanExpression
@@ -437,20 +437,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 	}
 
 	/**
-	 * Returns the DAYS part of this DateRepeat value.
-	 *
-	 * <p style="color: #F90;">Support DBvolution at
-	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
-	 *
-	 * @return a number expression
-	 */
-	public IntegerExpression getDays() {
-		return new IntegerExpression(new GetDaysExpression(this)
-		);
-	}
-
-	/**
-	 * Returns the HOURS part of this DateRepeat value.
+	 * Returns the HOURS part of this Duration value.
 	 *
 	 * <p style="color: #F90;">Support DBvolution at
 	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
@@ -463,7 +450,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 	}
 
 	/**
-	 * Returns the MINUTES part of this DateRepeat value.
+	 * Returns the MINUTES part of this Duration value.
 	 *
 	 * <p style="color: #F90;">Support DBvolution at
 	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
@@ -476,7 +463,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 	}
 
 	/**
-	 * Returns the SECONDS part of this DateRepeat value.
+	 * Returns the SECONDS part of this Duration value.
 	 *
 	 * <p style="color: #F90;">Support DBvolution at
 	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
@@ -562,7 +549,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 		return value;
 	}
 
-	private static abstract class DateRepeatDateRepeatWithBooleanResult extends BooleanExpression {
+	private static abstract class DurationDurationWithBooleanResult extends BooleanExpression {
 
 		private static final long serialVersionUID = 1L;
 
@@ -570,7 +557,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 		private final DurationExpression second;
 		private boolean requiresNullProtection;
 
-		DateRepeatDateRepeatWithBooleanResult(DurationExpression first, DurationResult second) {
+		DurationDurationWithBooleanResult(DurationExpression first, DurationResult second) {
 			this.first = first;
 			this.second = new DurationExpression(second);
 			if (this.second == null || this.second.getIncludesNull()) {
@@ -625,14 +612,14 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 		}
 	}
 
-	private static abstract class DateRepeatWithNumberResult extends NumberExpression {
+	private static abstract class DurationWithNumberResult extends NumberExpression {
 
 		private static final long serialVersionUID = 1L;
 
 		private final DurationExpression first;
 		private boolean requiresNullProtection;
 
-		DateRepeatWithNumberResult(DurationExpression first) {
+		DurationWithNumberResult(DurationExpression first) {
 			this.first = first;
 		}
 
@@ -671,14 +658,14 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 		}
 	}
 
-	private static abstract class DateRepeatWithIntegerResult extends IntegerExpression {
+	private static abstract class DurationWithIntegerResult extends IntegerExpression {
 
 		private static final long serialVersionUID = 1L;
 
 		private final DurationExpression first;
 		private boolean requiresNullProtection;
 
-		DateRepeatWithIntegerResult(DurationExpression first) {
+		DurationWithIntegerResult(DurationExpression first) {
 			this.first = first;
 		}
 
@@ -717,14 +704,14 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 		}
 	}
 
-	private static abstract class DateRepeatWithStringResult extends StringExpression {
+	private static abstract class DurationWithStringResult extends StringExpression {
 
 		private static final long serialVersionUID = 1L;
 
 		private final DurationExpression first;
 		private boolean requiresNullProtection;
 
-		DateRepeatWithStringResult(DurationExpression first) {
+		DurationWithStringResult(DurationExpression first) {
 			this.first = first;
 		}
 
@@ -763,7 +750,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 		}
 	}
 
-	private static class IsLessThanExpression extends DateRepeatDateRepeatWithBooleanResult {
+	private static class IsLessThanExpression extends DurationDurationWithBooleanResult {
 
 		public IsLessThanExpression(DurationExpression first, DurationResult second) {
 			super(first, second);
@@ -772,7 +759,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 
 		@Override
 		protected String doExpressionTransform(DBDefinition db) {
-			return db.doDateRepeatLessThanTransform(getFirst().toSQLString(db), getSecond().toSQLString(db));
+			return db.doDurationLessThanTransform(getFirst().toSQLString(db), getSecond().toSQLString(db));
 		}
 
 		@Override
@@ -784,7 +771,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 		}
 	}
 
-	private static class IsGreaterThanExpression extends DateRepeatDateRepeatWithBooleanResult {
+	private static class IsGreaterThanExpression extends DurationDurationWithBooleanResult {
 
 		public IsGreaterThanExpression(DurationExpression first, DurationResult second) {
 			super(first, second);
@@ -793,7 +780,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 
 		@Override
 		protected String doExpressionTransform(DBDefinition db) {
-			return db.doDateRepeatGreaterThanTransform(getFirst().toSQLString(db), getSecond().toSQLString(db));
+			return db.doDurationGreaterThanTransform(getFirst().toSQLString(db), getSecond().toSQLString(db));
 		}
 
 		@Override
@@ -805,7 +792,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 		}
 	}
 
-	private static class IsLessThanOrEqualExpression extends DateRepeatDateRepeatWithBooleanResult {
+	private static class IsLessThanOrEqualExpression extends DurationDurationWithBooleanResult {
 
 		public IsLessThanOrEqualExpression(DurationExpression first, DurationResult second) {
 			super(first, second);
@@ -814,7 +801,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 
 		@Override
 		protected String doExpressionTransform(DBDefinition db) {
-			return db.doDateRepeatLessThanEqualsTransform(getFirst().toSQLString(db), getSecond().toSQLString(db));
+			return db.doDurationLessThanEqualsTransform(getFirst().toSQLString(db), getSecond().toSQLString(db));
 		}
 
 		@Override
@@ -826,7 +813,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 		}
 	}
 
-	protected static class IsGreaterThanOrEqualExpression extends DateRepeatDateRepeatWithBooleanResult {
+	protected static class IsGreaterThanOrEqualExpression extends DurationDurationWithBooleanResult {
 
 		public IsGreaterThanOrEqualExpression(DurationExpression first, DurationResult second) {
 			super(first, second);
@@ -835,7 +822,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 
 		@Override
 		protected String doExpressionTransform(DBDefinition db) {
-			return db.doDateRepeatGreaterThanEqualsTransform(getFirst().toSQLString(db), getSecond().toSQLString(db));
+			return db.doDurationGreaterThanEqualsTransform(getFirst().toSQLString(db), getSecond().toSQLString(db));
 		}
 
 		@Override
@@ -847,7 +834,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 		}
 	}
 
-	protected static class IsExpression extends DateRepeatDateRepeatWithBooleanResult {
+	protected static class IsExpression extends DurationDurationWithBooleanResult {
 
 		public IsExpression(DurationExpression first, DurationResult second) {
 			super(first, second);
@@ -857,12 +844,11 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 		@Override
 		protected String doExpressionTransform(DBDefinition db) {
 			try {
-				return db.doDateRepeatEqualsTransform(getFirst().toSQLString(db), getSecond().toSQLString(db));
+				return db.doDurationEqualsTransform(getFirst().toSQLString(db), getSecond().toSQLString(db));
 			} catch (UnsupportedOperationException exp) {
 				final DurationExpression left = this.getFirst();
 				final DurationExpression right = this.getSecond();
 				return BooleanExpression.allOf(
-						left.getDays().is(right.getDays()),
 						left.getHours().is(right.getHours()),
 						left.getMinutes().is(right.getMinutes()),
 						left.getSeconds().is(right.getSeconds())
@@ -879,38 +865,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 		}
 	}
 
-	private static class GetDaysExpression extends DateRepeatWithIntegerResult {
-
-		public GetDaysExpression(DurationExpression first) {
-			super(first);
-		}
-		private final static long serialVersionUID = 1l;
-
-		@Override
-		protected String doExpressionTransform(DBDefinition db) {
-			if (db.supportsDateRepeatDatatypeFunctions()) {
-				return db.doDateRepeatGetDaysTransform(getFirst().toSQLString(db));
-			} else {
-				return BooleanExpression.isNull(getFirst()).ifThenElse(
-						nullNumber(),
-						getFirst()
-								.stringResult()
-								.substringBefore(DAY_SUFFIX)
-								.substringAfter(INTERVAL_PREFIX)
-								.numberResult()
-				).toSQLString(db);
-			}
-		}
-
-		@Override
-		public GetDaysExpression copy() {
-			return new GetDaysExpression(
-					getFirst() == null ? null : getFirst().copy()
-			);
-		}
-	}
-
-	private static class GetHoursExpression extends DateRepeatWithIntegerResult {
+	private static class GetHoursExpression extends DurationWithIntegerResult {
 
 		public GetHoursExpression(DurationExpression first) {
 			super(first);
@@ -919,8 +874,8 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 
 		@Override
 		protected String doExpressionTransform(DBDefinition db) {
-			if (db.supportsDateRepeatDatatypeFunctions()) {
-				return db.doDateRepeatGetHoursTransform(getFirst().toSQLString(db));
+			if (db.supportsDurationDatatypeFunctions()) {
+				return db.doDurationGetHoursTransform(getFirst().toSQLString(db));
 			} else {
 				return BooleanExpression.isNull(getFirst()).ifThenElse(
 						nullNumber(),
@@ -937,7 +892,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 		}
 	}
 
-	private static class GetMinutesExpression extends DateRepeatWithIntegerResult {
+	private static class GetMinutesExpression extends DurationWithIntegerResult {
 
 		public GetMinutesExpression(DurationExpression first) {
 			super(first);
@@ -946,8 +901,8 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 
 		@Override
 		protected String doExpressionTransform(DBDefinition db) {
-			if (db.supportsDateRepeatDatatypeFunctions()) {
-				return db.doDateRepeatGetMinutesTransform(getFirst().toSQLString(db));
+			if (db.supportsDurationDatatypeFunctions()) {
+				return db.doDurationGetMinutesTransform(getFirst().toSQLString(db));
 			} else {
 				return BooleanExpression.isNull(getFirst()).ifThenElse(
 						nullNumber(),
@@ -964,7 +919,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 		}
 	}
 
-	private static class GetSecondsExpression extends DateRepeatWithNumberResult {
+	private static class GetSecondsExpression extends DurationWithNumberResult {
 
 		public GetSecondsExpression(DurationExpression first) {
 			super(first);
@@ -973,8 +928,8 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 
 		@Override
 		protected String doExpressionTransform(DBDefinition db) {
-			if (db.supportsDateRepeatDatatypeFunctions()) {
-				return db.doDateRepeatGetSecondsTransform(getFirst().toSQLString(db));
+			if (db.supportsDurationDatatypeFunctions()) {
+				return db.doDurationGetSecondsTransform(getFirst().toSQLString(db));
 			} else {
 				return BooleanExpression.isNull(getFirst()).ifThenElse(
 						nullNumber(),
@@ -991,7 +946,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 		}
 	}
 
-	private static class StringResultExpression extends DateRepeatWithStringResult {
+	private static class StringResultExpression extends DurationWithStringResult {
 
 		public StringResultExpression(DurationExpression first) {
 			super(first);
@@ -1000,7 +955,7 @@ public class DurationExpression extends RangeExpression<Duration, DurationResult
 
 		@Override
 		protected String doExpressionTransform(DBDefinition db) {
-			return db.doDateRepeatToStringTransform(getFirst().toSQLString(db));
+			return db.doDurationToStringTransform(getFirst().toSQLString(db));
 		}
 
 		@Override

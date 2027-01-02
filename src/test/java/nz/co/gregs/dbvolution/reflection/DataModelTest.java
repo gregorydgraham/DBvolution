@@ -380,7 +380,6 @@ public class DataModelTest extends AbstractTest {
 		knownKeys.add("class nz.co.gregs.dbvolution.internal.properties.PropertyTypeHandlerTest$7MyClass");
 		knownKeys.add("class nz.co.gregs.dbvolution.DBDatabaseTest$CreateTableTestClass");
 		knownKeys.add("class nz.co.gregs.dbvolution.MultiplePrimaryKeyTests$User");
-		knownKeys.add("class nz.co.gregs.dbvolution.datatypes.DBDateRepeatTest$DateRepeatSeconds");
 		knownKeys.add("class nz.co.gregs.dbvolution.JoinTest$CompanyWithFkToNonPk");
 		knownKeys.add("class nz.co.gregs.dbvolution.DBDatabaseTest$CreateTableWithForeignKeyTestClass");
 		knownKeys.add("class nz.co.gregs.dbvolution.internal.properties.PropertyTypeHandlerTest$38MyClass");
@@ -398,7 +397,6 @@ public class DataModelTest extends AbstractTest {
 		knownKeys.add("class nz.co.gregs.dbvolution.internal.properties.PropertyWrapperDefinitionTest$1MyClass");
 		knownKeys.add("class nz.co.gregs.dbvolution.expressions.IntegerExpressionTest$CountIfRow");
 		knownKeys.add("class nz.co.gregs.dbvolution.expressions.DateExpressionTest$MarqueWithDateWindowingFunctions");
-		knownKeys.add("class nz.co.gregs.dbvolution.datatypes.DBDateRepeatTest$DateRepeatHours");
 		knownKeys.add("class nz.co.gregs.dbvolution.DBDatabaseTest$RequiredTableShouldBeCreatedAutomatically");
 		knownKeys.add("class nz.co.gregs.dbvolution.actions.DBDeleteTest$TestDeleteThrowsExceptionOnBlankRow");
 		knownKeys.add("class nz.co.gregs.dbvolution.internal.properties.ForeignKeyHandlerTest$Customer");
@@ -422,7 +420,6 @@ public class DataModelTest extends AbstractTest {
 		knownKeys.add("class nz.co.gregs.dbvolution.internal.properties.PropertyTypeHandlerTest$28MyClass");
 		knownKeys.add("class nz.co.gregs.dbvolution.internal.properties.ForeignKeyHandlerTest$10TestCustomer");
 		knownKeys.add("class nz.co.gregs.dbvolution.DoubleJoinTest$DoubleLinkedWithClass");
-		knownKeys.add("class nz.co.gregs.dbvolution.datatypes.DBDateRepeatTest$DateRepeatMinutes");
 		knownKeys.add("class nz.co.gregs.dbvolution.actions.DBInsertTest$TestDefaultInsertValue");
 		knownKeys.add("class nz.co.gregs.dbvolution.internal.properties.TypeAdaptorUsabilityTest$1MyTable");
 		knownKeys.add("class nz.co.gregs.dbvolution.internal.properties.TypeAdaptorUsabilityTest$6MyTable");

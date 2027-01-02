@@ -23,7 +23,7 @@ import nz.co.gregs.regexi.Regex;
 import nz.co.gregs.regexi.RegexReplacer;
 import nz.co.gregs.regexi.RegexSplitter;
 import nz.co.gregs.regexi.RegexValueFinder;
-import org.joda.time.Period;
+import java.time.Period;
 
 /**
  *
@@ -31,7 +31,7 @@ import org.joda.time.Period;
  */
 public class DateRepeatImpl {
 
-	private static final String ZERO_DATEREPEAT_STRING = "P0Y0M0D0h0n0.0s";
+	private static final String ZERO_DATEREPEAT_STRING = "P0Y0M0D";
 
 	/**
 	 * Default constructor
@@ -69,12 +69,8 @@ public class DateRepeatImpl {
 		int years = origCal.get(Calendar.YEAR) - compCal.get(Calendar.YEAR);
 		int months = origCal.get(Calendar.MONTH) - compCal.get(Calendar.MONTH);
 		int days = origCal.get(Calendar.DAY_OF_MONTH) - compCal.get(Calendar.DAY_OF_MONTH);
-		int hours = origCal.get(Calendar.HOUR_OF_DAY) - compCal.get(Calendar.HOUR_OF_DAY);
-		int minutes = origCal.get(Calendar.MINUTE) - compCal.get(Calendar.MINUTE);
-		int seconds = origCal.get(Calendar.SECOND) - compCal.get(Calendar.SECOND);
-		int millis = origCal.get(Calendar.MILLISECOND) - compCal.get(Calendar.MILLISECOND);
 
-		String intervalString = "P" + years + "Y" + months + "M" + days + "D" + hours + "h" + minutes + "n" + seconds + "." + millis + "s";
+		String intervalString = "P" + years + "Y" + months + "M" + days + "D";
 		return intervalString;
 	}
 
@@ -90,13 +86,8 @@ public class DateRepeatImpl {
 		}
 		int years = interval.getYears();
 		int months = interval.getMonths();
-		int days = interval.getDays() + interval.getWeeks() * 7;
-		int hours = interval.getHours();
-		int minutes = interval.getMinutes();
-
-		int millis = interval.getMillis();
-		double seconds = interval.getSeconds() + (millis / 1000.0);
-		String intervalString = "P" + years + "Y" + months + "M" + days + "D" + hours + "h" + minutes + "n" + seconds + "s";
+		int days = interval.getDays();
+		String intervalString = "P" + years + "Y" + months + "M" + days + "D";
 		return intervalString;
 	}
 
@@ -180,19 +171,10 @@ public class DateRepeatImpl {
 		int years = getYearPart(intervalStr);
 		int months = getMonthPart(intervalStr);
 		int days = getDayPart(intervalStr);
-		int hours = getHourPart(intervalStr);
-		int minutes = getMinutePart(intervalStr);
-		int seconds = getSecondPart(intervalStr);
-
-		int millis = getMillisecondPart(intervalStr);
 
 		cal.add(Calendar.YEAR, years);
 		cal.add(Calendar.MONTH, months);
 		cal.add(Calendar.DAY_OF_MONTH, days);
-		cal.add(Calendar.HOUR, hours);
-		cal.add(Calendar.MINUTE, minutes);
-		cal.add(Calendar.SECOND, seconds);
-		cal.add(Calendar.MILLISECOND, millis);
 		return cal.getTime();
 	}
 
@@ -216,18 +198,10 @@ public class DateRepeatImpl {
 		int years = getYearPart(intervalStr);
 		int months = getMonthPart(intervalStr);
 		int days = getDayPart(intervalStr);
-		int hours = getHourPart(intervalStr);
-		int minutes = getMinutePart(intervalStr);
-		int seconds = getSecondPart(intervalStr);
-		int millis = getMillisecondPart(intervalStr);
 
 		cal.add(Calendar.YEAR, -1 * years);
 		cal.add(Calendar.MONTH, -1 * months);
 		cal.add(Calendar.DAY_OF_MONTH, -1 * days);
-		cal.add(Calendar.HOUR, -1 * hours);
-		cal.add(Calendar.MINUTE, -1 * minutes);
-		cal.add(Calendar.SECOND, -1 * seconds);
-		cal.add(Calendar.MILLISECOND, -1 * millis);
 		return cal.getTime();
 	}
 
@@ -242,80 +216,8 @@ public class DateRepeatImpl {
 			return null;
 		}
 
-		Period interval = new Period();
-		interval = interval.withYears(getYearPart(intervalStr));
-		interval = interval.withMonths(getMonthPart(intervalStr));
-		interval = interval.withDays(getDayPart(intervalStr));
-		interval = interval.withHours(getHourPart(intervalStr));
-		interval = interval.withMinutes(getMinutePart(intervalStr));
-		interval = interval.withSeconds(getSecondPart(intervalStr));
-		interval = interval.withMillis(getMillisecondPart(intervalStr));
+		Period interval = Period.of(getYearPart(intervalStr),getMonthPart(intervalStr), getDayPart(intervalStr));
 		return interval;
-	}
-
-	/**
-	 *
-	 * @param intervalStr the DateRepeat
-	 *
-	 * @return get the fractional seconds to millisecond precision
-	 * @throws NumberFormatException parsing is used to interpret the seconds so a
-	 * NumberFormatException maybe thrown if the intervalStr is malformed
-	 */
-	public static Integer getMillisecondPart(String intervalStr) throws NumberFormatException {
-		if (intervalStr == null || intervalStr.length() == 0) {
-			return null;
-		}
-		Double secondsDouble = parseValueDouble(FIND_SECOND_VALUE, intervalStr);
-		final int secondsInt = secondsDouble.intValue();
-		final Double millisDouble = secondsDouble * 1000.0 - secondsInt * 1000;
-		final int millis = millisDouble.intValue();
-		return millis;
-	}
-
-	/**
-	 *
-	 * @param intervalStr the DateRepeat
-	 *
-	 * @return get the integer and fractional seconds part of the DateRepeat
-	 * @throws NumberFormatException parsing is used to interpret the seconds so a
-	 * NumberFormatException maybe thrown if the intervalStr is malformed
-	 */
-	public static Integer getSecondPart(String intervalStr) throws NumberFormatException {
-		if (intervalStr == null || intervalStr.length() == 0) {
-			return null;
-		}
-		Double valueOf = parseValueDouble(FIND_SECOND_VALUE, intervalStr);
-		return valueOf.intValue();
-	}
-
-	/**
-	 *
-	 * @param intervalStr the DateRepeat
-	 *
-	 * @return get the minutes part of the DateRepeat
-	 * @throws NumberFormatException parsing is used to interpret the minutes so a
-	 * NumberFormatException maybe thrown if the intervalStr is malformed
-	 */
-	public static Integer getMinutePart(String intervalStr) throws NumberFormatException {
-		if (intervalStr == null || intervalStr.length() == 0) {
-			return null;
-		}
-		return parseValue(FIND_MINUTE_VALUE, intervalStr);
-	}
-
-	/**
-	 *
-	 * @param intervalStr the DateRepeat
-	 *
-	 * @return get the hour part of the DateRepeat value
-	 * @throws NumberFormatException parsing is used to interpret the numbers so a
-	 * NumberFormatException maybe thrown if the intervalStr is malformed
-	 */
-	public static Integer getHourPart(String intervalStr) throws NumberFormatException {
-		if (intervalStr == null || intervalStr.length() == 0) {
-			return null;
-		}
-		return parseValue(FIND_HOUR_VALUE, intervalStr);
 	}
 
 	/**
@@ -396,28 +298,4 @@ public class DateRepeatImpl {
 			.oneOrMoreGreedy()
 			.endNamedCapture()
 			.literal("D").returnValueFor("value");
-
-	private static final RegexValueFinder FIND_HOUR_VALUE = Regex.startingAnywhere()
-			.literal("D")
-			.beginNamedCapture("value")
-			.numberLike()
-			.oneOrMoreGreedy()
-			.endNamedCapture()
-			.literal("h").returnValueFor("value");
-
-	private static final RegexValueFinder FIND_MINUTE_VALUE = Regex.startingAnywhere()
-			.literal("h")
-			.beginNamedCapture("value")
-			.numberLike()
-			.oneOrMoreGreedy()
-			.endNamedCapture()
-			.literal("n").returnValueFor("value");
-
-	private static final RegexValueFinder FIND_SECOND_VALUE = Regex.startingAnywhere()
-			.literal("n")
-			.beginNamedCapture("value")
-			.numberLike()
-			.oneOrMoreGreedy()
-			.endNamedCapture()
-			.literal("s").returnValueFor("value");
 }

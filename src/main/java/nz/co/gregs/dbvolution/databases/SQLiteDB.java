@@ -144,6 +144,7 @@ public class SQLiteDB extends DBDatabaseImplementation {
 
 	private void addMissingFunctions(Connection connection) throws SQLException {
 		MissingStandardFunctions.addFunctions(this, connection);
+		DurationFunctions.addFunctions(connection);
 		DateRepeatFunctions.addFunctions(connection);
 		Point2DFunctions.addFunctions(connection);
 		MultiPoint2DFunctions.addFunctions(connection);

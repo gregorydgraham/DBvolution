@@ -20,6 +20,8 @@ import com.vividsolutions.jts.geom.*;
 import com.vividsolutions.jts.io.WKTReader;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
@@ -27,14 +29,12 @@ import nz.co.gregs.dbvolution.DBRow;
 import nz.co.gregs.dbvolution.databases.SQLiteDB;
 import nz.co.gregs.dbvolution.databases.supports.SupportsPolygonDatatype;
 import nz.co.gregs.dbvolution.datatypes.*;
-import nz.co.gregs.dbvolution.datatypes.spatial2D.*;
 import nz.co.gregs.dbvolution.exceptions.IncorrectGeometryReturnedForDatatype;
 import nz.co.gregs.dbvolution.generation.DBTableField;
 import nz.co.gregs.dbvolution.internal.datatypes.DateRepeatImpl;
 import nz.co.gregs.dbvolution.internal.properties.PropertyWrapper;
 import nz.co.gregs.dbvolution.internal.sqlite.*;
 import nz.co.gregs.regexi.Regex;
-import org.joda.time.Period;
 
 /**
  * Defines the features of the SQLite database that differ from the standard
@@ -576,18 +576,53 @@ public class SQLiteDefinition extends DBDefinition implements SupportsPolygonDat
 	}
 
 	@Override
-	public String doDateRepeatGetHoursTransform(String intervalStr) {
-		return DateRepeatFunctions.DATEREPEAT_HOUR_PART_FUNCTION + "(" + intervalStr + ")";
+	public String doDurationGetHoursTransform(String intervalStr) {
+		return DurationFunctions.DURATION_HOUR_PART_FUNCTION + "(" + intervalStr + ")";
 	}
 
 	@Override
-	public String doDateRepeatGetMinutesTransform(String intervalStr) {
-		return DateRepeatFunctions.DATEREPEAT_MINUTE_PART_FUNCTION + "(" + intervalStr + ")";
+	public String doDurationGetMinutesTransform(String intervalStr) {
+		return DurationFunctions.DURATION_MINUTE_PART_FUNCTION + "(" + intervalStr + ")";
 	}
 
 	@Override
-	public String doDateRepeatGetSecondsTransform(String intervalStr) {
-		return DateRepeatFunctions.DATEREPEAT_SECOND_PART_FUNCTION + "(" + intervalStr + ")";
+	public String doDurationGetSecondsTransform(String intervalStr) {
+		return DurationFunctions.DURATION_SECOND_PART_FUNCTION + "(" + intervalStr + ")";
+	}	
+
+  @Override
+	public String doDurationLessThanTransform(String leftHandSide, String rightHandSide) {
+		return " " + DurationFunctions.DURATION_LESSTHAN_FUNCTION + "(" + leftHandSide + ", " + rightHandSide + ")";
+	}
+
+  @Override
+	public String doDurationGreaterThanTransform(String leftHandSide, String rightHandSide) {
+		return " " + DurationFunctions.DURATION_GREATERTHAN_FUNCTION + "(" + leftHandSide + ", " + rightHandSide + ")";
+	}
+
+  @Override
+	public String doDurationLessThanEqualsTransform(String leftHandSide, String rightHandSide) {
+		return " " + DurationFunctions.DURATION_LESSTHANEQUALS_FUNCTION + "(" + leftHandSide + ", " + rightHandSide + ")";
+	}
+
+  @Override
+	public String doDurationGreaterThanEqualsTransform(String leftHandSide, String rightHandSide) {
+		return " " + DurationFunctions.DURATION_GREATERTHANEQUALS_FUNCTION + "(" + leftHandSide + ", " + rightHandSide + ")";
+	}
+
+  @Override
+	public String doDurationEqualsTransform(String leftHandSide, String rightHandSide) {
+		return " " + DurationFunctions.DURATION_EQUALS_FUNCTION + "(" + leftHandSide + ", " + rightHandSide + ")";
+	}
+  
+  @Override
+	public String doDatePlusDurationTransform(String leftHandSide, String rightHandSide) {
+		return " " + DurationFunctions.DURATION_DATEADDITION_FUNCTION + "(" + leftHandSide + ", " + rightHandSide + ")";
+	}
+  
+  @Override
+	public String doDateMinusDurationTransform(String leftHandSide, String rightHandSide) {
+		return " " + DurationFunctions.DURATION_DATESUBTRACTION_FUNCTION + "(" + leftHandSide + ", " + rightHandSide + ")";
 	}
 
 	@Override
@@ -937,6 +972,10 @@ public class SQLiteDefinition extends DBDefinition implements SupportsPolygonDat
 	public DateFormat getDateTimeFormat() {
 		return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSSSSS");
 	}
+  
+  public DateTimeFormatter getDateTimeFormatter(){
+    return DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS");
+  }
 
 	@Override
 	public LargeObjectHandlerType preferredLargeObjectWriter(DBLargeObject<?> lob) {
@@ -1089,6 +1128,11 @@ public class SQLiteDefinition extends DBDefinition implements SupportsPolygonDat
 		return true;
 	}
 
+  @Override
+	public boolean supportsDurationDatatypeFunctions() {
+		return true;
+	}
+  
 	private static final Regex DUPLICATE_COLUMN_EXCEPTION
 			= Regex
 					.startingAnywhere()

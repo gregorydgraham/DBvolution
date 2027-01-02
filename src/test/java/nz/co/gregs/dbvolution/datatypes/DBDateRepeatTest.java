@@ -16,6 +16,7 @@
 package nz.co.gregs.dbvolution.datatypes;
 
 import java.sql.SQLException;
+import java.time.Period;
 import java.util.Date;
 import java.util.List;
 import nz.co.gregs.dbvolution.DBQuery;
@@ -35,7 +36,6 @@ import nz.co.gregs.dbvolution.internal.datatypes.DateRepeatImpl;
 import org.junit.Test;
 import static org.hamcrest.Matchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
-import org.joda.time.Period;
 
 /**
  *
@@ -54,7 +54,7 @@ public class DBDateRepeatTest extends AbstractTest {
 		database.preventDroppingOfTables(false);
 		database.dropTableNoExceptions(dateRepeatTable);
 		database.createTable(dateRepeatTable);
-		final Period testPeriod = new Period().withSeconds(2).withMinutes(3).withHours(4).withDays(5).withWeeks(6).withMonths(7).withYears(8);
+		final Period testPeriod = Period.of(8,7,6);
 		dateRepeatTable.dateRepeatCol.setValue(testPeriod);
 		database.insert(dateRepeatTable);
 		DBTable<DateRepeatTable> tab = database.getDBTable(dateRepeatTable).setBlankQueryAllowed(true);
@@ -62,7 +62,7 @@ public class DBDateRepeatTest extends AbstractTest {
 
 		assertThat(allRows.size(), is(1));
 
-		assertThat(allRows.get(0).dateRepeatCol.periodValue().normalizedStandard(), is(testPeriod.normalizedStandard()));
+		assertThat(allRows.get(0).dateRepeatCol.periodValue().normalized(), is(testPeriod.normalized()));
 	}
 
 	public static class MarqueWithDateRepeatExprCol extends Marque {
@@ -76,10 +76,13 @@ public class DBDateRepeatTest extends AbstractTest {
 		DBNumber yearPart = new DBNumber(this.column(this.creationDate).getDateRepeatFrom(april2nd2011).getYears());
 
 		@DBColumn
-		DBNumber secondpart = new DBNumber(this.column(this.creationDate).getDateRepeatFrom(april2nd2011).getSeconds());
+		DBNumber monthpart = new DBNumber(this.column(this.creationDate).getDateRepeatFrom(april2nd2011).getMonths());
 
 		@DBColumn
-		DBDate creationDatePlus1Year = new DBDate(this.column(this.creationDate).minus(new Period().withYears(1)));
+		DBNumber daypart = new DBNumber(this.column(this.creationDate).getDateRepeatFrom(april2nd2011).getDays());
+
+		@DBColumn
+		DBDate creationDatePlus1Year = new DBDate(this.column(this.creationDate).minus(Period.ofYears(1)));
 	}
 
 	@Test
@@ -89,7 +92,7 @@ public class DBDateRepeatTest extends AbstractTest {
 		DBQuery query = database.getDBQuery(marq).setBlankQueryAllowed(true);
 		List<DBQueryRow> allRows = query.getAllRows();
 
-		final Period oneYear = new Period().withYears(1);
+		final Period oneYear = Period.ofYears(1);
 		query.addCondition(marq.column(marq.creationDate).getDateRepeatFrom(april2nd2011).isGreaterThan(oneYear));
 		allRows = query.getAllRows();
 
@@ -112,7 +115,7 @@ public class DBDateRepeatTest extends AbstractTest {
 
 		assertThat(allRows.size(), is(22));
 
-		final Period oneYear = new Period().withYears(1);
+		final Period oneYear = Period.ofYears(1);
 		query.addCondition(marq.column(marq.creationDate).getDateRepeatFrom(april2nd2011).isGreaterThanOrEqual(oneYear));
 		allRows = query.getAllRows();
 
@@ -137,7 +140,7 @@ public class DBDateRepeatTest extends AbstractTest {
 		DBQuery query = database.getDBQuery(marq).setBlankQueryAllowed(true);
 		List<DBQueryRow> allRows = query.getAllRows();
 
-		final Period zero = new Period();
+		final Period zero = Period.ZERO;
 		query.addCondition(marq.column(marq.creationDate).getDateRepeatFrom(april2nd2011).is(zero));
 		allRows = query.getAllRows();
 
@@ -175,7 +178,7 @@ public class DBDateRepeatTest extends AbstractTest {
 		DBQuery query = database.getDBQuery(marq).setBlankQueryAllowed(true).setReturnEmptyStringForNullString(true);
 		List<DBQueryRow> allRows = query.getAllRows();
 
-		final Period zero = new Period();
+		final Period zero = Period.ZERO;
 		query.addCondition(marq.column(marq.creationDate).getDateRepeatFrom(april2nd2011).is(zero));
 		allRows = query.getAllRows();
 
@@ -213,7 +216,7 @@ public class DBDateRepeatTest extends AbstractTest {
 		DBQuery query = database.getDBQuery(marq).setBlankQueryAllowed(true);
 		List<DBQueryRow> allRows = query.getAllRows();
 
-		final Period oneYear = new Period().withYears(1);
+		final Period oneYear = Period.ofYears(1);
 		query.addCondition(marq.column(marq.creationDate).getDateRepeatFrom(april2nd2011).isGreaterThan(oneYear, marq.column(marq.name).isGreaterThan("T")));
 		allRows = query.getAllRows();
 
@@ -236,9 +239,9 @@ public class DBDateRepeatTest extends AbstractTest {
 		marq.creationDate.excludedValues((Date) null);
 		DBQuery query = database.getDBQuery(marq);
 		final DateColumn creationDateCol = marq.column(marq.creationDate);
-		final DateExpression creationDateMinus5Days = creationDateCol.minus(new Period().withDays(5));
-		final DateExpression march23rd2013Minus5Weeks = DateExpression.value(march23rd2013).minus(new Period().withWeeks(5));
-		final DateExpression march23rd2013minus2Days = DateExpression.value(march23rd2013).minus(new Period().withDays(2));
+		final DateExpression creationDateMinus5Days = creationDateCol.minus(Period.ofDays(5));
+		final DateExpression march23rd2013Minus5Weeks = DateExpression.value(march23rd2013).minus(Period.ofWeeks(5));
+		final DateExpression march23rd2013minus2Days = DateExpression.value(march23rd2013).minus(Period.ofDays(2));
 		query.addCondition(DateExpression.overlaps(
 				creationDateCol, creationDateMinus5Days,
 				march23rd2013Minus5Weeks, march23rd2013minus2Days)
@@ -254,9 +257,9 @@ public class DBDateRepeatTest extends AbstractTest {
 		marq.creationDate.excludedValues((Date) null);
 		DBQuery query = database.getDBQuery(marq);
 		final DateColumn creationDateCol = marq.column(marq.creationDate);
-		final DateExpression creationDatePlus5Days = creationDateCol.plus(new Period().withDays(5));
-		final DateExpression march23rd2013Plus5Weeks = DateExpression.value(march23rd2013).plus(new Period().withWeeks(5));
-		final DateExpression march23rd2013plus2Days = DateExpression.value(march23rd2013).plus(new Period().withDays(2));
+		final DateExpression creationDatePlus5Days = creationDateCol.plus(Period.ofDays(5));
+		final DateExpression march23rd2013Plus5Weeks = DateExpression.value(march23rd2013).plus(Period.ofWeeks(5));
+		final DateExpression march23rd2013plus2Days = DateExpression.value(march23rd2013).plus(Period.ofDays(2));
 		query.addCondition(DateExpression.overlaps(
 				creationDateCol, creationDatePlus5Days,
 				march23rd2013Plus5Weeks, march23rd2013plus2Days)
@@ -264,16 +267,6 @@ public class DBDateRepeatTest extends AbstractTest {
 		List<DBQueryRow> allRows = query.getAllRows();
 
 		assertThat(allRows.size(), is(18));
-	}
-
-	public static class DateRepeatSeconds extends Marque {
-
-		private static final long serialVersionUID = 1L;
-
-		@DBColumn
-		DBString intervalString = new DBString(this.column(this.creationDate).getDateRepeatFrom(march23rd2013).stringResult());
-		@DBColumn
-		DBNumber numberOfSeconds = new DBNumber(this.column(this.creationDate).getDateRepeatFrom(march23rd2013).getSeconds());
 	}
 
 	public static class DateRepeatYears extends Marque {
@@ -285,27 +278,6 @@ public class DBDateRepeatTest extends AbstractTest {
 
 		@DBColumn
 		DBNumber numberOfYears = new DBNumber(this.column(this.creationDate).getDateRepeatFrom(march23rd2013).getYears());
-	}
-
-	public static class DateRepeatMinutes extends Marque {
-
-		private static final long serialVersionUID = 1L;
-
-		@DBColumn
-		DBString intervalString = new DBString(this.column(this.creationDate).getDateRepeatFrom(march23rd2013).stringResult());
-		@DBColumn
-		DBNumber numberOfMinutes = new DBNumber(this.column(this.creationDate).getDateRepeatFrom(march23rd2013).getMinutes());
-	}
-
-	public static class DateRepeatHours extends Marque {
-
-		private static final long serialVersionUID = 1L;
-
-		@DBColumn
-		DBString intervalString = new DBString(this.column(this.creationDate).getDateRepeatFrom(march23rd2013).stringResult());
-
-		@DBColumn
-		DBNumber numberOfHours = new DBNumber(this.column(this.creationDate).getDateRepeatFrom(march23rd2013).getHours());
 	}
 
 	public static class DateRepeatDays extends Marque {
@@ -369,80 +341,20 @@ public class DBDateRepeatTest extends AbstractTest {
 	}
 
 	@Test
-	public void testGetHours() throws SQLException {
-		DateRepeatHours marq = new DateRepeatHours();
-		DBQuery query = database.getDBQuery(marq);
-
-		query.addCondition(
-				marq.column(marq.creationDate).getDateRepeatFrom(march23rd2013).getHours().is(-11)
-		);
-		List<DBQueryRow> allRows = query.getAllRows();
-
-		assertThat(allRows.size(), is(3));
-	}
-
-	@Test
-	public void testGetMinutes() throws SQLException {
-		DateRepeatMinutes marq = new DateRepeatMinutes();
-		DBQuery query = database.getDBQuery(marq);
-
-		query.addCondition(
-				marq.column(marq.creationDate).getDateRepeatFrom(march23rd2013).getMinutes().is(-32)
-		);
-		List<DBQueryRow> allRows = query.getAllRows();
-
-		assertThat(allRows.size(), is(3));
-	}
-
-	@Test
-	public void testGetSeconds() throws SQLException {
-		DateRepeatSeconds marq = new DateRepeatSeconds();
-
-		DBQuery query = database.getDBQuery(marq);
-
-		query.addCondition(
-				marq.column(marq.creationDate).getDateRepeatFrom(march23rd2013).getSeconds().is(-53)
-		);
-		List<DBQueryRow> allRows = query.getAllRows();
-
-		assertThat(allRows.size(), is(3));
-	}
-
-	@Test
-	public void testGetMillis() throws SQLException {
-		DateRepeatTable marq = new DateRepeatTable();
-
-		Period myPeriod = new Period().withMillis(700);
-		marq.dateRepeatCol.setValue(myPeriod);
-		database.insert(marq);
-		DateRepeatTable example = new DateRepeatTable();
-		example.pkid.setValue(marq.pkid);
-		List<DateRepeatTable> got = database.get(example);
-		assertThat(got.get(0).dateRepeatCol.getValue(), is(myPeriod));
-
-		myPeriod = myPeriod.withSeconds(6).withMinutes(5).withHours(4).withDays(3).withMonths(2).withYears(1);
-		got.get(0).dateRepeatCol.setValue(myPeriod);
-		database.update(got.get(0));
-		got = database.get(example);
-		assertThat(got.get(0).dateRepeatCol.getValue(), is(myPeriod));
-
-	}
-
-	@Test
 	public void testParsing() {
 		String twoYearPlusDateRepeat = "P2Y-1M0D11h32n53s";
-		String zeroDateRepeat = "P0Y0M0D0h0n0s";
-		String plus2Days = "P0Y0M2D0h0n0.0s";
-		assertThat(DateRepeatImpl.compareDateRepeatStrings(twoYearPlusDateRepeat, "P1Y0M0D0h0n0s"), is(1));
-		assertThat(DateRepeatImpl.compareDateRepeatStrings(zeroDateRepeat, "P1Y0M0D0h0n0s"), is(-1));
-		assertThat(DateRepeatImpl.compareDateRepeatStrings(plus2Days, "P1Y0M0D0h0n0s"), is(-1));
-		assertThat(DateRepeatImpl.compareDateRepeatStrings("P1Y0M0D0h0n0s", "P1Y0M0D0h0n0s"), is(0));
+		String zeroDateRepeat = "P0Y0M0D";
+		String plus2Days = "P0Y0M2D";
+		assertThat(DateRepeatImpl.compareDateRepeatStrings(twoYearPlusDateRepeat, "P1Y0M0D"), is(1));
+		assertThat(DateRepeatImpl.compareDateRepeatStrings(zeroDateRepeat, "P1Y0M0D"), is(-1));
+		assertThat(DateRepeatImpl.compareDateRepeatStrings(plus2Days, "P1Y0M0D"), is(-1));
+		assertThat(DateRepeatImpl.compareDateRepeatStrings("P1Y0M0D", "P1Y0M0D"), is(0));
 	}
 
 	@Test
 	@SuppressWarnings("deprecation")
 	public void testSubtracting() {
-		String oneYear = "P1Y0M0D0h0n0s";
+		String oneYear = "P1Y0M0D";
 		Date resultDate = DateRepeatImpl.subtractDateAndDateRepeatString(april2nd2011, DateRepeatImpl.getZeroDateRepeatString());
 		assertThat(resultDate.getYear() + 1900, is(2011));
 		assertThat(resultDate.getMonth() + 1, is(4));

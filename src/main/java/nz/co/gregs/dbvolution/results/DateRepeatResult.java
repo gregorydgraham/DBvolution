@@ -15,14 +15,12 @@
  */
 package nz.co.gregs.dbvolution.results;
 
-import org.joda.time.Period;
+import java.time.Period;
 
 /**
  *
- * <p style="color: #F90;">Support DBvolution at
- * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
  *
- * @author gregory.graham
+ * @author Gregory Graham
  */
 public interface DateRepeatResult extends RangeResult<Period>, ExpressionHasStandardStringResult {
 

@@ -53,7 +53,6 @@ import nz.co.gregs.dbvolution.internal.query.QueryOptions;
 import nz.co.gregs.dbvolution.internal.query.QueryState;
 import nz.co.gregs.dbvolution.query.RowDefinition;
 import nz.co.gregs.dbvolution.results.Line2DResult;
-import org.joda.time.Period;
 import com.vividsolutions.jts.io.WKTReader;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.text.DecimalFormat;
@@ -66,6 +65,7 @@ import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.Period;
 import nz.co.gregs.dbvolution.DBTable;
 import nz.co.gregs.dbvolution.databases.metadata.DBDatabaseMetaData;
 import nz.co.gregs.dbvolution.datatypes.DBDuration;
@@ -4401,17 +4401,13 @@ public abstract class DBDefinition implements Serializable {
 	 */
 	public String transformPeriodIntoDateRepeat(Period interval) {
 		StringBuilder str = new StringBuilder();
-		str.append("'").append(DateRepeatExpression.INTERVAL_PREFIX);
-		str.append(interval.getYears()).append(DateRepeatExpression.YEAR_SUFFIX);
-		str.append(interval.getMonths()).append(DateRepeatExpression.MONTH_SUFFIX);
-		str.append(interval.getDays() + (interval.getWeeks() * 7)).append(DateRepeatExpression.DAY_SUFFIX);
-		str.append(interval.getHours()).append(DateRepeatExpression.HOUR_SUFFIX);
-		str.append(interval.getMinutes()).append(DateRepeatExpression.MINUTE_SUFFIX);
-		final double secondsAndMillis = Integer.valueOf(interval.getSeconds()).doubleValue() + (Integer.valueOf(interval.getMillis()).doubleValue() / 1000);
-		str.append(secondsAndMillis)
-				.append(DateRepeatExpression.SECOND_SUFFIX);
-		str.append("'");
-		return str.toString();
+    str.append("'")
+            .append(DateRepeatExpression.INTERVAL_PREFIX)
+            .append(interval.getYears()).append(DateRepeatExpression.YEAR_SUFFIX)
+            .append(interval.getMonths()).append(DateRepeatExpression.MONTH_SUFFIX)
+            .append(interval.getDays()).append(DateRepeatExpression.DAY_SUFFIX)
+            .append("'");
+    return str.toString();
 	}
 
 	/**
@@ -4789,8 +4785,7 @@ public abstract class DBDefinition implements Serializable {
 	public String doDateRepeatGetDaysTransform(String dateRepeatSQL) {
 		throw new UnsupportedOperationException("DBDefinition does not support doDateRepeatGetDaysTransform(String) yet.");
 	}
-
-	/**
+  /**
 	 * Get the hour part of the DateRepeat, an integer
 	 *
 	 * @param dateRepeatSQL a date repeat value
@@ -4798,7 +4793,7 @@ public abstract class DBDefinition implements Serializable {
 	 *
 	 * @return SQL
 	 */
-	public String doDateRepeatGetHoursTransform(String dateRepeatSQL) {
+	public String doDurationGetHoursTransform(String dateRepeatSQL) {
 		throw new UnsupportedOperationException("DBDefinition does not support doDateRepeatGetHoursTransform(String) yet.");
 	}
 
@@ -4810,7 +4805,7 @@ public abstract class DBDefinition implements Serializable {
 	 *
 	 * @return SQL
 	 */
-	public String doDateRepeatGetMinutesTransform(String dateRepeatSQL) {
+	public String doDurationGetMinutesTransform(String dateRepeatSQL) {
 		throw new UnsupportedOperationException("DBDefinition does not support doDateRepeatGetMinutesTransform(String) yet.");
 	}
 
@@ -4822,8 +4817,20 @@ public abstract class DBDefinition implements Serializable {
 	 *
 	 * @return SQL
 	 */
-	public String doDateRepeatGetSecondsTransform(String dateRepeatSQL) {
+	public String doDurationGetSecondsTransform(String dateRepeatSQL) {
 		throw new UnsupportedOperationException("DBDefinition does not support doDateRepeatGetSecondsTransform(String) yet.");
+	}
+
+	/**
+	 * Transform the DateRepeat into it's character based equivalent.
+	 *
+	 * @param dateRepeatSQL a date repeat value
+	 *
+	 *
+	 * @return SQL
+	 */
+	public String doDurationToStringTransform(String dateRepeatSQL) {
+		return doConcatTransform(getEmptyString(), dateRepeatSQL);
 	}
 
 	/**

@@ -15,6 +15,7 @@
  */
 package nz.co.gregs.dbvolution.expressions;
 
+import java.time.Period;
 import java.util.Collection;
 import nz.co.gregs.dbvolution.results.DateRepeatResult;
 import java.util.HashSet;
@@ -31,7 +32,6 @@ import nz.co.gregs.dbvolution.expressions.windows.CanBeWindowingFunctionWithFram
 import nz.co.gregs.dbvolution.expressions.windows.WindowFunctionFramable;
 import nz.co.gregs.dbvolution.results.AnyResult;
 import nz.co.gregs.dbvolution.results.StringResult;
-import org.joda.time.Period;
 
 /**
  *
@@ -492,45 +492,6 @@ public class DateRepeatExpression extends RangeExpression<Period, DateRepeatResu
 	}
 
 	/**
-	 * Returns the HOURS part of this DateRepeat value.
-	 *
-	 * <p style="color: #F90;">Support DBvolution at
-	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
-	 *
-	 * @return a number expression
-	 */
-	public IntegerExpression getHours() {
-		return new IntegerExpression(new GetHoursExpression(this)
-		);
-	}
-
-	/**
-	 * Returns the MINUTES part of this DateRepeat value.
-	 *
-	 * <p style="color: #F90;">Support DBvolution at
-	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
-	 *
-	 * @return a number expression
-	 */
-	public IntegerExpression getMinutes() {
-		return new IntegerExpression(new GetMinutesExpression(this)
-		);
-	}
-
-	/**
-	 * Returns the SECONDS part of this DateRepeat value.
-	 *
-	 * <p style="color: #F90;">Support DBvolution at
-	 * <a href="http://patreon.com/dbvolution" target=new>Patreon</a></p>
-	 *
-	 * @return a number expression
-	 */
-	public NumberExpression getSeconds() {
-		return new NumberExpression(new GetSecondsExpression(this)
-		);
-	}
-
-	/**
 	 * Converts the interval expression into a string/character expression.
 	 *
 	 * <p style="color: #F90;">Support DBvolution at
@@ -619,7 +580,13 @@ public class DateRepeatExpression extends RangeExpression<Period, DateRepeatResu
 	}
 
 	public NumberExpression approximateDurationInSeconds() {
-		return this.getYears().times(12).plus(this.getMonths()).times(30).plus(this.getDays()).times(24).plus(this.getHours()).times(60).plus(this.getMinutes()).times(60).plus(this.getSeconds());
+		return this
+            .getYears().times(12)
+            .plus(this.getMonths()).times(30)
+            .plus(this.getDays()).times(24)
+            .times(60) // 60 minutes in an hour
+            .times(60) // 60 seconds in a minute
+            .numberResult();
 	}
 
 	public Comparison comparison(DateRepeatExpression right) {
@@ -936,12 +903,6 @@ public class DateRepeatExpression extends RangeExpression<Period, DateRepeatResu
 						.when(firstExpr.getMonths().isGreaterThan(secondExpr.getMonths()), ZERO)
 						.when(firstExpr.getDays().isLessThan(secondExpr.getDays()), ONE)
 						.when(firstExpr.getDays().isGreaterThan(secondExpr.getDays()), ZERO)
-						.when(firstExpr.getHours().isLessThan(secondExpr.getHours()), ONE)
-						.when(firstExpr.getHours().isGreaterThan(secondExpr.getHours()), ZERO)
-						.when(firstExpr.getMinutes().isLessThan(secondExpr.getMinutes()), ONE)
-						.when(firstExpr.getMinutes().isGreaterThan(secondExpr.getMinutes()), ZERO)
-						.when(firstExpr.getSeconds().isLessThan(secondExpr.getSeconds()), ONE)
-						.when(firstExpr.getSeconds().isGreaterThan(secondExpr.getSeconds()), ZERO)
 						.defaultValue(ZERO)
 						.is(ONE)
 						.toSQLString(db);
@@ -980,12 +941,6 @@ public class DateRepeatExpression extends RangeExpression<Period, DateRepeatResu
 						.when(firstExpr.getMonths().isGreaterThan(secondExpr.getMonths()), ONE)
 						.when(firstExpr.getDays().isLessThan(secondExpr.getDays()), ZERO)
 						.when(firstExpr.getDays().isGreaterThan(secondExpr.getDays()), ONE)
-						.when(firstExpr.getHours().isLessThan(secondExpr.getHours()), ZERO)
-						.when(firstExpr.getHours().isGreaterThan(secondExpr.getHours()), ONE)
-						.when(firstExpr.getMinutes().isLessThan(secondExpr.getMinutes()), ZERO)
-						.when(firstExpr.getMinutes().isGreaterThan(secondExpr.getMinutes()), ONE)
-						.when(firstExpr.getSeconds().isLessThan(secondExpr.getSeconds()), ZERO)
-						.when(firstExpr.getSeconds().isGreaterThan(secondExpr.getSeconds()), ONE)
 						.defaultValue(ZERO)
 						.is(ONE)
 						.toSQLString(db);
@@ -1076,9 +1031,6 @@ public class DateRepeatExpression extends RangeExpression<Period, DateRepeatResu
 						.when(firstExpr.getYears().is(secondExpr.getYears())
 								.and(firstExpr.getMonths().is(secondExpr.getMonths()))
 								.and(firstExpr.getDays().is(secondExpr.getDays()))
-								.and(firstExpr.getHours().is(secondExpr.getHours()))
-								.and(firstExpr.getMinutes().is(secondExpr.getMinutes()))
-								.and(firstExpr.getSeconds().is(secondExpr.getSeconds()))
 								, ONE)
 						.defaultValue(ZERO)
 						.is(ONE)
@@ -1171,87 +1123,6 @@ public class DateRepeatExpression extends RangeExpression<Period, DateRepeatResu
 		@Override
 		public GetDaysExpression copy() {
 			return new GetDaysExpression(
-					getFirst() == null ? null : getFirst().copy()
-			);
-		}
-	}
-
-	private static class GetHoursExpression extends DateRepeatWithIntegerResult {
-
-		public GetHoursExpression(DateRepeatExpression first) {
-			super(first);
-		}
-		private final static long serialVersionUID = 1l;
-
-		@Override
-		protected String doExpressionTransform(DBDefinition db) {
-			if (db.supportsDateRepeatDatatypeFunctions()) {
-				return db.doDateRepeatGetHoursTransform(getFirst().toSQLString(db));
-			} else {
-				return BooleanExpression.isNull(getFirst()).ifThenElse(
-						nullNumber(),
-						getFirst().stringResult().substringBefore(HOUR_SUFFIX).substringAfter(DAY_SUFFIX).numberResult()
-				).toSQLString(db);
-			}
-		}
-
-		@Override
-		public GetHoursExpression copy() {
-			return new GetHoursExpression(
-					getFirst() == null ? null : getFirst().copy()
-			);
-		}
-	}
-
-	private static class GetMinutesExpression extends DateRepeatWithIntegerResult {
-
-		public GetMinutesExpression(DateRepeatExpression first) {
-			super(first);
-		}
-		private final static long serialVersionUID = 1l;
-
-		@Override
-		protected String doExpressionTransform(DBDefinition db) {
-			if (db.supportsDateRepeatDatatypeFunctions()) {
-				return db.doDateRepeatGetMinutesTransform(getFirst().toSQLString(db));
-			} else {
-				return BooleanExpression.isNull(getFirst()).ifThenElse(
-						nullNumber(),
-						getFirst().stringResult().substringBefore(MINUTE_SUFFIX).substringAfter(HOUR_SUFFIX).numberResult()
-				).toSQLString(db);
-			}
-		}
-
-		@Override
-		public GetMinutesExpression copy() {
-			return new GetMinutesExpression(
-					getFirst() == null ? null : getFirst().copy()
-			);
-		}
-	}
-
-	private static class GetSecondsExpression extends DateRepeatWithNumberResult {
-
-		public GetSecondsExpression(DateRepeatExpression first) {
-			super(first);
-		}
-		private final static long serialVersionUID = 1l;
-
-		@Override
-		protected String doExpressionTransform(DBDefinition db) {
-			if (db.supportsDateRepeatDatatypeFunctions()) {
-				return db.doDateRepeatGetSecondsTransform(getFirst().toSQLString(db));
-			} else {
-				return BooleanExpression.isNull(getFirst()).ifThenElse(
-						nullNumber(),
-						getFirst().stringResult().substringBefore(SECOND_SUFFIX).substringAfter(MINUTE_SUFFIX).numberResult()
-				).toSQLString(db);
-			}
-		}
-
-		@Override
-		public GetSecondsExpression copy() {
-			return new GetSecondsExpression(
 					getFirst() == null ? null : getFirst().copy()
 			);
 		}

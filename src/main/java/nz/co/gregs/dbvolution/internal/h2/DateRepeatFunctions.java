@@ -36,11 +36,7 @@ public enum DateRepeatFunctions implements DBVFeature {
 			+ "		int years = original.getYear() - compareTo.getYear();\n"
 			+ "		int months = original.getMonth() - compareTo.getMonth();\n"
 			+ "		int days = original.getDate() - compareTo.getDate();\n"
-			+ "		int hours = original.getHours() - compareTo.getHours();\n"
-			+ "		int minutes = original.getMinutes() - compareTo.getMinutes();\n"
-			+ "		int millis = (int) ((original.getTime() - ((original.getTime() / 1000) * 1000)) - (compareTo.getTime() - ((compareTo.getTime() / 1000) * 1000)));\n"
-			+ "		double seconds = original.getSeconds() - compareTo.getSeconds()+(millis/1000.0);\n"
-			+ "		String dateRepeatString = \"P\" + years + \"Y\" + months + \"M\" + days + \"D\" + hours + \"h\" + minutes + \"n\" + seconds + \"s\";\n"
+			+ "		String dateRepeatString = \"P\" + years + \"Y\" + months + \"M\" + days + \"D\";\n"
 			+ "		return dateRepeatString;"
 			+ ""),
 	/**
@@ -171,19 +167,11 @@ public enum DateRepeatFunctions implements DBVFeature {
 			+ "		cal.setTime(original);\n"
 			+ "		int years = Integer.parseInt(dateRepeatStr.replaceAll(\".*P([-0-9.]+)Y.*\", \"$1\"));\n"
 			+ "		int months = Integer.parseInt(dateRepeatStr.replaceAll(\".*Y([-0-9.]+)M.*\", \"$1\"));\n"
-			+ "		int days = Integer.parseInt(dateRepeatStr.replaceAll(\".*M([-0-9.]+)D.*\", \"$1\"));\n"
-			+ "		int hours = Integer.parseInt(dateRepeatStr.replaceAll(\".*D([-0-9.]+)h.*\", \"$1\"));\n"
-			+ "		int minutes = Integer.parseInt(dateRepeatStr.replaceAll(\".*h([-0-9.]+)n.*\", \"$1\"));\n"
-			+ "		int seconds = Integer.valueOf(dateRepeatStr.replaceAll(\".*n([-0-9]+)[.]*([0-9])*s.*\", \"$1\"));\n"
-			+ "		int millis = Integer.valueOf(dateRepeatStr.replaceAll(\".*n([-0-9]+)[.]*([0-9])*s.*\", \"$2\"));\n"
+			+ "		int days = Integer.parseInt(dateRepeatStr.replaceAll(\".*[M]([-0-9.]+)[dD].*\", \"$1\"));\n"
 			+ "\n"
 			+ "		cal.add(Calendar.YEAR, years);\n"
 			+ "		cal.add(Calendar.MONTH, months);\n"
 			+ "		cal.add(Calendar.DAY_OF_MONTH, days);\n"
-			+ "		cal.add(Calendar.HOUR, hours);\n"
-			+ "		cal.add(Calendar.MINUTE, minutes);\n"
-			+ "		cal.add(Calendar.SECOND, seconds);\n"
-			+ "		cal.add(Calendar.MILLISECOND, millis);\n"
 			+ "		return cal.getTime();"
 			+ ""),
 	/**
@@ -200,18 +188,11 @@ public enum DateRepeatFunctions implements DBVFeature {
 			+ "		cal.setTime(original);\n"
 			+ "		int years = Integer.parseInt(dateRepeatStr.replaceAll(\".*P([-0-9.]+)Y.*\", \"$1\"));\n"
 			+ "		int months = Integer.parseInt(dateRepeatStr.replaceAll(\".*Y([-0-9.]+)M.*\", \"$1\"));\n"
-			+ "		int days = Integer.parseInt(dateRepeatStr.replaceAll(\".*M([-0-9.]+)D.*\", \"$1\"));\n"
-			+ "		int hours = Integer.parseInt(dateRepeatStr.replaceAll(\".*D([-0-9.]+)h.*\", \"$1\"));\n"
-			+ "		int minutes = Integer.parseInt(dateRepeatStr.replaceAll(\".*h([-0-9.]+)n.*\", \"$1\"));\n"
-			+ "		int seconds = Integer.valueOf(dateRepeatStr.replaceAll(\".*n([-0-9]+)[.]*([0-9])*s.*\", \"$1\"));\n"
-			+ "		int millis = Integer.valueOf(dateRepeatStr.replaceAll(\".*n([-0-9]+)[.]*([0-9])*s.*\", \"$2\"));\n"
+			+ "		int days = Integer.parseInt(dateRepeatStr.replaceAll(\".*M([-0-9.]+)[dD].*\", \"$1\"));\n"
 			+ "\n"
 			+ "		cal.add(Calendar.YEAR, -1 * years);\n"
 			+ "		cal.add(Calendar.MONTH, -1 * months);\n"
 			+ "		cal.add(Calendar.DAY_OF_MONTH, -1 * days);\n"
-			+ "		cal.add(Calendar.HOUR, -1 * hours);\n"
-			+ "		cal.add(Calendar.MINUTE, -1 * minutes);\n"
-			+ "		cal.add(Calendar.MILLISECOND, -1 * seconds);\n"
 			+ "		return cal.getTime();"
 			+ ""),
 	/**
@@ -231,25 +212,7 @@ public enum DateRepeatFunctions implements DBVFeature {
 	 */
 	DAY_PART("Integer", "String dateRepeatStr", "", "NumberFormatException",
 			"		if (dateRepeatStr==null||dateRepeatStr.length()==0){return null;}\n"
-			+ "		return Integer.parseInt(dateRepeatStr.replaceAll(\".*M([-0-9.]+)D.*\", \"$1\"));\n"),
-	/**
-	 *
-	 */
-	HOUR_PART("Integer", "String dateRepeatStr", "", "NumberFormatException",
-			"		if (dateRepeatStr==null||dateRepeatStr.length()==0){return null;}\n"
-			+ "		return Integer.parseInt(dateRepeatStr.replaceAll(\".*D([-0-9.]+)h.*\", \"$1\"));\n"),
-	/**
-	 *
-	 */
-	MINUTE_PART("Integer", "String dateRepeatStr", "", "NumberFormatException",
-			"		if (dateRepeatStr==null||dateRepeatStr.length()==0){return null;}\n"
-			+ "		return Integer.parseInt(dateRepeatStr.replaceAll(\".*h([-0-9.]+)n.*\", \"$1\"));\n"),
-	/**
-	 *
-	 */
-	SECOND_PART("Integer", "String dateRepeatStr", "", "NumberFormatException",
-			"		if (dateRepeatStr==null||dateRepeatStr.length()==0){return null;}\n"
-			+ "		return Double.valueOf(dateRepeatStr.replaceAll(\".*n([-0-9.]+)s.*\", \"$1\")).intValue();\n");
+			+ "		return Integer.parseInt(dateRepeatStr.replaceAll(\".*M([-0-9.]+)D.*\", \"$1\"));\n");
 
 	private final String returnType;
 	private final String parameters;

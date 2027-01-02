@@ -36,6 +36,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
+import java.time.Period;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -56,7 +57,6 @@ import nz.co.gregs.dbvolution.internal.query.QueryOptions;
 import nz.co.gregs.dbvolution.internal.query.QueryState;
 import nz.co.gregs.dbvolution.query.RowDefinition;
 import nz.co.gregs.regexi.Regex;
-import org.joda.time.Period;
 
 /**
  *
@@ -1578,24 +1578,74 @@ class DBDefinitionWrapper extends DBDefinition {
 	}
 
 	@Override
-	public String doDateRepeatGetHoursTransform(String dateRepeatSQL) {
-		return base.doDateRepeatGetHoursTransform(dateRepeatSQL);
-	}
-
-	@Override
-	public String doDateRepeatGetMinutesTransform(String dateRepeatSQL) {
-		return base.doDateRepeatGetMinutesTransform(dateRepeatSQL);
-	}
-
-	@Override
-	public String doDateRepeatGetSecondsTransform(String dateRepeatSQL) {
-		return base.doDateRepeatGetSecondsTransform(dateRepeatSQL);
-	}
-
-	@Override
 	public String doDateRepeatToStringTransform(String dateRepeatSQL) {
 		return base.doDateRepeatToStringTransform(dateRepeatSQL);
 	}
+
+  @Override
+  public String getDropTableSQL(DBRow tableRow) {
+    return base.getDropTableSQL(tableRow);
+  }
+
+  @Override
+  public String getCreateDatabase(String databaseName) throws UnsupportedOperationException {
+    return base.getCreateDatabase(databaseName);
+  }
+
+  @Override
+  public String doInstantDayOfWeekISOTransform(String dateSQL) {
+    return base.doInstantDayOfWeekISOTransform(dateSQL);
+  }
+  
+  @Override
+  public String doDurationGetHoursTransform(String dateRepeatSQL) {
+    return base.doDurationGetHoursTransform(dateRepeatSQL);
+  }
+
+  @Override
+  public String doDurationGetMinutesTransform(String dateRepeatSQL) {
+    return base.doDurationGetMinutesTransform(dateRepeatSQL);
+  }
+
+  @Override
+  public String doDurationGetSecondsTransform(String dateRepeatSQL) {
+    return base.doDurationGetSecondsTransform(dateRepeatSQL);
+  }
+
+  @Override
+  public List<String> getSQLToDropAnyAssociatedDatabaseObjects(DBRow tableRow) {
+    return base.getSQLToDropAnyAssociatedDatabaseObjects(tableRow);
+  }
+
+  @Override
+  public boolean exceptionIsTableNotFound(Exception e) {
+    return base.exceptionIsTableNotFound(e);
+  }
+
+  @Override
+  public boolean exceptionIsTableFound(Exception e) {
+    return base.exceptionIsTableFound(e);
+  }
+
+  @Override
+  public boolean isDuplicateColumnException(Exception exc) {
+    return base.isDuplicateColumnException(exc);
+  }
+
+  @Override
+  public boolean isPrimaryKeyAlreadyExistsException(Exception alreadyExists) {
+    return base.isPrimaryKeyAlreadyExistsException(alreadyExists);
+  }
+
+  @Override
+  public String getSchemaAndTableSeparator() {
+    return base.getSchemaAndTableSeparator();
+  }
+
+  @Override
+  public String wrapNameForDatabase(String objectName) {
+    return base.wrapNameForDatabase(objectName);
+  }
 
 	@Override
 	public String doStringToNumberTransform(String stringResultContainingANumber) {

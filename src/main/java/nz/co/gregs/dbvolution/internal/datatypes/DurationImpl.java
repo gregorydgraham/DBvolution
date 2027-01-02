@@ -30,18 +30,15 @@ import nz.co.gregs.regexi.RegexValueFinder;
  */
 public class DurationImpl {
 
-	private static final String ZERO_DURATION_STRING = "P0DT0H0M0.0S";
-	private static final String DAYS_CAPTURE = "days";
+	private static final String ZERO_DURATION_STRING = "PT0H0M0.0S";
 	private static final String HOURS_CAPTURE = "hours";
 	private static final String MINUTES_CAPTURE = "minutes";
 	private static final String SECONDS_CAPTURE = "seconds";
 	private static final Regex REGEX = Regex.empty()
-			.literal("P").beginNamedCapture(DAYS_CAPTURE).numberLike().endNamedCapture()
-			.literal("DT").beginNamedCapture(HOURS_CAPTURE).numberLike().endNamedCapture()
+			.literal("PT").beginNamedCapture(HOURS_CAPTURE).numberLike().endNamedCapture()
 			.literal("H").beginNamedCapture(MINUTES_CAPTURE).numberLike().endNamedCapture()
 			.literal("M").beginNamedCapture(SECONDS_CAPTURE).numberLike().endNamedCapture()
 			.literal("S").toRegex();
-	private static final RegexValueFinder GET_DAYS = REGEX.returnValueFrom(DAYS_CAPTURE);
 	private static final RegexValueFinder GET_HOURS = REGEX.returnValueFrom(HOURS_CAPTURE);
 	private static final RegexValueFinder GET_MINUTES = REGEX.returnValueFrom(MINUTES_CAPTURE);
 	private static final RegexValueFinder GET_SECONDS = REGEX.returnValueFrom(SECONDS_CAPTURE);
@@ -69,7 +66,6 @@ public class DurationImpl {
 	 *
 	 * @return the DateRepeat the represents the difference between these 2 dates
 	 */
-	@SuppressWarnings("deprecation")
 	public static String repeatFromTwoDates(LocalDateTime original, LocalDateTime compareTo) {
 		if (original == null || compareTo == null) {
 			return null;
@@ -87,7 +83,7 @@ public class DurationImpl {
 		differenceInSeconds -= minutes * SECONDS_IN_A_MINUTE;
 		int seconds = (int) (differenceInSeconds);
 
-		String intervalString = "P" + days + "DT" + hours + "H" + minutes + "M" + seconds + "S";
+		String intervalString = "PT" + hours + "H" + minutes + "M" + seconds + "S";
 		return intervalString;
 	}
 	private static final int SECONDS_IN_A_MINUTE = 60;
@@ -188,7 +184,6 @@ public class DurationImpl {
 		if (original == null || intervalStr == null || intervalStr.length() == 0 || original.toString().length() == 0) {
 			return null;
 		}
-		int days = getDayPart(intervalStr);
 		int hours = getHourPart(intervalStr);
 		int minutes = getMinutePart(intervalStr);
 		int seconds = getSecondPart(intervalStr);
@@ -196,7 +191,6 @@ public class DurationImpl {
 		int nanos = getNanoPart(intervalStr);
 
 		LocalDateTime cal = LocalDateTime.from(original);
-		cal.plusDays(days);
 		cal.plusHours(hours);
 		cal.plusMinutes(minutes);
 		cal.plusSeconds(seconds);
@@ -217,14 +211,12 @@ public class DurationImpl {
 			return null;
 		}
 
-		int days = getDayPart(intervalInput);
 		int hours = getHourPart(intervalInput);
 		int minutes = getMinutePart(intervalInput);
 		int seconds = getSecondPart(intervalInput);
 		int nanos = getNanoPart(intervalInput);
 
 		LocalDateTime cal = LocalDateTime.from(original);
-		cal.minusDays(days);
 		cal.minusHours(hours);
 		cal.minusMinutes(minutes);
 		cal.minusSeconds(seconds);
@@ -238,9 +230,9 @@ public class DurationImpl {
 	 *
 	 * @return the DateRepeat value represented by the String value
 	 */
-	public static Duration parseDateRepeatFromGetString(String intervalStr) {
+	public static Duration parseDurationFromGetString(String intervalStr) {
 		if (intervalStr == null || intervalStr.length() == 0) {
-			return null;
+			return Duration.ZERO;
 		}
 
 		Duration interval = Duration.parse(intervalStr);
@@ -256,13 +248,13 @@ public class DurationImpl {
 	 */
 	public static Integer getNanoPart(String intervalStr) throws NumberFormatException {
 		if (intervalStr == null || intervalStr.length() == 0) {
-			return null;
+			return 0;
 		}
 		final String stringValue = GET_SECONDS.getValueFrom(intervalStr).orElse("");
 		if (stringValue.isEmpty()) {
-			return null;
+			return 0;
 		}
-		final Double secondsDouble = Double.parseDouble(stringValue);
+		final Double secondsDouble = Double.valueOf(stringValue);
 		final int secondsInt = secondsDouble.intValue();
 		final Double nanoDouble = secondsDouble * 1000000000.0 - secondsInt * 1000000000;
 		final int nanos = nanoDouble.intValue();
@@ -278,11 +270,11 @@ public class DurationImpl {
 	 */
 	public static Integer getSecondPart(String intervalStr) throws NumberFormatException {
 		if (intervalStr == null || intervalStr.length() == 0 || !REGEX.matchesEntireString(intervalStr)) {
-			return null;
+			return 0;
 		}
 		final String stringValue = GET_SECONDS.getValueFrom(intervalStr).orElse("");
 		if (stringValue.isEmpty()) {
-			return null;
+			return 0;
 		}
 		final Double valueOf = Double.valueOf(stringValue);
 		return valueOf.intValue();
@@ -297,13 +289,13 @@ public class DurationImpl {
 	 */
 	public static Integer getMinutePart(String intervalStr) throws NumberFormatException {
 		if (intervalStr == null || intervalStr.length() == 0 || !REGEX.matchesEntireString(intervalStr)) {
-			return null;
+			return 0;
 		}
 		final String stringValue = GET_MINUTES.getValueFrom(intervalStr).orElse("");
 		if (stringValue.isEmpty()) {
-			return null;
+			return 0;
 		}
-		return Integer.parseInt(stringValue);
+		return Integer.valueOf(stringValue);
 	}
 
 	/**
@@ -315,30 +307,12 @@ public class DurationImpl {
 	 */
 	public static Integer getHourPart(String intervalStr) throws NumberFormatException {
 		if (intervalStr == null || intervalStr.length() == 0 || !REGEX.matchesEntireString(intervalStr)) {
-			return null;
+			return 0;
 		}
 		final String stringValue = GET_HOURS.getValueFrom(intervalStr).orElse("");
 		if (stringValue.isEmpty()) {
-			return null;
+			return 0;
 		}
-		return Integer.parseInt(stringValue);
-	}
-
-	/**
-	 *
-	 * @param intervalStr the DateRepeat
-	 *
-	 * @return get the day part of the DateRepeat value
-	 * @throws NumberFormatException it's possible that the numbers are malformed 
-	 */
-	public static Integer getDayPart(String intervalStr) throws NumberFormatException {
-		if (intervalStr == null || intervalStr.length() == 0 || !REGEX.matchesEntireString(intervalStr)) {
-			return null;
-		}
-		final String stringValue = GET_DAYS.getValueFrom(intervalStr).orElse("");
-		if (stringValue.isEmpty()) {
-			return null;
-		}
-		return Integer.parseInt(stringValue);
+		return Integer.valueOf(stringValue);
 	}
 }

@@ -31,7 +31,7 @@
 package nz.co.gregs.dbvolution.utility.comparators;
 
 import java.util.Comparator;
-import org.joda.time.Period;
+import java.time.Period;
 
 /**
  *
@@ -39,18 +39,33 @@ import org.joda.time.Period;
  */
 public class PeriodComparator implements Comparator<Period> {
 
-	private final static PeriodComparator instance = new PeriodComparator();
+  private final static PeriodComparator instance = new PeriodComparator();
 
-	private PeriodComparator() {
-	}
+  private PeriodComparator() {
+  }
 
-	public static PeriodComparator getInstance() {
-		return instance;
-	}
+  public static PeriodComparator getInstance() {
+    return instance;
+  }
 
-	@Override
-	public int compare(Period o1, Period o2) {
-		return o1.toStandardDuration().compareTo(o2.toStandardDuration());
-	}
+  @Override
+  public int compare(Period o1, Period o2) {
+    var no1 = o1.normalized();
+    var no2 = o2.normalized();
 
+    var comp = no1.minus(no2);
+    if (comp.getYears() == 0) {
+      if (comp.getMonths() == 0) {
+        if (comp.getDays() == 0) {
+          return 0;
+        } else {
+          return Integer.signum(comp.getDays());
+        }
+      } else {
+        return Integer.signum(comp.getMonths());
+      }
+    } else {
+      return Integer.signum(comp.getYears());
+    }
+  }
 }

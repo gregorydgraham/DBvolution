@@ -53,6 +53,9 @@ public class H2DB extends DBDatabaseImplementation {
 		} catch (ClassNotFoundException ex) {
 			Logger.getLogger(H2DB.class.getName()).log(Level.SEVERE, null, ex);
 		}
+		for (DBVFeature function : DurationFunctions.values()) {
+			FEATURE_MAP.put(function.alias(), function);
+		}
 		for (DBVFeature function : DateRepeatFunctions.values()) {
 			FEATURE_MAP.put(function.alias(), function);
 		}

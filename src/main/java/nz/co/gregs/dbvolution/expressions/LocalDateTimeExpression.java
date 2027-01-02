@@ -30,7 +30,6 @@ import nz.co.gregs.dbvolution.results.AnyResult;
 import nz.co.gregs.dbvolution.results.DateRepeatResult;
 import nz.co.gregs.dbvolution.results.IntegerResult;
 import nz.co.gregs.dbvolution.results.LocalDateTimeResult;
-import org.joda.time.Period;
 import nz.co.gregs.dbvolution.expressions.windows.CanBeWindowingFunctionRequiresOrderBy;
 import nz.co.gregs.separatedstring.Builder;
 import nz.co.gregs.separatedstring.Encoder;
@@ -3957,10 +3956,6 @@ public class LocalDateTimeExpression extends RangeExpression<LocalDateTime, Loca
 								left.addYears(right.getYears().times(-1))
 										.addMonths(right.getMonths().times(-1))
 										.addDays(right.getDays().times(-1))
-										.addHours(right.getHours().times(-1))
-										.addMinutes(right.getMinutes().times(-1))
-										.addSeconds(right.getSeconds().times(-1))
-						//									.addMilliseconds(right.getMilliseconds().times(-1))
 						).toSQLString(db);
 			}
 		}
@@ -3996,9 +3991,6 @@ public class LocalDateTimeExpression extends RangeExpression<LocalDateTime, Loca
 								left.addYears(right.getYears())
 										.addMonths(right.getMonths())
 										.addDays(right.getDays())
-										.addHours(right.getHours())
-										.addMinutes(right.getMinutes())
-										.addSeconds(right.getSeconds())
 						).toSQLString(db);
 			}
 		}

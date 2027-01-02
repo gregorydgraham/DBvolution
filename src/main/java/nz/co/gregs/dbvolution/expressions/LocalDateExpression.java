@@ -18,6 +18,7 @@ package nz.co.gregs.dbvolution.expressions;
 import java.lang.reflect.InvocationTargetException;
 import java.time.LocalDate;
 import java.time.Month;
+import java.time.Period;
 import nz.co.gregs.dbvolution.expressions.windows.WindowFunctionFramable;
 import nz.co.gregs.dbvolution.expressions.windows.CanBeWindowingFunctionWithFrame;
 import nz.co.gregs.dbvolution.results.DateRepeatResult;
@@ -39,7 +40,6 @@ import nz.co.gregs.dbvolution.expressions.windows.WindowFunctionRequiresOrderBy;
 import nz.co.gregs.dbvolution.results.AnyResult;
 import nz.co.gregs.dbvolution.results.IntegerResult;
 import nz.co.gregs.dbvolution.results.LocalDateResult;
-import org.joda.time.Period;
 
 /**
  * DateExpression implements standard functions that produce a LocalDate or Time
